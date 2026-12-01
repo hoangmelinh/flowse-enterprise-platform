@@ -59,7 +59,7 @@ export const CmsAuthProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(getCmsToken()));
     const [currentWorkspaceId, setCurrentWorkspaceId] = useState<number | null>(() => getStoredWorkspaceId());
 
-    const refreshContext = useCallback(async (overrideWorkspaceId?: number | null) => {
+    const refreshContext = useCallback(async (overrideWorkspaceId?: number | null, rethrow = false) => {
         const token = getCmsToken();
         if (!token) {
             setIsAuthenticated(false);
@@ -83,11 +83,14 @@ export const CmsAuthProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 setCurrentWorkspaceId(resolvedWsId);
                 setStoredWorkspaceId(resolvedWsId);
             }
-        } catch {
+        } catch (err) {
             clearCmsStorage();
             setIsAuthenticated(false);
             setContext(null);
             setCurrentWorkspaceId(null);
+            if (rethrow) {
+                throw err;
+            }
         } finally {
             setIsLoading(false);
         }
@@ -113,7 +116,7 @@ export const CmsAuthProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 setStoredCmsUser(res.user);
             }
             setIsAuthenticated(true);
-            await refreshContext();
+            await refreshContext(undefined, true);
         },
         [refreshContext]
     );

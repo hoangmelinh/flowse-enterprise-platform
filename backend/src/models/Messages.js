@@ -121,6 +121,14 @@ export async function findOrCreateSpaceConversation(workspaceId, spaceId, spaceN
     }
 }
 
+export async function getConversationMemberIds(conversationId) {
+    const result = await con.query(
+        `SELECT user_id FROM conversation_members WHERE conversation_id = $1`,
+        [conversationId]
+    );
+    return result.rows.map((r) => Number(r.user_id));
+}
+
 export async function addMemberToConversation(conversationId, userId) {
     await con.query(
         `INSERT INTO conversation_members (conversation_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,

@@ -81,7 +81,7 @@ export default function WorkspaceSetupPage() {
                     <div className="mb-5">
                         <label className="mb-2 block text-[11px] font-extrabold tracking-[0.08em] text-[var(--color-on-surface)] uppercase">WORKSPACE URL</label>
                         <div className="flex items-stretch overflow-hidden rounded-[10px] border-2 border-[#e2e6f0] transition-colors focus-within:border-[var(--color-primary)]">
-                            <span className="flex select-none items-center whitespace-nowrap border-r-2 border-[#e2e6f0] bg-[#f5f7ff] px-3.5 text-[14px] font-bold text-[var(--color-text-secondary)]">flowise.app/</span>
+                            <span className="flex select-none items-center whitespace-nowrap border-r-2 border-[#e2e6f0] bg-[#f5f7ff] px-3.5 text-[14px] font-bold text-[var(--color-text-secondary)]">flowse.app/</span>
                             <Input
                                 size="large"
                                 value={slug}

@@ -12,13 +12,13 @@ export default function HeroSection() {
         <section className="relative px-10 pt-24 pb-32 max-w-7xl mx-auto">
             <div className="text-center max-w-6xl mx-auto mb-16">
 
-                <h1 className="text-5xl md:text-[68px] leading-[1.05] font-extrabold tracking-tight text-[var(--color-on-surface)] mb-6">
+                <h1 className="text-5xl md:text-[64px] leading-[1.08] font-extrabold tracking-tight text-slate-900 mb-6">
                     <span className="block md:whitespace-nowrap">Một không gian duy nhất.</span>
-                    <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#7c5cfc] via-[#e84393] to-[#ffaa4c] md:whitespace-nowrap">Cho mọi dự án của bạn.</span>
+                    <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#0058be] via-[#0284c7] to-[#059669] md:whitespace-nowrap">Cho vận hành &amp; dự án của bạn.</span>
                 </h1>
 
-                <p className="text-[#424754] text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto font-medium">
-                    Flowise giúp đội nhóm của bạn gom toàn bộ Công việc, Tự động hóa bằng AI và Theo dõi thời gian vào một nền tảng hợp nhất.
+                <p className="text-slate-600 text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto font-medium">
+                    Flowse giúp doanh nghiệp hợp nhất Công việc văn phòng, Tác nghiệp hiện trường, Quy trình phê duyệt và Trợ lý AI trên một nền tảng duy nhất.
                 </p>
 
                 {/* CTA Buttons */}
@@ -27,14 +27,14 @@ export default function HeroSection() {
                         type="primary"
                         size="large"
                         href="/login"
-                        className="!rounded-xl !font-bold !text-base !px-8 !h-14 !border-0 !flex !items-center !gap-2 !bg-[#7c5cfc] hover:!bg-[#6a4aca] !shadow-lg !shadow-[#7c5cfc]/30"
+                        className="!rounded-xl !font-bold !text-base !px-8 !h-13 !border-0 !flex !items-center !gap-2 !bg-[#0058be] hover:!bg-[#00469b] !shadow-lg !shadow-[#0058be]/25 transition-all hover:-translate-y-0.5"
                     >
                         Đăng nhập <ArrowRight size={18} />
                     </Button>
                     <Button
                         size="large"
                         href="/register"
-                        className="!bg-[var(--color-surface-container-lowest)] !text-[var(--color-on-surface)] !border-2 !border-[var(--color-surface-container)] !rounded-xl !font-bold !text-base !px-8 !h-14 hover:!border-[var(--color-accent)] hover:!text-[var(--color-accent)] transition-all"
+                        className="!bg-white !text-slate-900 !border !border-slate-300 !rounded-xl !font-bold !text-base !px-8 !h-13 hover:!border-[#0058be] hover:!text-[#0058be] transition-all hover:-translate-y-0.5"
                     >
                         Đăng ký ngay
                     </Button>

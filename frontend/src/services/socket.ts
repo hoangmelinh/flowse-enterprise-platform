@@ -1,7 +1,7 @@
 import { io, Socket } from "socket.io-client";
 import { getAccessToken } from "../utils/localStorage";
 
-const SOCKET_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5001";
+const SOCKET_URL = import.meta.env.VITE_BACKEND_URL || undefined;
 
 let socket: Socket | null = null;
 

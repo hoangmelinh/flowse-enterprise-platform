@@ -7,7 +7,7 @@ import Footer from "./component/Footer";
 
 export default function LandingPage() {
     return (
-        <div className="min-h-screen bg-[#f9f9ff] text-[var(--color-on-surface)]">
+        <div className="min-h-screen bg-[#f4f6f9] text-[var(--color-on-surface)]">
             <TopNav />
             <main>
                 <HeroSection />

@@ -97,7 +97,15 @@ export const requireAssetMember = (getWorkspaceId) => async (req, res, next) => 
             'SELECT 1 FROM workspace_members WHERE workspace_id = $1 AND user_id = $2 AND deleted_at IS NULL',
             [workspaceId, req.user?.user_id]
         )).rows.length > 0;
-        if (member) return next();
+        if (member) {
+            req.workspaceId = req.workspaceId || Number(workspaceId);
+            if (!Array.isArray(req.userWorkspaceIds)) {
+                req.userWorkspaceIds = [Number(workspaceId)];
+            } else if (!req.userWorkspaceIds.includes(Number(workspaceId))) {
+                req.userWorkspaceIds.push(Number(workspaceId));
+            }
+            return next();
+        }
         return res.status(404).json({ success: false, message: 'Không tìm thấy thiết bị.' });
     } catch (error) {
         console.error('[requireAssetMember] Error:', error);

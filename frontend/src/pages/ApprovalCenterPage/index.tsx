@@ -236,18 +236,19 @@ const ApprovalCenterPage: React.FC = () => {
             ),
             children: (
               <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                  <div className="text-sm text-amber-800">
+                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div className="text-xs font-medium text-amber-800">
                     Các đề xuất cấp phát vật tư, tạm ứng và bước nghiệm thu sự cố đều được kiểm tra phân quyền &amp; chống duyệt trùng (409 Conflict) ở máy chủ.
                   </div>
                 </div>
-                <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
                   <Table
                     dataSource={approvals}
                     columns={approvalColumns}
                     rowKey="approval_id"
                     loading={loading}
+                    scroll={{ x: 860 }}
                     pagination={{ pageSize: 10 }}
                     locale={{ emptyText: "Hiện không có yêu cầu nào chờ bạn phê duyệt." }}
                   />
@@ -268,19 +269,20 @@ const ApprovalCenterPage: React.FC = () => {
       children: (
         <div className="space-y-4">
           {!canApprove && (
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-              <Lock className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
-              <div className="text-sm text-slate-700">
+            <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+              <div className="text-xs font-medium text-slate-700">
                 Vai trò hiện tại của bạn là <strong className="uppercase">{currentRole}</strong>. Bạn có thể tạo và theo dõi đề xuất của mình; quyền Phê duyệt / Từ chối dành cho Quản lý hoặc Trưởng bộ phận.
               </div>
             </div>
           )}
-          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+          <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
             <Table
               dataSource={myRequests}
               columns={requestColumns}
               rowKey="id"
               loading={loading}
+              scroll={{ x: 720 }}
               pagination={{ pageSize: 10 }}
               locale={{ emptyText: "Bạn chưa gửi đề xuất nội bộ nào." }}
             />
@@ -291,39 +293,56 @@ const ApprovalCenterPage: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 pb-5">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-blue-50 text-[#0058be]">
-            <ShieldCheck className="w-6 h-6" />
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#f4f6f9] font-['Plus_Jakarta_Sans','Inter',sans-serif]">
+      {/* Top Header Bar — đồng bộ với Trang chủ & CMS */}
+      <header className="shrink-0 border-b border-slate-200 bg-white px-6 py-4">
+        <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0058be]">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="m-0 text-xl font-extrabold tracking-tight text-slate-900">
+                  {canApprove ? "Yêu cầu & Trung tâm Phê duyệt" : "Đề xuất & Yêu cầu Nội bộ"}
+                </h1>
+                <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                  {currentRole}
+                </span>
+              </div>
+              <p className="mt-0.5 mb-0 text-xs font-medium text-slate-500">
+                {canApprove
+                  ? "Phê duyệt đề xuất cấp vật tư, yêu cầu nội bộ và theo dõi các phiếu đã gửi."
+                  : "Tạo đề xuất cấp thiết bị, vật tư hoặc yêu cầu nội bộ gửi lên Quản lý."}
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-              {canApprove ? "Yêu cầu & Trung Tâm Phê Duyệt" : "Đề Xuất & Yêu Cầu Nội Bộ"}
-            </h1>
-            <p className="text-sm text-gray-500">
-              {canApprove
-                ? "Phê duyệt đề xuất cấp vật tư, yêu cầu nội bộ và theo dõi các phiếu đã gửi"
-                : "Tạo đề xuất cấp thiết bị, vật tư hoặc yêu cầu nội bộ gửi lên Quản lý"}
-            </p>
+          <div className="flex shrink-0 items-center gap-2.5">
+            <Button onClick={fetchData} loading={loading}>
+              Làm mới
+            </Button>
+            <Button
+              type="primary"
+              icon={<Plus className="w-4 h-4 inline mr-1" />}
+              className="bg-[#0058be]"
+              onClick={() => setCreateRequestOpen(true)}
+            >
+              Tạo đề xuất mới
+            </Button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button onClick={fetchData} loading={loading}>
-            Làm mới
-          </Button>
-          <Button
-            type="primary"
-            icon={<Plus className="w-4 h-4 inline mr-1" />}
-            className="bg-[#0058be]"
-            onClick={() => setCreateRequestOpen(true)}
-          >
-            Tạo đề xuất mới
-          </Button>
-        </div>
-      </div>
+      </header>
 
-      <Tabs defaultActiveKey={canApprove ? "pending" : "my-requests"} items={tabItems} />
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="mx-auto w-full max-w-[1360px]">
+          <Tabs
+            className="w-full"
+            defaultActiveKey={canApprove ? "pending" : "my-requests"}
+            items={tabItems}
+          />
+        </div>
+      </main>
 
       <Modal
         title={decisionType === "APPROVED" ? "Xác nhận Phê duyệt" : "Xác nhận Từ chối"}

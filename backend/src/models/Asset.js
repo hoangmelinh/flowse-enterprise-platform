@@ -6,10 +6,10 @@ import { AppError } from "../middlewares/errorMiddleware.js";
 const VALID_ASSET_STATUSES = ["OPERATIONAL", "MAINTENANCE", "FAULTY", "DECOMMISSIONED"];
 
 class Asset {
-  /** Thiết bị `user` được xem: chỉ trong các công ty user là thành viên (không có user thì rỗng), rồi lọc theo phòng ban. */
-  static async getAll(user = null) {
-    const values = [user?.user_id ?? null];
-    let scopeClause = `WHERE a.workspace_id IN (SELECT workspace_id FROM workspace_members WHERE user_id = $1 AND deleted_at IS NULL)`;
+  /** Thiết bị `user` được xem: lọc theo workspace (hoặc các workspace user là thành viên) và phòng ban. */
+  static async getAll(user = null, workspaceId = null, allowedWorkspaceIds = null) {
+    const conditions = [];
+    const values = [];
 
     if (workspaceId) {
       values.push(Number(workspaceId));
@@ -29,7 +29,7 @@ class Asset {
       const accessibleDeptIds = await Department.getAccessibleDepartmentIds(user.user_id, null, workspaceId);
       if (accessibleDeptIds !== null) {
         values.push(accessibleDeptIds);
-        scopeClause += ` AND (a.department_id = ANY($2::int[]) OR a.department_id IS NULL)`;
+        conditions.push(`(a.department_id = ANY($${values.length}::int[]) OR a.department_id IS NULL)`);
       }
     }
 
@@ -423,8 +423,19 @@ class Asset {
     console.log(`[Asset] Đã tính toán và lưu Health Score cho ${assetsRes.rows.length} thiết bị.`);
   }
 
-  static async create({ asset_code, name, location, department_id, qr_token, specs = {}, workspace_id }) {
-    // Mã in trên tem phải không đoán được (trước đây là QR-<mã>-<thời gian>)
+  static async create({ asset_code, name, location, department_id, qr_token, status = "OPERATIONAL", specs = {}, manufacturer, model, serial_number, description, workspace_id }) {
+    const normalizedStatus = String(status || "OPERATIONAL").toUpperCase();
+    if (!VALID_ASSET_STATUSES.includes(normalizedStatus)) {
+      throw new AppError(`Trạng thái thiết bị không hợp lệ (${normalizedStatus}). Chỉ chấp nhận: ${VALID_ASSET_STATUSES.join(", ")}`, 400, "INVALID_ASSET_STATUS");
+    }
+    const mergedSpecs = {
+      ...(specs && typeof specs === "object" ? specs : {}),
+      ...(manufacturer ? { manufacturer } : {}),
+      ...(model ? { model } : {}),
+      ...(serial_number ? { serial_number } : {}),
+      ...(description ? { notes: description } : {}),
+    };
+    // Mã in trên tem phải không đoán được
     const token = qr_token || `flw_tok_${crypto.randomBytes(12).toString("hex")}`;
     const res = await con.query(
       `INSERT INTO assets (asset_code, name, location, department_id, qr_token, status, specs, health_score, workspace_id)

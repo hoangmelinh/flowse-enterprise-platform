@@ -617,7 +617,7 @@ export default function AIPage() {
                             {/* Giant Brain Logo */}
                             <div className="flex items-center justify-center gap-3 mb-10 w-full animate-in fade-in zoom-in duration-500">
                                 <Sparkles size={40} className="text-[#e84393]" fill="#e84393" strokeWidth={1} />
-                                <span className="text-[40px] font-bold text-[var(--color-on-surface)] tracking-tight">FlowiseAI<sup className="text-lg text-[var(--color-text-tertiary)] font-medium ml-1">™</sup></span>
+                                <span className="text-[40px] font-bold text-[var(--color-on-surface)] tracking-tight">Flowse AI<sup className="text-lg text-[var(--color-text-tertiary)] font-medium ml-1">™</sup></span>
                             </div>
 
                             {/* Centered Composer */}
@@ -662,7 +662,7 @@ export default function AIPage() {
                                             </button>
                                             <div className="flex cursor-pointer items-center gap-1.5 px-2 rounded hover:bg-[var(--color-surface-hover)] py-1 transition-colors">
                                                 <Sparkles size={14} className="text-[#e84393]" fill="#e84393" strokeWidth={1} />
-                                                <span className="text-[13px] font-bold text-[var(--color-text-secondary)]">FlowiseAI</span>
+                                                <span className="text-[13px] font-bold text-[var(--color-text-secondary)]">Flowse AI</span>
                                                 <ArrowRight size={10} className="rotate-90 ml-0.5 text-[var(--color-text-tertiary)]" />
                                             </div>
                                         </div>
@@ -731,13 +731,13 @@ export default function AIPage() {
                                             <div className="flex w-full max-w-[85%] flex-col">
                                                 <div className="mb-2 flex items-center gap-1.5">
                                                     <Sparkles size={16} className="text-[#e84393]" fill="#e84393" strokeWidth={1} />
-                                                    <span className="text-[14px] font-bold text-[var(--color-on-surface)]">FlowiseAI</span>
+                                                    <span className="text-[14px] font-bold text-[var(--color-on-surface)]">Flowse AI</span>
                                                 </div>
                                                 
                                                 {message.isSearching ? (
                                                     <div className="flex items-center gap-2 rounded-lg bg-linear-to-r from-[#e3e8f8]/30 to-transparent py-2 px-3 animate-pulse w-max">
                                                         <Search size={14} className="text-[var(--color-accent)] animate-spin-slow" />
-                                                        <span className="text-[13px] font-semibold text-[var(--color-accent)]">Flowise thinking...</span>
+                                                        <span className="text-[13px] font-semibold text-[var(--color-accent)]">Flowse đang xử lý...</span>
                                                     </div>
                                                 ) : (
                                                     <div className="text-[14px] font-medium leading-[1.6] text-[var(--color-on-surface)] markdown-content overflow-hidden">
@@ -832,7 +832,7 @@ export default function AIPage() {
                                             </button>
                                             <div className="flex items-center gap-1.5 px-2">
                                                 <Sparkles size={14} className="text-[#e84393]" fill="#e84393" strokeWidth={1} />
-                                                <span className="text-[13px] font-bold text-[var(--color-text-secondary)]">FlowiseAI</span>
+                                                <span className="text-[13px] font-bold text-[var(--color-text-secondary)]">Flowse AI</span>
                                             </div>
                                         </div>
 

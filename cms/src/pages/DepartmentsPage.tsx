@@ -222,9 +222,9 @@ export default function DepartmentsPage() {
             title: 'Thao tác',
             key: 'action',
             align: 'right',
-            width: canManageDepartments ? 250 : 110,
+            width: canManageDepartments ? 280 : 110,
             render: (_, record) => (
-                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                     <Button size="small" icon={<Eye size={12} />} onClick={() => setInspectDept(record)}>
                         Chi tiết
                     </Button>
@@ -290,7 +290,7 @@ export default function DepartmentsPage() {
                         placeholder="Tìm theo tên, mã phòng ban hoặc trưởng bộ phận..."
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
-                        className="w-72"
+                        className="!w-80 sm:!w-96"
                     />
                 }
                 right={

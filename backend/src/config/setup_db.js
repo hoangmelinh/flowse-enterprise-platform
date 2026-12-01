@@ -11,7 +11,9 @@ import { fileURLToPath, pathToFileURL } from 'url';
 dotenv.config({ quiet: true });
 const { Client } = pkg;
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dbDir = path.resolve(here, '../../../database');
+const localDbDir = path.resolve(here, '../../../database');
+const dockerDbDir = path.resolve(here, '../../database');
+const dbDir = fs.existsSync(dockerDbDir) ? dockerDbDir : localDbDir;
 const migrationsDir = path.resolve(here, 'migrations');
 
 // Thứ tự dựng schema. Các file 0xx mới của backend nằm trong src/config/migrations, số từ 013 trở đi.
@@ -29,7 +31,20 @@ const FILES = [
 const newMigrations = () => fs.readdirSync(migrationsDir).filter((f) => /^(0(1[3-9]|[2-9]\d)|[1-9]\d\d)_.*\.sql$/.test(f)).sort();
 
 // DB_SSL=false cho Postgres chạy trên máy (docker compose), giống connect.js
-export const newClient = () => new Client({ connectionString: process.env.DATABASE_URL, ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false } });
+export const newClient = () => {
+  const ssl = process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false };
+  if (process.env.DATABASE_URL) {
+    return new Client({ connectionString: process.env.DATABASE_URL, ssl });
+  }
+  return new Client({
+    host: process.env.DB_HOST || 'localhost',
+    port: parseInt(process.env.DB_PORT || '5432', 10),
+    user: process.env.DB_USER || 'postgres',
+    password: process.env.DB_PASSWORD || '123456',
+    database: process.env.DB_NAME || 'flowse_enterprise',
+    ssl,
+  });
+};
 
 /** Chạy toàn bộ file schema theo thứ tự, mỗi file một transaction. Trả về danh sách file đã chạy. */
 export async function applySchema(client) {
@@ -50,7 +65,7 @@ export async function applySchema(client) {
 }
 
 /** Chạy lại các migration mới (013+) trên database đang dùng. Mỗi file phải chạy lại được (IF EXISTS / IF NOT EXISTS). */
-async function migrate() {
+export async function migrate() {
   const client = newClient();
   await client.connect();
   try {

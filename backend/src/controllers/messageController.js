@@ -3,12 +3,14 @@ import {
     findOrCreateDirect,
     createChannel,
     findOrCreateSpaceConversation,
+    getConversationMemberIds,
     addMemberToConversation,
     removeMemberFromConversation,
     getMessages,
     sendMessage,
 } from '../models/Messages.js';
 import con from '../config/connect.js';
+import socketService from '../services/socketService.js';
 
 const scopedError = (message, statusCode = 400) => {
     const error = new Error(message);
@@ -134,6 +136,9 @@ export const startDirectMessage = async (req, res) => {
         }
         await ensureWorkspaceMembers(workspace_id, [userId, target_user_id]);
         const conversationId = await findOrCreateDirect(workspace_id, userId, Number(target_user_id));
+        try {
+            socketService.emitConversationUpdated([userId, Number(target_user_id)], { conversation_id: conversationId, type: 'DIRECT' });
+        } catch {}
         res.json({ conversation_id: conversationId });
     } catch (err) {
         console.error('startDirectMessage error:', err);
@@ -153,6 +158,9 @@ export const createNewChannel = async (req, res) => {
         const requestedMemberIds = Array.isArray(member_ids) ? member_ids : [];
         const safeMemberIds = await ensureWorkspaceMembers(workspace_id, [userId, ...requestedMemberIds]);
         const channel = await createChannel(workspace_id, name.trim(), userId, safeMemberIds);
+        try {
+            socketService.emitConversationUpdated(safeMemberIds, channel);
+        } catch {}
         res.status(201).json(channel);
     } catch (err) {
         console.error('createChannel error:', err);
@@ -189,6 +197,10 @@ export const addMember = async (req, res) => {
         const workspaceId = await getConversationWorkspaceId(id);
         await ensureWorkspaceMember(workspaceId, user_id);
         await addMemberToConversation(id, Number(user_id));
+        try {
+            const memberIds = await getConversationMemberIds(id);
+            socketService.emitConversationUpdated(memberIds, { conversation_id: Number(id) });
+        } catch {}
         res.json({ message: 'Member added' });
     } catch (err) {
         console.error('addMember error:', err);
@@ -242,6 +254,12 @@ export const postMessage = async (req, res) => {
         }
 
         const msg = await sendMessage(conversationId, userId, content?.trim() || '', safeFileUrl, fileName || null, fileType || null);
+        try {
+            const memberIds = await getConversationMemberIds(conversationId);
+            socketService.emitConversationMessage(conversationId, msg, memberIds);
+        } catch (emitErr) {
+            console.error('[Socket.IO] emitConversationMessage error:', emitErr.message);
+        }
         res.status(201).json(msg);
     } catch (err) {
         console.error('postMessage error:', err);

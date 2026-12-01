@@ -29,7 +29,7 @@ const steps = [
 
 export default function HowItWorks() {
     return (
-        <section id="how-it-works" className="py-24 bg-[#f1f3ff]">
+        <section id="how-it-works" className="py-24 bg-white border-y border-slate-200">
             <div className="max-w-7xl mx-auto px-10">
                 <div className="text-center mb-16">
                     <h2 className="text-3xl md:text-4xl font-extrabold text-[var(--color-on-surface)] mb-4">

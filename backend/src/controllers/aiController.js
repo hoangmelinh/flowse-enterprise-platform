@@ -786,12 +786,34 @@ export const generateLocalAnalyticsSummary = (stats, openIncidents, criticalInci
  */
 export const getAnalyticsSummary = async (req, res) => {
     try {
-        const { period = "month" } = req.body;
-        
-        // 1. Lấy dữ liệu thực tế từ cơ sở dữ liệu
-        const stats = await Incident.getDowntimeAndMTTRStats(period, req.user.user_id);
-        const allIncidents = await Incident.getAll(req.user);
-        const allAssets = await Asset.getAll(req.user);
+        const { period = "month" } = req.body || {};
+        const bodyWs = req.body?.workspaceId || req.body?.workspace_id || null;
+        const userWsIds = req.userWorkspaceIds || [];
+
+        if (bodyWs) {
+            const parsedWs = Number(bodyWs);
+            if (!Number.isInteger(parsedWs) || parsedWs <= 0) {
+                return res.status(400).json({ message: "workspaceId không hợp lệ" });
+            }
+            if (!userWsIds.includes(parsedWs)) {
+                return res.status(403).json({ message: "Forbidden: Bạn không thuộc Workspace được yêu cầu." });
+            }
+        }
+
+        const workspaceId = bodyWs ? Number(bodyWs) : (req.workspaceId || userWsIds[0] || null);
+        if (!workspaceId) {
+            return res.status(200).json({
+                success: true,
+                data: {
+                    ...generateLocalAnalyticsSummary({ totalIncidents: 0, resolvedIncidents: 0, openIncidents: 0, totalDowntimeMinutes: 0, mttrMinutes: 0, slaMetCount: 0, slaBreachedCount: 0, topDowntimeAssets: [] }, [], [], [], period),
+                    metrics: { totalIncidents: 0, resolvedIncidents: 0, openIncidents: 0, totalDowntimeMinutes: 0, formattedTotalDowntime: "0 phút", mttrMinutes: 0, slaMetCount: 0, slaBreachedCount: 0, topDowntimeAssets: [] },
+                    openIncidentsCount: 0,
+                    criticalIncidentsCount: 0,
+                    period,
+                    generatedAt: new Date().toISOString(),
+                },
+            });
+        }
 
         const accessibleDeptIds = await Department.getAccessibleDepartmentIds(req.user.user_id, null, workspaceId);
 

@@ -122,7 +122,7 @@ async function main() {
   await task(lOrder, sPlan, 'Cập nhật lịch giao lô 1', { by: id.minhanh, to: id.minhanh, due: at(0, 17), dept: dPlan });
   await task(lOrder, sPlan, 'Báo cáo tiến độ đơn PO-2410', { by: id.dungtq, to: id.minhanh, status: 'Chờ review', due: at(2, 17), dept: dPlan });
   await task(lOrder, sPlan, 'Bổ sung biên bản nghiệm thu', { by: id.minhanh, to: id.huypq, status: 'Đang làm', due: at(0, 8), priority: 'High', dept: dPlan });
-  await task(lOrder, sPlan, 'Báo giá phụ liệu từ 2 NCC', { by: id.minhanh, to: id.huypq, due: at(0, 9, 30), dept: dPlan });
+  const tBaoGia = await task(lOrder, sPlan, 'Báo giá phụ liệu từ 2 NCC', { by: id.minhanh, to: id.huypq, due: at(0, 9, 30), dept: dPlan });
 
   // Thiết bị Dây chuyền A2
   const asset = async (code, name, location) =>
@@ -178,11 +178,12 @@ async function main() {
   // Phiếu chờ duyệt (người duyệt để trống: manager của workspace và trưởng phòng ban đều thấy)
   const request = async (name, by, note, incidentId = null) => {
     const t = await task(lRequest, sPlan, name, { by, type: 'REQUEST', dept: dPlan });
-    const has = await one(`SELECT approval_id FROM approvals WHERE task_id = $1`, [t]);
-    if (!has) await con.query(`INSERT INTO approvals (task_id, step_order, status, request_note, incident_id) VALUES ($1, 1, 'PENDING', $2, $3)`, [t, note, incidentId]);
+    let ap = await one(`SELECT approval_id FROM approvals WHERE task_id = $1`, [t]);
+    if (!ap) ap = await one(`INSERT INTO approvals (task_id, step_order, status, request_note, incident_id) VALUES ($1, 1, 'PENDING', $2, $3) RETURNING approval_id`, [t, note, incidentId]);
+    return { taskId: t, approvalId: ap.approval_id };
   };
   await request('VT-2610-009 · Vật tư sửa băng tải BT-07', id.namnh, 'Vòng bi 6204-2RS × 2, bu lông M10×35 × 8, cảm biến E3Z-D61 × 1 · 4.860.000 ₫ · cần trước 12:00', incBt07);
-  await request('YC-2610-044 · Tạm ứng công tác Đồng Nai', id.minhanh, '3.500.000 ₫ · công tác Đồng Nai 01–02/11 · chuyển khoản');
+  const reqAdvance = await request('YC-2610-044 · Tạm ứng công tác Đồng Nai', id.minhanh, '3.500.000 ₫ · công tác Đồng Nai 01–02/11 · chuyển khoản');
   await request('NP-2610-013 · Nghỉ phép 05/11', id.hatt, '1 ngày phép năm · người thay: Phạm Quốc Huy');
 
   // Các không gian khác của văn phòng (C01) và việc của cả nhóm (D04: tải việc theo người)
@@ -198,7 +199,7 @@ async function main() {
   await task(lOrder, sPlan, 'Cập nhật định mức chỉ may lô 2', { by: id.minhanh, to: id.thanhld, due: at(3, 17), dept: dPlan });
   await task(lSales, sSales, 'Gửi báo giá đơn AP-1131', { by: id.dungtq, to: id.minhanh, due: at(3, 10), dept: dPlan });
   await task(lSales, sSales, 'Xác nhận lịch giao PO-2410 với khách', { by: id.minhanh, to: id.huypq, status: 'Chờ review', due: at(1, 9), dept: dPlan });
-  await task(lHr, sHr, 'Cấp laptop cho nhân sự mới', { by: id.minhanh, to: id.minhanh, status: 'Chờ review', due: at(0, 18), dept: dPlan });
+  const tLaptop = await task(lHr, sHr, 'Cấp laptop cho nhân sự mới', { by: id.minhanh, to: id.minhanh, status: 'Chờ review', due: at(0, 18), dept: dPlan });
   await task(lKaizen, sKaizen, 'Giảm thời gian chuyển đổi khuôn máy dán thùng', { by: id.huypq, to: id.huypq, due: at(7, 17) });
   await task(lIncident, sOps, 'Bảo trì định kỳ máy dán thùng MD-03', { by: id.dungtq, to: id.thanhld, due: at(0, 15) });
   await task(lIncident, sOps, 'Kiểm tra khu vực cuối chuyền', { by: id.dungtq, to: id.tamlm, status: 'Chờ review', due: at(0, 11), dept: dLineA2 });
@@ -241,18 +242,27 @@ async function main() {
     [id.dungtq, 'Chọn An Phát cho vòng bi, giao đúng hạn quan trọng hơn.', 90],
   ]);
 
-  // Thông báo của Minh Anh (J01); dedup_key để chạy lại không nhân đôi
-  const notify = (key, actor, type, content, minsAgo) =>
-    con.query(
-      `INSERT INTO notifications (user_id, actor_id, entity_type, type, content, is_read, created_at, dedup_key)
-       SELECT $1::int, $2::int, 'TASK', $3::varchar, $4::text, false, now() - make_interval(mins => $5::int), $6::varchar
-       WHERE NOT EXISTS (SELECT 1 FROM notifications WHERE user_id = $1::int AND dedup_key = $6::varchar)`,
-      [id.minhanh, actor, type, content, minsAgo, key]
+  // Thông báo của Minh Anh (J01); dedup_key để chạy lại không nhân đôi (cập nhật liên kết thực thể)
+  const notify = async (key, actor, type, content, minsAgo, entityType, entityId, metadata = {}) => {
+    const updated = await con.query(
+      `UPDATE notifications
+       SET entity_type = $3::varchar, entity_id = $4::int, metadata = $5::jsonb
+       WHERE user_id = $1::int AND dedup_key = $2::varchar
+         AND (entity_id IS NULL OR entity_type IS DISTINCT FROM $3::varchar OR entity_id IS DISTINCT FROM $4::int)`,
+      [id.minhanh, key, entityType, entityId, JSON.stringify(metadata)]
     );
-  await notify('seed-ap-mention', id.dungtq, 'MENTION', 'Trần Quốc Dũng nhắc bạn: "@Minh Anh chọn An Phát" · Chốt kế hoạch vật tư tháng 11', 95);
-  await notify('seed-ap-assign', id.huypq, 'TASK_ASSIGNED', 'Việc mới: Báo giá phụ liệu từ 2 NCC · Phạm Quốc Huy giao · hạn hôm nay', 150);
-  await notify('seed-ap-laptop', id.dungtq, 'REQUEST_UPDATED', 'Laptop đã sẵn sàng bàn giao · xác nhận khi nhận', 200);
-  await notify('seed-ap-advance', id.dungtq, 'APPROVAL', 'Tạm ứng công tác Đồng Nai được duyệt bước 1 · YC-2610-044', 26 * 60);
+    if (updated.rowCount > 0) return;
+    await con.query(
+      `INSERT INTO notifications (user_id, actor_id, entity_type, entity_id, type, content, is_read, created_at, dedup_key, metadata)
+       SELECT $1::int, $2::int, $3::varchar, $4::int, $5::varchar, $6::text, false, now() - make_interval(mins => $7::int), $8::varchar, $9::jsonb
+       WHERE NOT EXISTS (SELECT 1 FROM notifications WHERE user_id = $1::int AND dedup_key = $8::varchar)`,
+      [id.minhanh, actor, entityType, entityId, type, content, minsAgo, key, JSON.stringify(metadata)]
+    );
+  };
+  await notify('seed-ap-mention', id.dungtq, 'MENTION', 'Trần Quốc Dũng nhắc bạn: "@Minh Anh chọn An Phát" · Chốt kế hoạch vật tư tháng 11', 95, 'TASK', tChot, { taskId: tChot });
+  await notify('seed-ap-assign', id.huypq, 'TASK_ASSIGNED', 'Việc mới: Báo giá phụ liệu từ 2 NCC · Phạm Quốc Huy giao · hạn hôm nay', 150, 'TASK', tBaoGia, { taskId: tBaoGia });
+  await notify('seed-ap-laptop', id.dungtq, 'REQUEST_UPDATED', 'Laptop đã sẵn sàng bàn giao · xác nhận khi nhận', 200, 'TASK', tLaptop, { taskId: tLaptop });
+  await notify('seed-ap-advance', id.dungtq, 'APPROVAL', 'Tạm ứng công tác Đồng Nai được duyệt bước 1 · YC-2610-044', 26 * 60, 'TASK', reqAdvance.taskId, { approvalId: reqAdvance.approvalId, taskId: reqAdvance.taskId });
 
   console.log(`✓ An Phát: workspace ${wsId}, ${PEOPLE.length} người, mật khẩu chung "${DEMO_PASSWORD}"`);
   await con.end();

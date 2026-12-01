@@ -1,8 +1,18 @@
 import Groq from "groq-sdk";
 import Asset from "../models/Asset.js";
+import Department from "../models/Department.js";
 import { explainAssetHistory, repairHistory } from "../services/assetInsightService.js";
 
 const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
+
+const canReadAssetInScope = async (req, asset) => {
+  const userWsIds = req.userWorkspaceIds || [];
+  if (!asset.workspace_id || !userWsIds.includes(Number(asset.workspace_id))) {
+    return false;
+  }
+  if (!asset.department_id) return true;
+  return await Department.isDepartmentInScope(req.user.user_id, asset.department_id, null, asset.workspace_id);
+};
 
 /**
  * POST /assets/:id/ai-insight { symptom? }: quét QR xong hỏi "máy này hay hỏng gì, vì sao, sửa thế nào".

@@ -3,13 +3,13 @@
     "home": "Trang chủ",
     "inbox": "Hộp thư",
     "timeTracking": "Theo dõi thời gian",
-    "ai": "Flowise AI",
+    "ai": "Flowse AI",
     "spaces": "Spaces",
     "invitePeople": "Mời thành viên",
     "settings": "Cài đặt",
     "logout": "Đăng xuất",
     "menu": "Menu",
-    "brand": "Flowise PM"
+    "brand": "Flowse"
   },
   "buttons": {
     "save": "Lưu thay đổi",
@@ -43,7 +43,7 @@
     },
     "step4": {
       "title": "Trợ lý AI",
-      "desc": "Flowise AI giúp bạn tạo tasks, thống kê, và gợi ý thông minh bằng ngôn ngữ tự nhiên."
+      "desc": "Flowse AI giúp bạn tạo tasks, thống kê, và gợi ý thông minh bằng ngôn ngữ tự nhiên."
     },
     "step5": {
       "title": "Cài đặt",
@@ -77,7 +77,7 @@
     "recentChats": "Trò chuyện gần đây",
     "askOrCreate": "Hỏi hoặc Tạo",
     "newChat": "Cuộc trò chuyện mới",
-    "thinking": "Flowise đang suy nghĩ...",
+    "thinking": "Flowse đang suy nghĩ...",
     "inputPlaceholder": "Đặt câu hỏi, nhận gợi ý và ý tưởng ngay.",
     "inputPlaceholder2": "Nói với AI bước tiếp theo",
     "allSources": "Tất cả nguồn",

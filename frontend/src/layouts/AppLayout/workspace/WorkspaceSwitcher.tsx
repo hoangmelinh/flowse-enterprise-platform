@@ -62,19 +62,14 @@ export default function WorkspaceSwitcher({ onOpenCreate }: { onOpenCreate: () =
         <Dropdown menu={{ items }} trigger={['click']} placement="bottomLeft">
             <button
                 type="button"
-                className="flex h-auto w-full cursor-pointer items-center justify-between gap-1 rounded-md border-none bg-transparent px-2 py-1.5 text-left hover:bg-[var(--color-primary-bg)]"
+                className="flex h-auto w-full min-w-0 cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-md border-none bg-transparent p-0 text-left transition-colors"
             >
-                <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-                    <span className="truncate text-micro font-extrabold uppercase tracking-[0.08em] text-[var(--color-primary)]">
-                        Workspace
-                    </span>
-                    <span className="truncate text-caption font-bold text-[var(--color-on-surface)]">
-                        {isLoadingWorkspaces
-                            ? '...'
-                            : current?.name ?? (listWorkspaces[0]?.name || t('workspace.noWorkspace'))}
-                    </span>
-                </div>
-                <ChevronDown className="h-4 w-4 shrink-0 text-[var(--color-text-tertiary)]" />
+                <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#111827]">
+                    {isLoadingWorkspaces
+                        ? 'Đang tải...'
+                        : current?.name ?? (listWorkspaces[0]?.name || t('workspace.noWorkspace'))}
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
             </button>
         </Dropdown>
     );

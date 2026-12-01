@@ -134,7 +134,7 @@ export default function AuthPage() {
                 <div className="relative z-10">
                     <div className="flex items-center gap-1 mb-8">
                         <Link to="/" className="inline-flex items-end gap-1 no-underline">
-                            <span className="text-3xl font-extrabold tracking-tighter text-white">Flowise</span>
+                            <span className="text-3xl font-extrabold tracking-tighter text-white">Flowse</span>
                             <span className="mb-1.5 h-2.5 w-2.5 rounded-full bg-[#825100]" aria-hidden />
                         </Link>
                     </div>
@@ -221,7 +221,7 @@ export default function AuthPage() {
 
                 {/* Footer copyright */}
                 <div className="auth-brand-footer relative z-10">
-                    <p className="text-[var(--color-on-primary)] opacity-50 text-body-sm font-medium uppercase tracking-widest">© 2026 Flowise</p>
+                    <p className="text-[var(--color-on-primary)] opacity-50 text-body-sm font-medium uppercase tracking-widest">© 2026 Flowse</p>
                 </div>
             </section>
 

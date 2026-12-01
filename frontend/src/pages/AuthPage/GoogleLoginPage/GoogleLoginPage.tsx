@@ -17,17 +17,17 @@ function GoogleBrandPanel() {
             <div className="pointer-events-none absolute -right-16 top-1/3 h-48 w-48 rotate-12 bg-[var(--color-surface-container-lowest)] opacity-[0.08]" />
             <div className="relative z-10">
                 <Link to="/" className="inline-flex items-end gap-1 no-underline">
-                    <span className="text-3xl font-extrabold tracking-tighter text-white">Flowise</span>
+                    <span className="text-3xl font-extrabold tracking-tighter text-white">Flowse</span>
                     <span className="mb-1.5 h-2.5 w-2.5 rounded-full bg-[#825100]" aria-hidden />
                 </Link>
                 <h1 className="mt-10 max-w-md text-3xl font-bold leading-tight tracking-tight text-white md:text-4xl">
                     Sign in with Google
                 </h1>
                 <p className="mt-4 max-w-sm text-base leading-relaxed text-white/85">
-                    One secure sign-in. No extra password to remember for your Flowise workspace.
+                    One secure sign-in. No extra password to remember for your Flowse workspace.
                 </p>
             </div>
-            <p className="relative z-10 text-sm font-medium uppercase tracking-widest text-white/50">© 2026 Flowise</p>
+            <p className="relative z-10 text-sm font-medium uppercase tracking-widest text-white/50">© 2026 Flowse</p>
         </section>
     );
 }
@@ -86,14 +86,14 @@ function GoogleLoginContent() {
                     <div className="rounded-2xl border border-[#dadce0] bg-[var(--color-surface-container-lowest)] px-8 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
                         <div className="mb-6 flex justify-center">
                             <Link to="/" className="inline-flex items-end gap-1 no-underline">
-                                <span className="text-2xl font-extrabold tracking-tight text-[var(--color-on-surface)]">Flowise</span>
+                                <span className="text-2xl font-extrabold tracking-tight text-[var(--color-on-surface)]">Flowse</span>
                                 <span className="mb-1 h-2 w-2 rounded-full bg-[#825100]" aria-hidden />
                             </Link>
                         </div>
 
                         <h1 className="text-center text-2xl font-normal text-[#202124]">Choose an account</h1>
                         <p className="mt-1 text-center text-[15px] text-[var(--color-text-secondary)]">
-                            to continue to <span className="font-medium text-[#202124]">Flowise</span>
+                            to continue to <span className="font-medium text-[#202124]">Flowse</span>
                         </p>
 
                         <div className="mt-8 flex flex-col items-center border-t border-[#e8eaed] pt-8">
@@ -129,7 +129,7 @@ function GoogleLoginContent() {
                         <p className="mt-8 border-t border-[#e8eaed] pt-6 text-center text-xs leading-relaxed text-[var(--color-text-secondary)]">
                             To continue, Google will share your name, email address, language preference, and profile
                             picture with{' '}
-                            <span className="font-medium text-[#202124]">Flowise</span>. See our{' '}
+                            <span className="font-medium text-[#202124]">Flowse</span>. See our{' '}
                             <a href="#" className="font-medium text-[var(--color-primary)] no-underline hover:underline">
                                 Privacy Policy
                             </a>{' '}

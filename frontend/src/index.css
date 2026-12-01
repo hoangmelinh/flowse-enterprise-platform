@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ═══════════════════════════════════════════════
    Tailwind CSS v4 — Custom Theme Extension
@@ -22,6 +23,7 @@
 
 @layer base {
   html, body {
+    color-scheme: light;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: var(--text-body);
     background-color: var(--color-background);

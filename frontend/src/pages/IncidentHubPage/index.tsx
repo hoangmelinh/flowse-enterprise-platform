@@ -152,20 +152,22 @@ const IncidentHubPage: React.FC = () => {
     {
       title: "Mã & Tên sự cố",
       key: "name",
+      width: 240,
       render: (_: any, record: IncidentItem) => (
         <div>
-          <div className="font-semibold text-gray-900 dark:text-gray-100">{record.task_name}</div>
-          <div className="text-xs text-gray-500 line-clamp-1">{record.symptom}</div>
-          <div className="mt-1 text-xs text-gray-400">
+          <div className="font-semibold text-slate-900">{record.task_name}</div>
+          <div className="text-xs text-slate-500 line-clamp-1">{record.symptom}</div>
+          <div className="mt-1 text-xs text-slate-400">
             {record.asset_name ? `Thiết bị: ${record.asset_code} (${record.asset_name})` : "Sự cố chung"}
           </div>
         </div>
       ),
     },
     {
-      title: "Mức độ (Severity)",
+      title: "Mức độ",
       dataIndex: "severity",
       key: "severity",
+      width: 105,
       render: (severity: string) => {
         const color =
           severity === "CRITICAL"
@@ -179,8 +181,9 @@ const IncidentHubPage: React.FC = () => {
       },
     },
     {
-      title: "Trạng thái Quy trình",
+      title: "Trạng thái",
       key: "state",
+      width: 135,
       render: (_: any, record: IncidentItem) => (
         <Tag color={record.state_color || "default"}>
           {record.state_name || record.state_code || "REPORTED"}
@@ -190,6 +193,7 @@ const IncidentHubPage: React.FC = () => {
     {
       title: "Cam kết SLA",
       key: "sla",
+      width: 130,
       render: (_: any, record: IncidentItem) => (
         <SLABadge
           status={record.sla_status || "IN_SLA"}
@@ -200,18 +204,19 @@ const IncidentHubPage: React.FC = () => {
       ),
     },
     {
-      title: "Người báo / Thời gian",
+      title: "Người báo / Xử lý",
       key: "reporter",
+      width: 165,
       render: (_: any, record: IncidentItem) => (
         <div>
-          <div className="text-sm font-medium text-gray-800 dark:text-gray-200">{record.reporter_name || "N/A"}</div>
-          <div className="text-xs text-gray-400 flex items-center gap-1">
-            <Clock className="w-3 h-3" />
+          <div className="text-sm font-medium text-slate-800">{record.reporter_name || "N/A"}</div>
+          <div className="flex items-center gap-1 text-xs text-slate-400">
+            <Clock className="h-3 w-3" />
             {new Date(record.reported_at).toLocaleString("vi-VN")}
           </div>
           {record.assignee_name && (
-            <div className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-              <UserCheck size={11} className="text-purple-600" />
+            <div className="mt-1.5 inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-[#0058be]">
+              <UserCheck size={11} className="text-[#0058be]" />
               <span>KTV: {record.assignee_name}</span>
             </div>
           )}
@@ -219,8 +224,9 @@ const IncidentHubPage: React.FC = () => {
       ),
     },
     {
-      title: "Thời gian dừng máy (Downtime)",
+      title: "Downtime",
       key: "downtime",
+      width: 120,
       render: (_: any, record: IncidentItem) => {
         if (record.resolved_at && record.downtime_minutes != null) {
           const hours = Math.floor(record.downtime_minutes / 60);
@@ -340,185 +346,193 @@ const IncidentHubPage: React.FC = () => {
   ];
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-5">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400">
-            <AlertTriangle className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-              Field Incident Hub (Quản Lý Sự Cố Hiện Trường)
-            </h1>
-            <p className="text-sm text-gray-500">
-              Tiếp nhận, phân loại và điều phối xử lý sự cố thiết bị nhà xưởng kết nối SLA thời gian thực
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          {canAccessCms && (
-            <Button
-              icon={<ExternalLink className="w-4 h-4 inline mr-1" />}
-              onClick={() =>
-                window.open(
-                  context?.current_workspace_id
-                    ? `${CMS_URL}/?workspaceId=${context.current_workspace_id}`
-                    : CMS_URL,
-                  "_blank",
-                  "noopener,noreferrer"
-                )
-              }
-              className="border-blue-200 text-[#0058be] bg-[#f0f4ff] hover:bg-[#dce6ff] font-medium"
-            >
-              Phân tích CMMS (CMS)
-            </Button>
-          )}
-          <Button onClick={() => fetchData(period)} loading={loading}>
-            Làm mới
-          </Button>
-          {capabilities.can_report_incident && (
-            <Button
-              type="primary"
-              danger
-              icon={<Plus className="w-4 h-4 inline mr-1" />}
-              onClick={() => setCreateModalOpen(true)}
-            >
-              Báo cáo sự cố mới
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Thanh Điều hướng Chu kỳ Thời gian & Thao tác Quản trị */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-gray-50 dark:bg-gray-900/60 p-3 rounded-2xl border border-gray-200 dark:border-gray-800">
-        <div className="flex items-center gap-2.5">
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Chu kỳ thống kê:
-          </span>
-          <Segmented
-            value={period}
-            onChange={(val) => setPeriod(val as string)}
-            options={[
-              { label: "Ca hôm nay", value: "today" },
-              { label: "Tuần này", value: "week" },
-              { label: "Tháng này (Chuẩn)", value: "month" },
-              { label: "Toàn thời gian", value: "all" },
-            ]}
-          />
-        </div>
-      </div>
-
-      {/* KPI Stats Cards (Downtime, MTTR & Hiệu suất FSM) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Thẻ 1: Tổng thời gian dừng máy */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm flex items-center gap-3.5">
-          <div className="p-3 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
-            <Timer className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xl font-extrabold text-gray-900 dark:text-gray-100 truncate">
-              {downtimeStats?.formattedTotalDowntime || "0 phút"}
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#f4f6f9] font-['Plus_Jakarta_Sans','Inter',sans-serif]">
+      {/* Top Header Bar — đồng bộ với Trang chủ & CMS */}
+      <header className="shrink-0 border-b border-slate-200 bg-white px-6 py-4">
+        <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+              <AlertTriangle className="h-5 w-5" />
             </div>
-            <div className="text-xs text-gray-500 font-medium">Tổng Downtime phân xưởng</div>
-            {downtimeStats?.topDowntimeAssets?.[0] && (
-              <div className="text-[10px] text-rose-500 truncate mt-0.5">
-                Top: {downtimeStats.topDowntimeAssets[0].asset_code} ({downtimeStats.topDowntimeAssets[0].total_downtime_minutes}p)
-              </div>
+            <div className="min-w-0">
+              <h1 className="m-0 text-xl font-extrabold tracking-tight text-slate-900">
+                Quản lý Sự cố Hiện trường
+              </h1>
+              <p className="mt-0.5 mb-0 text-xs font-medium text-slate-500">
+                Tiếp nhận, phân loại và điều phối xử lý sự cố thiết bị nhà xưởng kết nối SLA thời gian thực.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            {canAccessCms && (
+              <Button
+                icon={<ExternalLink className="w-4 h-4 inline mr-1" />}
+                onClick={() =>
+                  window.open(
+                    context?.current_workspace_id
+                      ? `${CMS_URL}/?workspaceId=${context.current_workspace_id}`
+                      : CMS_URL,
+                    "_blank",
+                    "noopener,noreferrer"
+                  )
+                }
+                className="border-blue-200 bg-[#eff6ff] font-medium text-[#0058be] hover:bg-blue-100"
+              >
+                Phân tích CMMS (CMS)
+              </Button>
+            )}
+            <Button onClick={() => fetchData(period)} loading={loading}>
+              Làm mới
+            </Button>
+            {capabilities.can_report_incident && (
+              <Button
+                type="primary"
+                danger
+                icon={<Plus className="w-4 h-4 inline mr-1" />}
+                onClick={() => setCreateModalOpen(true)}
+              >
+                Báo cáo sự cố mới
+              </Button>
             )}
           </div>
         </div>
+      </header>
 
-        {/* Thẻ 2: Chỉ số MTTR */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm flex items-center gap-3.5">
-          <div className="p-3 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400">
-            <Gauge className="w-5 h-5" />
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="mx-auto w-full max-w-[1360px] space-y-5">
+          {/* Thanh Điều hướng Chu kỳ Thời gian */}
+          <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Chu kỳ thống kê:
+              </span>
+              <Segmented
+                value={period}
+                onChange={(val) => setPeriod(val as string)}
+                options={[
+                  { label: "Ca hôm nay", value: "today" },
+                  { label: "Tuần này", value: "week" },
+                  { label: "Tháng này (Chuẩn)", value: "month" },
+                  { label: "Toàn thời gian", value: "all" },
+                ]}
+              />
+            </div>
           </div>
-          <div className="min-w-0">
-            <div className="text-xl font-extrabold text-gray-900 dark:text-gray-100">
-              {downtimeStats?.mttrMinutes || 0} <span className="text-xs font-normal text-gray-500">phút/sự cố</span>
+
+          {/* KPI Stats Cards (Downtime, MTTR & Hiệu suất FSM) */}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Thẻ 1: Tổng thời gian dừng máy */}
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
+              <div className="rounded-xl bg-rose-50 p-3 text-rose-600">
+                <Timer className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-xl font-extrabold text-slate-900">
+                  {downtimeStats?.formattedTotalDowntime || "0 phút"}
+                </div>
+                <div className="text-xs font-medium text-slate-500">Tổng Downtime phân xưởng</div>
+                {downtimeStats?.topDowntimeAssets?.[0] && (
+                  <div className="mt-0.5 truncate text-[11px] text-rose-600">
+                    Top: {downtimeStats.topDowntimeAssets[0].asset_code} ({downtimeStats.topDowntimeAssets[0].total_downtime_minutes}p)
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="text-xs text-gray-500 font-medium">MTTR (Khắc phục TB)</div>
-            <div className="text-[10px] text-gray-400 mt-0.5">
-              Dựa trên {downtimeStats?.resolvedIncidents || 0} sự cố đã đóng
+
+            {/* Thẻ 2: Chỉ số MTTR */}
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
+              <div className="rounded-xl bg-amber-50 p-3 text-amber-600">
+                <Gauge className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xl font-extrabold text-slate-900">
+                  {downtimeStats?.mttrMinutes || 0} <span className="text-xs font-normal text-slate-500">phút/sự cố</span>
+                </div>
+                <div className="text-xs font-medium text-slate-500">MTTR (Khắc phục TB)</div>
+                <div className="mt-0.5 text-[11px] text-slate-400">
+                  Dựa trên {downtimeStats?.resolvedIncidents || 0} sự cố đã đóng
+                </div>
+              </div>
             </div>
+
+            {/* Thẻ 3: Sự cố đang mở & khẩn cấp */}
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
+              <div className="rounded-xl bg-blue-50 p-3 text-[#0058be]">
+                <Wrench className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xl font-extrabold text-slate-900">
+                  {downtimeStats?.openIncidents ?? incidents.filter((i) => i.state_code !== "RESOLVED" && i.state_code !== "CLOSED").length}
+                </div>
+                <div className="text-xs font-medium text-slate-500">Đang xử lý / Khắc phục</div>
+                <div className="mt-0.5 text-[11px] font-medium text-rose-600">
+                  {incidents.filter((i) => (i.severity === "CRITICAL" || i.severity === "HIGH") && i.state_code !== "RESOLVED").length} sự cố nguy cấp
+                </div>
+              </div>
+            </div>
+
+            {/* Thẻ 4: Tỉ lệ đạt SLA */}
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
+              <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
+                <CheckCircle2 className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xl font-extrabold text-slate-900">
+                  {downtimeStats && (downtimeStats.slaMetCount + downtimeStats.slaBreachedCount > 0)
+                    ? `${Math.round((downtimeStats.slaMetCount / (downtimeStats.slaMetCount + downtimeStats.slaBreachedCount)) * 100)}%`
+                    : "100%"}
+                </div>
+                <div className="text-xs font-medium text-slate-500">Tỉ lệ đạt hạn SLA</div>
+                <div className="mt-0.5 text-[11px] text-emerald-600">
+                  {downtimeStats?.slaMetCount || 0} đúng hạn / {downtimeStats?.slaBreachedCount || 0} trễ
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Table */}
+          {(severityFilter || slaFilter) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2 text-xs text-[#0058be]">
+              <span>
+                Đang lọc danh sách sự cố:
+                {severityFilter ? <strong> Mức độ = {severityFilter}</strong> : null}
+                {slaFilter ? <strong> SLA = {slaFilter}</strong> : null}
+                {" "}({filteredIncidents.length} sự cố)
+              </span>
+              <Button
+                size="small"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams);
+                  next.delete("severity");
+                  next.delete("sla");
+                  setSearchParams(next, { replace: true });
+                }}
+              >
+                Hiển thị tất cả sự cố
+              </Button>
+            </div>
+          )}
+          <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <Table
+              dataSource={filteredIncidents}
+              columns={columns}
+              rowKey="incident_id"
+              loading={loading}
+              scroll={{ x: 1120 }}
+              pagination={{ pageSize: 10 }}
+              locale={{ emptyText: "Không có sự cố nào thuộc phạm vi phân xưởng của bạn." }}
+              onRow={(record) => ({
+                onClick: () => {
+                  setFocusedIncident(record);
+                  setSearchParams({ incidentId: String(record.incident_id) });
+                },
+                className: "cursor-pointer hover:bg-blue-50/40 transition-colors",
+              })}
+            />
           </div>
         </div>
-
-        {/* Thẻ 3: Sự cố đang mở & khẩn cấp */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm flex items-center gap-3.5">
-          <div className="p-3 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
-            <Wrench className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xl font-extrabold text-gray-900 dark:text-gray-100">
-              {downtimeStats?.openIncidents ?? incidents.filter((i) => i.state_code !== "RESOLVED" && i.state_code !== "CLOSED").length}
-            </div>
-            <div className="text-xs text-gray-500 font-medium">Đang xử lý / Khắc phục</div>
-            <div className="text-[10px] text-red-500 font-medium mt-0.5">
-              {incidents.filter((i) => (i.severity === "CRITICAL" || i.severity === "HIGH") && i.state_code !== "RESOLVED").length} sự cố nguy cấp
-            </div>
-          </div>
-        </div>
-
-        {/* Thẻ 4: Tỉ lệ đạt SLA */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm flex items-center gap-3.5">
-          <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xl font-extrabold text-gray-900 dark:text-gray-100">
-              {downtimeStats && (downtimeStats.slaMetCount + downtimeStats.slaBreachedCount > 0)
-                ? `${Math.round((downtimeStats.slaMetCount / (downtimeStats.slaMetCount + downtimeStats.slaBreachedCount)) * 100)}%`
-                : "100%"}
-            </div>
-            <div className="text-xs text-gray-500 font-medium">Tỉ lệ đạt hạn SLA</div>
-            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-0.5">
-              {downtimeStats?.slaMetCount || 0} đúng hạn / {downtimeStats?.slaBreachedCount || 0} trễ
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Table */}
-      {(severityFilter || slaFilter) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2 text-xs text-[#0058be]">
-          <span>
-            Đang lọc danh sách sự cố:
-            {severityFilter ? <strong> Mức độ = {severityFilter}</strong> : null}
-            {slaFilter ? <strong> SLA = {slaFilter}</strong> : null}
-            {" "}({filteredIncidents.length} sự cố)
-          </span>
-          <Button
-            size="small"
-            onClick={() => {
-              const next = new URLSearchParams(searchParams);
-              next.delete("severity");
-              next.delete("sla");
-              setSearchParams(next, { replace: true });
-            }}
-          >
-            Hiển thị tất cả sự cố
-          </Button>
-        </div>
-      )}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-        <Table
-          dataSource={filteredIncidents}
-          columns={columns}
-          rowKey="incident_id"
-          loading={loading}
-          pagination={{ pageSize: 10 }}
-          locale={{ emptyText: "Không có sự cố nào được ghi nhận." }}
-          onRow={(record) => ({
-            onClick: () => {
-              setFocusedIncident(record);
-              setSearchParams({ incidentId: String(record.incident_id) });
-            },
-            className: "cursor-pointer hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 transition-colors",
-          })}
-        />
-      </div>
+      </main>
 
       {/* Modal Report Incident */}
       <Modal

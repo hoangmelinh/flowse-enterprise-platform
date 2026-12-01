@@ -217,13 +217,13 @@ export const CMMSAnalyticsPage: React.FC = () => {
     };
 
     return (
-        <div className="p-6 max-w-7xl mx-auto space-y-6 print:p-0 print:max-w-none print:space-y-4 print:text-black">
+        <div className="w-full p-6 max-w-7xl mx-auto space-y-6 print:p-0 print:max-w-none print:space-y-4 print:text-black">
             {/* Dedicated Print Only Header (Chỉ xuất hiện khi in hoặc xuất PDF) */}
             <div className="hidden print:block border-b-2 border-gray-900 pb-4 mb-5">
                 <div className="flex justify-between items-start">
                     <div>
                         <div className="text-xl font-black uppercase tracking-wider text-gray-900">
-                            FLOWISE ENTERPRISE CMMS & RELIABILITY PLATFORM
+                            FLOWSE ENTERPRISE CMMS &amp; RELIABILITY PLATFORM
                         </div>
                         <div className="text-base font-bold text-gray-800 mt-1">
                             BÁO CÁO ĐIỀU HÀNH ĐỘ TIN CẬY THIẾT BỊ & THỜI GIAN NGỪNG MÁY (DOWNTIME)

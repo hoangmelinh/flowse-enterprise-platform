@@ -91,7 +91,7 @@ export default function AppSidebar() {
     const sidebarContent = (
         <aside
             id="app-sidebar"
-            className={`flex w-65 shrink-0 flex-col overflow-y-auto border-r border-[var(--color-border-light)] bg-[var(--color-surface-container-lowest)] px-2.5 py-3 transition-all duration-300 print:hidden
+            className={`flex w-[256px] shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-slate-200 bg-white px-3 py-3 transition-all duration-300 print:hidden
                 lg:relative lg:translate-x-0
                 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:shadow-2xl
                 max-lg:transition-transform max-lg:duration-300 max-lg:ease-in-out
@@ -101,69 +101,76 @@ export default function AppSidebar() {
             {/* Mobile close button */}
             <button
                 type="button"
-                className="absolute right-3 top-3 hidden max-lg:flex items-center justify-center w-7 h-7 rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-on-surface)] transition-colors"
+                className="absolute right-3 top-3 hidden max-lg:flex items-center justify-center w-7 h-7 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                 onClick={() => setIsMobileOpen(false)}
                 aria-label="Close sidebar"
             >
                 <X size={16} />
             </button>
 
-            <div className="flex items-center justify-between gap-2.5 rounded-lg px-2 pb-3 pt-1 text-body font-bold text-[var(--color-on-surface)]">
-                <div className="flex items-center gap-2 min-w-0">
-                    <span>{t('sidebar.brand')}</span>
-                    <span className="rounded-md bg-blue-50 border border-blue-200 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0058be]">
-                        Workspace
-                    </span>
+            {/* Brand Header — đồng bộ với Flowse CMS */}
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-1 pb-3 pt-0.5">
+                <div
+                    className="flex min-w-0 cursor-pointer items-center gap-2.5"
+                    onClick={() => navigate('/home')}
+                >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0058be] text-white shadow-xs">
+                        <Grid3X3 size={16} />
+                    </div>
+                    <div className="min-w-0">
+                        <div className="truncate text-sm font-bold tracking-tight text-slate-900">
+                            {t('sidebar.brand')}
+                        </div>
+                        <div className="truncate text-[11px] font-medium text-slate-500">
+                            Workspace Tác nghiệp
+                        </div>
+                    </div>
                 </div>
                 <NotificationCenter />
             </div>
-            <div
-                className="mb-2 flex cursor-pointer items-center gap-2.5 rounded-lg px-2 pb-3 pt-1 border-b border-[var(--color-border-light)]"
-                onClick={() => navigate('/home')}
-            >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary-alt)]">
-                    <Grid3X3 size={18} color="#fff" />
-                </div>
-                <div className="min-w-0 flex-1">
-                    <WorkspaceSwitcher onOpenCreate={() => tree.setIsWorkspaceDialogOpen(true)} />
-                    <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--color-text-tertiary)] truncate">
-                        <span className="uppercase font-semibold text-[var(--color-text-secondary)]">{currentRole}</span>
-                        {context?.user?.department_name && (
-                            <span className="truncate">· {context.user.department_name}</span>
-                        )}
-                    </div>
+
+            {/* Workspace Context Card — chống tràn ngang hoàn toàn */}
+            <div className="my-2.5 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 transition-colors hover:border-blue-200 hover:bg-blue-50/40">
+                <WorkspaceSwitcher onOpenCreate={() => tree.setIsWorkspaceDialogOpen(true)} />
+                <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-slate-500">
+                    <span className="shrink-0 rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
+                        {currentRole}
+                    </span>
+                    {context?.user?.department_name && (
+                        <span className="truncate">· {context.user.department_name}</span>
+                    )}
                 </div>
             </div>
 
             <nav className="mb-1 flex flex-col gap-0.5">
-                {navItem('/home', <Home size={18} strokeWidth={1.8} />, t('sidebar.home'))}
+                {navItem('/home', <Home size={17} strokeWidth={1.9} />, t('sidebar.home'))}
                 {navItem(
                     '/inbox',
-                    <MessageSquare size={18} strokeWidth={1.8} />,
+                    <MessageSquare size={17} strokeWidth={1.9} />,
                     t('sidebar.inbox')
                 )}
                 {navItem(
                     '/approvals',
-                    <ShieldCheck size={18} strokeWidth={1.8} />,
+                    <ShieldCheck size={17} strokeWidth={1.9} />,
                     capabilities.can_approve ? 'Yêu cầu & Phê duyệt' : 'Đề xuất của tôi'
                 )}
-                {navItem('/incidents', <AlertTriangle size={18} strokeWidth={1.8} />, 'Sự cố hiện trường')}
-                {navItem('/time-tracking', <Clock size={18} strokeWidth={1.8} />, t('sidebar.timeTracking'))}
+                {navItem('/incidents', <AlertTriangle size={17} strokeWidth={1.9} />, 'Sự cố hiện trường')}
+                {navItem('/time-tracking', <Clock size={17} strokeWidth={1.9} />, t('sidebar.timeTracking'))}
 
                 <div
                     id="sidebar-ai"
                     className={`flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium transition-all ${location.pathname === '/ai'
-                        ? 'bg-[var(--color-primary)] text-white shadow-xs'
-                        : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-hover)]'
+                        ? 'bg-[#0058be] text-white font-semibold shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                         }`}
                     onClick={() => navigate('/ai')}
                 >
-                    <Sparkles size={18} strokeWidth={1.8} />
-                    <span>{t('sidebar.ai')}</span>
+                    <Sparkles size={17} strokeWidth={1.9} />
+                    <span className="truncate">{t('sidebar.ai')}</span>
                 </div>
             </nav>
 
-            <div id="sidebar-spaces" className="mb-1 mt-2 flex flex-1 flex-col overflow-y-auto">
+            <div id="sidebar-spaces" className="mb-1 mt-2 flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
                 <div className="flex items-center justify-between px-2.5 py-1.5">
                     <button
                         type="button"

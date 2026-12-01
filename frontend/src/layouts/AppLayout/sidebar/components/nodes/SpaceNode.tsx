@@ -90,11 +90,11 @@ export const SpaceNode = ({ space }: { space: SpaceItem }) => {
     ];
 
     return (
-        <div className="mb-0.5">
+        <div className="mb-0.5 min-w-0">
             <div
-                className={`group flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-semibold transition-all ${isSpaceActive
-                        ? 'bg-[#e8f0fe] text-[#1a73e8]'
-                        : 'text-[var(--color-inverse-surface)] hover:bg-[#f3f4f8]'
+                className={`group flex min-w-0 cursor-pointer select-none items-center gap-2 overflow-hidden rounded-md px-2 py-1.5 text-[13px] font-semibold transition-all ${isSpaceActive
+                        ? 'bg-[#eff6ff] text-[#0058be]'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                 onClick={() => {
                     navigate(`/space/${space.id}`);
