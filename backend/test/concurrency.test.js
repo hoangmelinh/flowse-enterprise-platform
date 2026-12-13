@@ -48,3 +48,29 @@ test('hai lần sửa cùng một phiên bản: một lần ghi, lần kia 409; 
   assert.equal(after.name, results.find((r) => r.status === 200).body.name);
   assert.equal((await api('PUT', `/tasks/${taskA}`, { as: U.adminA, body: { name: 'Không kèm version' } })).status, 200);
 });
+
+test('chống chồng chéo: mỗi người chỉ một việc đang làm; tạm dừng việc cũ thì mới bắt đầu việc mới', async () => {
+  const repair = async () => {
+    const inc = await makeIncident(WS.A.id, U.adminA.id);
+    const task = (await sql('SELECT task_id FROM incidents WHERE incident_id = $1', [inc])).rows[0].task_id;
+    await sql('UPDATE tasks SET workflow_id = $1, current_state_id = $2 WHERE task_id = $3', [wf, state.ASSIGNED, task]);
+    await sql('INSERT INTO task_assigns (task_id, user_id) VALUES ($1, $2)', [task, U.memberA.id]);
+    return task;
+  };
+  const start = (task) => api('POST', `/workflows/tasks/${task}/transition`, { as: U.memberA, body: { to_state_id: state.IN_PROGRESS } });
+  const [a, b, c, d] = [await repair(), await repair(), await repair(), await repair()];
+
+  assert.equal((await start(a)).status, 200);
+  const blocked = await start(b);
+  assert.equal(blocked.status, 409, JSON.stringify(blocked.body));
+  assert.match(blocked.body.message, /đang làm dở/);
+  // Tạm dừng chờ vật tư việc A thì được bắt đầu việc B
+  const pause = await api('POST', `/workflows/tasks/${a}/transition`, { as: U.memberA, body: { to_state_id: state.ON_HOLD_PENDING_PARTS, note: 'chờ vòng bi' } });
+  assert.equal(pause.status, 200, JSON.stringify(pause.body));
+  assert.equal((await start(b)).status, 200);
+  await api('POST', `/workflows/tasks/${b}/transition`, { as: U.memberA, body: { to_state_id: state.ON_HOLD_PENDING_PARTS, note: 'chờ' } });
+
+  // Bấm bắt đầu hai việc khác nhau cùng lúc: chỉ một lần qua
+  const both = (await Promise.all([start(c), start(d)])).map((r) => r.status).sort();
+  assert.deepEqual(both, [200, 409]);
+});
