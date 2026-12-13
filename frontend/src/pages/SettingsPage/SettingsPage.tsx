@@ -27,7 +27,7 @@ export default function SettingsPage() {
     ];
 
     return (
-        <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Plus_Jakarta_Sans','Inter',sans-serif] transition-colors duration-250">
+        <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Be_Vietnam_Pro','Inter',sans-serif] transition-colors duration-250">
             <header className="flex shrink-0 items-center gap-2.5 border-b border-[var(--color-border-light)] px-6 py-4">
                 <Settings size={20} className="text-[var(--color-text-secondary)]" />
                 <h1 className="m-0 text-h2 font-extrabold text-[var(--color-on-surface)]">{t('title')}</h1>

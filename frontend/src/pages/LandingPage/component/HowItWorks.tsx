@@ -4,7 +4,7 @@ const steps = [
     {
         icon: FolderKanban,
         number: '01',
-        numberColor: 'text-[#adc6ff]',
+        numberColor: 'text-[var(--color-primary)]',
         iconBg: 'bg-[var(--color-primary)]',
         title: 'Tạo dự án',
         description: 'Tập trung toàn bộ công việc vào một nơi. Tạo dự án, chia nhỏ thành các công việc cụ thể và thiết lập deadline rõ ràng.',
@@ -12,16 +12,16 @@ const steps = [
     {
         icon: Users,
         number: '02',
-        numberColor: 'text-[#4edea3]',
-        iconBg: 'bg-[#006c49]',
+        numberColor: 'text-[var(--color-success)]',
+        iconBg: 'bg-[var(--color-success)]',
         title: 'Phân công & cộng tác',
         description: 'Giao việc cho đúng người, đúng hạn. Theo dõi ai đang làm gì và giao tiếp trực tiếp trong từng nhiệm vụ.',
     },
     {
         icon: BarChart3,
         number: '03',
-        numberColor: 'text-[#ffb95f]',
-        iconBg: 'bg-[#825100]',
+        numberColor: 'text-[var(--color-warning)]',
+        iconBg: 'bg-[var(--color-warning)]',
         title: 'Theo dõi & hoàn thành',
         description: 'Dashboard trực quan giúp bạn nắm bắt tiến độ dự án theo thời gian thực. Không bỏ sót bất kỳ deadline nào.',
     },
@@ -29,7 +29,7 @@ const steps = [
 
 export default function HowItWorks() {
     return (
-        <section id="how-it-works" className="py-24 bg-white border-y border-slate-200">
+        <section id="how-it-works" className="py-24 bg-[var(--color-surface-container-low)]">
             <div className="max-w-7xl mx-auto px-10">
                 <div className="text-center mb-16">
                     <h2 className="text-3xl md:text-4xl font-extrabold text-[var(--color-on-surface)] mb-4">

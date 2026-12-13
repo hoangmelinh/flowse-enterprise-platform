@@ -114,7 +114,7 @@ export default function CreateMilestoneModal({
             onClick={onClose}
         >
             <div
-                className="flex w-145 max-w-[95vw] flex-col rounded-xl bg-[var(--color-surface-container-lowest)] shadow-2xl font-['Plus_Jakarta_Sans',sans-serif]"
+                className="flex w-145 max-w-[95vw] flex-col rounded-xl bg-[var(--color-surface-container-lowest)] shadow-2xl font-['Be_Vietnam_Pro',sans-serif]"
                 onClick={(event) => {
                     event.stopPropagation();
                     setIsStatusOpen(false);

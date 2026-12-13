@@ -142,7 +142,7 @@ export default function CreateTaskModal({
 
     return (
         <div className="fixed inset-0 z-2000 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={onClose}>
-            <div className="flex w-145 max-w-[95vw] flex-col rounded-xl bg-[var(--color-surface-container-lowest)] shadow-2xl font-['Plus_Jakarta_Sans',sans-serif]" onClick={e => { e.stopPropagation(); setActiveDropdown(null); }}>
+            <div className="flex w-145 max-w-[95vw] flex-col rounded-xl bg-[var(--color-surface-container-lowest)] shadow-2xl font-['Be_Vietnam_Pro',sans-serif]" onClick={e => { e.stopPropagation(); setActiveDropdown(null); }}>
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[var(--color-surface-container-highest)] px-5 py-4">
                     <div className="flex items-center gap-2">
@@ -328,7 +328,7 @@ export default function CreateTaskModal({
                         <button
                             onClick={handleCreate}
                             disabled={submitDisabled}
-                            className="rounded-md bg-[var(--color-primary)] px-6 py-2 text-body-sm font-bold text-[var(--color-on-primary)] shadow-lg hover:bg-[var(--color-primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-0"
+                            className="rounded-md bg-[var(--color-action)] px-6 py-2 text-body-sm font-bold text-[var(--color-on-primary)] hover:bg-[var(--color-action-hover)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer border-0"
                             style={isMilestone ? { background: 'var(--color-tertiary)' } : {}}
                         >
                             {isCreatingMilestone ? tc('buttons.saving') : submitLabel}

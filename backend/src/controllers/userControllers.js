@@ -1,3 +1,4 @@
+import { getDepartmentRoles } from '../models/Permission.js';
 import {
     getProfile,
     updateProfile,
@@ -72,11 +73,11 @@ export const getUserContexts = async (req, res) => {
             [userId, current?.workspace_id ?? null]
         )).rows;
         const managedDeptIds = managed.map((d) => d.department_id);
-        const codes = [user?.department_code, ...managed.map((d) => d.code)].filter(Boolean).map((c) => c.toUpperCase());
         const isManager = isWorkspaceAdmin || role === 'manager' || managed.length > 0;
-        // shortcut: nhận tổ bảo trì / QA theo mã phòng ban (MAINT, QA); thêm cột loại phòng ban khi có thêm nhà máy
-        const isTech = codes.some((c) => c.includes('MAINT'));
-        const isQA = codes.some((c) => c.includes('QA')) || isWorkspaceAdmin;
+        // Cùng luật với engine quy trình: nút nào hiện trên app thì API cho làm bước đó
+        const dept = current ? await getDepartmentRoles(userId, current.workspace_id) : { qa: false, tech: false };
+        const isTech = dept.tech;
+        const isQA = dept.qa || isWorkspaceAdmin;
 
         const capabilities = {
             can_scan_qr: true,

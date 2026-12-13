@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Drawer } from 'antd';
 import { Menu } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import FlowseMark from '@/components/FlowseMark';
 
 const navLinks = [
     { label: 'Features', href: '#features' },
@@ -12,12 +13,11 @@ export default function TopNav() {
     const [mobileOpen, setMobileOpen] = useState(false);
 
     return (
-        <header className="w-full sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <header className="w-full sticky top-0 z-50 bg-[var(--color-background)]/90 backdrop-blur-md border-b border-[var(--color-border-light)]">
             <nav className="flex justify-between items-center px-10 py-4 max-w-7xl mx-auto">
                 {/* Logo */}
-                <Link to="/" className="flex items-center gap-2 text-2xl font-extrabold text-slate-900 tracking-tight no-underline">
-                    <span>Flowse</span>
-                    <span className="h-2 w-2 rounded-full bg-[#0058be]" aria-hidden />
+                <Link to="/" className="inline-flex items-center gap-2 text-2xl font-bold !text-[var(--color-on-surface)] tracking-tight no-underline">
+                    <FlowseMark size={28} />Flowse
                 </Link>
 
                 {/* Desktop Nav */}
@@ -26,7 +26,7 @@ export default function TopNav() {
                         <a
                             key={link.label}
                             href={link.href}
-                            className="text-slate-600 font-semibold text-sm no-underline hover:text-[#0058be] transition-colors"
+                            className="!text-[var(--color-on-surface-variant)] font-semibold text-sm no-underline hover:!text-[var(--color-primary)] transition-colors"
                         >
                             {link.label}
                         </a>
@@ -37,7 +37,7 @@ export default function TopNav() {
                 <div className="hidden md:flex items-center gap-4">
                     <Link
                         to="/register"
-                        className="text-slate-600 font-semibold text-sm hover:text-[#0058be] transition-colors no-underline"
+                        className="!text-[var(--color-on-surface-variant)] font-semibold text-sm hover:!text-[var(--color-primary)] transition-colors no-underline"
                     >
                         Đăng ký
                     </Link>
@@ -45,7 +45,7 @@ export default function TopNav() {
                         <Button
                             type="primary"
                             size="large"
-                            className="!rounded-lg !font-bold !text-sm !px-6 !h-10 !border-0 !bg-[#0058be] hover:!bg-[#00469b] transition-all"
+                            className="!rounded-xl !font-bold !text-sm !px-6 !h-11 !border-0 !bg-[var(--color-action)] hover:!bg-[var(--color-action-hover)]"
                         >
                             Đăng nhập
                         </Button>
@@ -81,7 +81,7 @@ export default function TopNav() {
                         <hr className="border-slate-200 my-4" />
                         <Link to="/register" className="text-slate-900 font-semibold text-base no-underline hover:text-[#0058be]">Đăng ký</Link>
                         <Link to="/login" className="w-full">
-                            <Button type="primary" size="large" className="!rounded-lg !font-bold !border-0 !h-11 w-full mt-2 !bg-[#0058be]">
+                            <Button type="primary" size="large" className="!rounded-xl !font-bold !border-0 !h-11 w-full mt-2 !bg-[var(--color-action)]">
                                 Đăng nhập
                             </Button>
                         </Link>

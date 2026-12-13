@@ -236,7 +236,7 @@ export default function Security() {
               <button
                 type="submit"
                 disabled={isRequestingOtp}
-                className="mt-2 flex items-center justify-center gap-2 self-start rounded-lg border-none bg-[var(--color-primary)] px-6 py-2.5 text-body-sm font-bold text-white transition-colors duration-150 hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 flex items-center justify-center gap-2 self-start rounded-lg border-none bg-[var(--color-action)] px-6 py-2.5 text-body-sm font-bold text-white transition-colors duration-150 hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isRequestingOtp ? (
                   <>
@@ -279,7 +279,7 @@ export default function Security() {
                 <button
                   type="submit"
                   disabled={isVerifyingOtp || otp.length < 6}
-                  className="flex items-center justify-center gap-2 rounded-lg border-none bg-[var(--color-primary)] px-6 py-2.5 text-body-sm font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex items-center justify-center gap-2 rounded-lg border-none bg-[var(--color-action)] px-6 py-2.5 text-body-sm font-bold text-white transition-colors hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isVerifyingOtp ? (
                     <>

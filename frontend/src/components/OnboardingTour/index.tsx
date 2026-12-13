@@ -45,7 +45,7 @@ export function useOnboardingTour() {
       overlayColor: 'rgba(0, 0, 0, 0.65)',
       stagePadding: 8,
       stageRadius: 12,
-      popoverClass: 'flowise-tour-popover',
+      popoverClass: 'flowse-tour-popover',
       nextBtnText: t('onboarding.next'),
       prevBtnText: t('onboarding.prev'),
       doneBtnText: t('onboarding.done'),

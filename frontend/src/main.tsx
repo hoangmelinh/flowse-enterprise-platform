@@ -30,8 +30,8 @@ const antdLocaleMap: Record<string, typeof viVN> = {
 
 /* ─── Design tokens (Light only) ─── */
 const baseTokens = {
-    borderRadius: 8,
-    fontFamily: "'Plus Jakarta Sans', sans-serif",
+    borderRadius: 12,
+    fontFamily: "'Be Vietnam Pro', sans-serif",
     boxShadow: 'none',
     boxShadowSecondary: 'none',
     boxShadowTertiary: 'none',
@@ -56,16 +56,18 @@ const baseTokens = {
 
 const lightTokens = {
     ...baseTokens,
-    colorPrimary: '#0058be',
-    colorError: '#ba1a1a',
-    colorText: '#141b2b',
-    colorTextSecondary: '#5f6368',
-    colorTextTertiary: '#9aa0a6',
-    colorBorder: '#c2c6d6',
-    colorBorderSecondary: '#eef0f5',
+    colorPrimary: '#0e7c74',
+    colorError: '#bf3a2e',
+    colorSuccess: '#1f7a3e',
+    colorWarning: '#a35a00',
+    colorText: '#141414',
+    colorTextSecondary: '#66666b',
+    colorTextTertiary: '#77777b',
+    colorBorder: '#d5d4cf',
+    colorBorderSecondary: '#e6e5e1',
     colorBgContainer: '#ffffff',
     colorBgElevated: '#ffffff',
-    colorBgLayout: '#f9f9ff',
+    colorBgLayout: '#f6f6f4',
 };
 
 function ThemedApp() {
@@ -83,16 +85,19 @@ function ThemedApp() {
                         primaryShadow: 'none',
                         dangerShadow: 'none',
                         defaultShadow: 'none',
+                        colorPrimary: '#141414',
+                        colorPrimaryHover: '#303030',
+                        colorPrimaryActive: '#000000',
                     },
                     Modal: {
-                        borderRadiusLG: 12,
+                        borderRadiusLG: 16,
                         paddingContentHorizontalLG: 24,
                     },
                     Input: {
-                        borderRadius: 8,
+                        borderRadius: 12,
                     },
                     Dropdown: {
-                        borderRadiusLG: 8,
+                        borderRadiusLG: 12,
                     },
                 },
             }}

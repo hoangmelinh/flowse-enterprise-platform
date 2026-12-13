@@ -79,7 +79,7 @@ export default function ShareTaskModal({ taskId, taskName, isOpen, onClose }: Sh
             className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
             onClick={(e) => e.stopPropagation()}
         >
-            <div className="mx-4 flex w-full max-w-md flex-col rounded-2xl bg-[var(--color-surface-container-lowest)] shadow-2xl font-['Plus_Jakarta_Sans',sans-serif]">
+            <div className="mx-4 flex w-full max-w-md flex-col rounded-2xl bg-[var(--color-surface-container-lowest)] shadow-2xl font-['Be_Vietnam_Pro',sans-serif]">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[var(--color-surface-container-highest)] px-6 py-4">
                     <div className="flex items-center gap-2.5">
@@ -219,7 +219,7 @@ export default function ShareTaskModal({ taskId, taskName, isOpen, onClose }: Sh
                         <button
                             onClick={handleShare}
                             disabled={selectedUserIds.length === 0 || isSharingTask || shareTaskSuccess}
-                            className="flex items-center gap-1.5 rounded-lg border-none bg-[var(--color-primary)] px-4 py-2 text-[13px] font-bold text-[var(--color-on-primary)] transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                            className="flex items-center gap-1.5 rounded-lg border-none bg-[var(--color-action)] px-4 py-2 text-[13px] font-bold text-[var(--color-on-primary)] transition-colors hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                         >
                             {isSharingTask ? (
                                 <>

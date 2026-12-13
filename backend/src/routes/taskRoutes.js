@@ -20,7 +20,7 @@ import {
 } from '../controllers/taskController.js';
 
 // Import Middleware Phân quyền
-import { requirePermission } from '../middlewares/roleMiddlewares.js';
+import { requirePermission, requireTaskWorker } from '../middlewares/roleMiddlewares.js';
 import { requireSpaceMembership } from '../middlewares/membershipMiddleware.js';
 
 const router = express.Router();
@@ -45,7 +45,7 @@ router.post('/spaces/:spaceId', requirePermission('TASK_CREATE'), createTasks);
 router.post('/lists/:listId', requirePermission('TASK_CREATE'), createTasksForList);
 
 // Cập nhật Task (Sửa tên, mô tả...) -> Yêu cầu quyền: TASK_UPDATE
-router.put('/:taskId', requirePermission('TASK_UPDATE'), updateTasks);
+router.put('/:taskId', requirePermission('TASK_UPDATE'), requireTaskWorker, updateTasks);
 
 // Xóa Task -> Yêu cầu quyền cực cao: TASK_DELETE (Chỉ Manager/Admin mới có)
 router.delete('/:taskId', requirePermission('TASK_DELETE'), deleteTasks);

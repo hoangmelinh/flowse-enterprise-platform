@@ -22,6 +22,7 @@ import {
 } from '../models/Task.js';
 import { findStatusById, findStatusesByListId, findStatusesBySprintId } from '../models/TaskStatus.js';
 import { createActivity } from '../models/ActivityLogs.js';
+import { checkInheritedWorkspacePermission, checkSpacePermission } from '../models/Permission.js';
 import { createAssignNotificationIfNotExists } from '../models/Notifications.js';
 
 // Mapping: field name → activity action type
@@ -246,6 +247,13 @@ export const createTasksForList = async (req, res) => {
         if (!name) return res.status(400).json({ error: "Name is required" });
 
         const created_by = req.user?.user_id || null;
+
+        // Gán người khác vào việc mới là giao việc: cần TASK_ASSIGN (member chỉ được tự nhận việc mình tạo)
+        if ((Array.isArray(assignee_ids) ? assignee_ids : []).some((id) => Number(id) !== created_by)) {
+            const canAssign = (await checkSpacePermission(req.resolvedSpaceId, created_by, 'TASK_ASSIGN'))
+                || (await checkInheritedWorkspacePermission(req.resolvedSpaceId, created_by, 'TASK_ASSIGN'));
+            if (!canAssign) return res.status(403).json({ error: 'Bạn không có quyền giao việc cho người khác.' });
+        }
 
         const newTask = await createTaskForList({
             listId,

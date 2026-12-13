@@ -104,7 +104,7 @@ export default function TimeTrackingPage() {
             tasksBySpace[key] = {
                 spaceId: t.space_id,
                 spaceName: key,
-                spaceColor: t.space_color || '#0058be',
+                spaceColor: t.space_color || '#0e7c74',
                 tasks: [],
             };
         }
@@ -181,7 +181,7 @@ export default function TimeTrackingPage() {
     const runningTaskName = runningTimer?.task_name || 'Task';
 
     return (
-        <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Plus_Jakarta_Sans','Inter',sans-serif]">
+        <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Be_Vietnam_Pro','Inter',sans-serif]">
             {/* ═══ Header ═══ */}
             <header className="flex shrink-0 items-center justify-between border-b border-[var(--color-border-light)] px-6 py-3.5">
                 <div className="flex items-center gap-2.5">
@@ -190,13 +190,13 @@ export default function TimeTrackingPage() {
                 </div>
                 <div className="flex gap-1">
                     <button
-                        className={`flex cursor-pointer items-center gap-1.25 border-x-0 border-b-2 border-t-0 border-solid bg-transparent px-3 py-1.5 text-[13px] font-semibold transition-all ${activeTab === 'tasks' ? 'border-b-[#0058be] text-[var(--color-primary)]' : 'border-b-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-on-surface)]'}`}
+                        className={`flex cursor-pointer items-center gap-1.25 border-x-0 border-b-2 border-t-0 border-solid bg-transparent px-3 py-1.5 text-[13px] font-semibold transition-all ${activeTab === 'tasks' ? 'border-b-[var(--color-primary)] text-[var(--color-primary)]' : 'border-b-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-on-surface)]'}`}
                         onClick={() => setActiveTab('tasks')}
                     >
                         <Play size={14} /> Chọn Task
                     </button>
                     <button
-                        className={`flex cursor-pointer items-center gap-1.25 border-x-0 border-b-2 border-t-0 border-solid bg-transparent px-3 py-1.5 text-[13px] font-semibold transition-all ${activeTab === 'entries' ? 'border-b-[#0058be] text-[var(--color-primary)]' : 'border-b-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-on-surface)]'}`}
+                        className={`flex cursor-pointer items-center gap-1.25 border-x-0 border-b-2 border-t-0 border-solid bg-transparent px-3 py-1.5 text-[13px] font-semibold transition-all ${activeTab === 'entries' ? 'border-b-[var(--color-primary)] text-[var(--color-primary)]' : 'border-b-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-on-surface)]'}`}
                         onClick={() => setActiveTab('entries')}
                     >
                         <Timer size={14} /> Lịch sử ({completedEntries.length})
