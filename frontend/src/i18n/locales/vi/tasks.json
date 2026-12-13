@@ -25,10 +25,10 @@
     "dueDateCol": "Ngày hạn",
     "priorityCol": "Ưu tiên",
     "noProject": "Không có dự án",
-    "emptyAssignedTitle": "Không có task nào được giao cho bạn",
-    "emptyAssignedDesc": "Các task được giao (assign) cho bạn sẽ xuất hiện ở đây.",
-    "emptyCreatedTitle": "Bạn chưa tạo task nào",
-    "emptyCreatedDesc": "Những task do bạn tạo sẽ xuất hiện ở đây."
+    "emptyAssignedTitle": "Chưa có công việc",
+    "emptyAssignedDesc": "Việc được giao cho bạn sẽ hiển thị ở đây.",
+    "emptyCreatedTitle": "Bạn chưa tạo công việc nào",
+    "emptyCreatedDesc": "Những việc bạn tạo sẽ hiển thị ở đây."
   },
   "detail": {
     "description": "Mô tả",

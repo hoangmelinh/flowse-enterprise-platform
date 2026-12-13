@@ -221,7 +221,7 @@ export default function ListViewPage() {
 
     return (
         <TaskViewContext.Provider value={contextValue}>
-            <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)]" style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}>
+            <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)]" style={{ fontFamily: "'Be Vietnam Pro', 'Inter', sans-serif" }}>
 
                 <PageHeader
                     parentSpace={parentSpace}

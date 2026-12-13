@@ -11,25 +11,25 @@ const features = [
         icon: Zap,
         title: 'Sprints',
         description: 'Quản lý chu kỳ phát triển với tự động chuyển công việc và tổng kết sprint.',
-        iconBg: 'bg-[#006c49]',
+        iconBg: 'bg-[var(--color-success)]',
     },
     {
         icon: Clock,
         title: 'Theo dõi thời gian',
         description: 'Ghi nhận thời gian làm việc ngay tại nơi công việc diễn ra. Không cần công cụ bên thứ ba.',
-        iconBg: 'bg-[#825100]',
+        iconBg: 'bg-[var(--color-warning)]',
     },
     {
         icon: Users,
         title: 'Quản lý thành viên',
         description: 'Phân quyền theo vai trò, theo dự án. Mỗi người chỉ thấy những gì cần thiết.',
-        iconBg: 'bg-[#2170e4]',
+        iconBg: 'bg-[var(--color-accent)]',
     },
     {
         icon: Flag,
         title: 'Cột mốc (Milestones)',
         description: 'Đặt mục tiêu lớn và tự động theo dõi tiến độ. Biết ngay dự án đang ở đâu.',
-        iconBg: 'bg-[#006c49]',
+        iconBg: 'bg-[var(--color-success)]',
     },
     {
         icon: Bell,
@@ -41,22 +41,22 @@ const features = [
         icon: BarChart3,
         title: 'Báo cáo & Dashboard',
         description: 'Biểu đồ tiến độ, burndown chart, và tổng quan dự án theo thời gian thực.',
-        iconBg: 'bg-[#825100]',
+        iconBg: 'bg-[var(--color-warning)]',
     },
     {
         icon: ShieldCheck,
         title: 'Bảo mật',
         description: 'Kiểm soát truy cập chi tiết theo không gian, vai trò và cấp bậc trong tổ chức.',
-        iconBg: 'bg-[#424754]',
+        iconBg: 'bg-[var(--color-on-surface-variant)]',
     },
 ];
 
 export default function FeaturesSection() {
     return (
-        <section id="features" className="py-24 bg-[#f9f9ff]">
+        <section id="features" className="py-24 bg-[var(--color-background)]">
             <div className="max-w-7xl mx-auto px-10">
                 <div className="text-center mb-16">
-                    <div className="inline-flex items-center gap-2 bg-[#6ffbbe] text-[#006c49] font-bold text-xs uppercase tracking-widest px-4 py-2 rounded-full mb-6">
+                    <div className="inline-flex items-center gap-2 bg-[var(--color-success-bg)] text-[var(--color-success)] font-bold text-xs uppercase tracking-widest px-4 py-2 rounded-full mb-6">
                         Tính năng
                     </div>
                     <h2 className="text-3xl md:text-4xl font-extrabold text-[var(--color-on-surface)] mb-4">

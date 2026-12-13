@@ -223,7 +223,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
                 <div className="flex justify-between items-start">
                     <div>
                         <div className="text-xl font-black uppercase tracking-wider text-gray-900">
-                            FLOWISE ENTERPRISE CMMS & RELIABILITY PLATFORM
+                            FLOWSE ENTERPRISE CMMS & RELIABILITY PLATFORM
                         </div>
                         <div className="text-base font-bold text-gray-800 mt-1">
                             BÁO CÁO ĐIỀU HÀNH ĐỘ TIN CẬY THIẾT BỊ & THỜI GIAN NGỪNG MÁY (DOWNTIME)
@@ -243,7 +243,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
             {/* Top Header (Web View) */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-5 print:hidden">
                 <div className="flex items-center gap-3">
-                    <div className="p-3 rounded-2xl bg-linear-to-tr from-purple-600 via-indigo-600 to-pink-500 text-white shadow-md shadow-purple-500/20">
+                    <div className="p-3 rounded-2xl bg-[#E2F1EF] text-[#0E7C74]">
                         <Activity className="w-7 h-7" />
                     </div>
                     <div>
@@ -251,7 +251,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
                             <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
                                 Trung Tâm Điều Hành & Phân Tích Độ Tin Cậy CMMS
                             </h1>
-                            <Tag color="purple" className="text-[10px] font-bold uppercase tracking-wider">
+                            <Tag color="cyan" className="text-[10px] font-bold uppercase tracking-wider">
                                 Groq Llama 3.3 70B
                             </Tag>
                         </div>
@@ -273,7 +273,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
                         icon={<RotateCw className={`w-4 h-4 inline mr-1 ${loading ? 'animate-spin' : ''}`} />}
                         onClick={() => fetchSummary(period)}
                         loading={loading}
-                        className="bg-linear-to-r from-purple-600 via-indigo-600 to-pink-600 hover:from-purple-500 hover:to-indigo-500 border-none shadow-sm font-semibold"
+                        className="font-semibold"
                     >
                         Phân tích lại
                     </Button>
@@ -305,7 +305,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
             {/* Hero KPI Stats Banners */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 print:grid-cols-5 print:gap-2 print:break-inside-avoid">
                 {/* 1. Health Score */}
-                <div className="p-4 rounded-3xl bg-linear-to-br from-purple-500/10 via-indigo-500/5 to-transparent border border-purple-500/20 shadow-xs flex items-center gap-3.5 col-span-1 sm:col-span-2 lg:col-span-1 print:col-span-1 print:p-2.5 print:rounded-xl print:border-gray-300 print:bg-white">
+                <div className="p-4 rounded-2xl bg-white border border-[#E6E5E1] shadow-xs flex items-center gap-3.5 col-span-1 sm:col-span-2 lg:col-span-1 print:col-span-1 print:p-2.5 print:rounded-xl print:border-gray-300 print:bg-white">
                     <Progress
                         type="circle"
                         percent={data?.healthScore || 85}
@@ -398,16 +398,15 @@ export const CMMSAnalyticsPage: React.FC = () => {
             </div>
 
             {/* AI Executive Summary Card */}
-            <div className="relative overflow-hidden p-6 rounded-3xl bg-linear-to-r from-purple-900/5 via-indigo-900/5 to-pink-900/5 border border-purple-500/25 shadow-sm print:p-4 print:rounded-xl print:border-gray-400 print:bg-white print:break-inside-avoid">
-                <div className="absolute top-0 right-0 p-8 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none print:hidden" />
+            <div className="relative overflow-hidden p-6 rounded-2xl bg-[#E2F1EF] border border-[#C5E3DF] shadow-sm print:p-4 print:rounded-xl print:border-gray-400 print:bg-white print:break-inside-avoid">
                 <div className="flex items-center gap-2 mb-3">
-                    <div className="flex items-center justify-center w-6 h-6 rounded-lg bg-linear-to-tr from-purple-600 to-indigo-600 text-white print:bg-gray-900">
+                    <div className="flex items-center justify-center w-6 h-6 rounded-lg bg-[#0E7C74] text-white print:bg-gray-900">
                         <Sparkles size={13} />
                     </div>
                     <h2 className="text-base font-extrabold text-gray-900 dark:text-gray-100 print:text-sm">
                         Đánh Giá & Nhận Định Điều Hành Cấp Cao (Executive AI Synthesis)
                     </h2>
-                    <Tag color="purple" className="text-[10px] font-bold ml-auto print:hidden">
+                    <Tag color="cyan" className="text-[10px] font-bold ml-auto print:hidden">
                         Groq Llama 3.3
                     </Tag>
                 </div>
@@ -479,7 +478,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
             <div className="space-y-3 print:break-inside-avoid">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <Wrench size={18} className="text-purple-600 dark:text-purple-400" />
+                        <Wrench size={18} className="text-[#0E7C74]" />
                         <h3 className="text-base font-bold text-gray-900 dark:text-gray-100 print:text-sm">
                             Thẻ Hành Động Khuyến Nghị Thực Thi (Enterprise Action Cards)
                         </h3>
@@ -496,7 +495,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
 
                     if (activeCards.length === 0) {
                         return (
-                            <div className="p-5 rounded-3xl bg-linear-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
+                            <div className="p-5 rounded-2xl bg-[#E2F1EF] border border-[#C5E3DF] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
                                 <div className="flex items-center gap-3.5">
                                     <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                                         <CheckCircle2 size={22} />
@@ -515,7 +514,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
                                         size="small" 
                                         type="primary"
                                         onClick={() => navigate('/incidents')}
-                                        className="bg-emerald-600 hover:bg-emerald-500 border-none font-semibold text-xs"
+                                        className="font-semibold text-xs"
                                     >
                                         Xem Sự cố Hiện trường
                                     </Button>
@@ -563,7 +562,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
             <div className="p-5 rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-xs space-y-4 print:p-3.5 print:rounded-xl print:border-gray-300 print:bg-white print:break-inside-avoid">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <Cpu size={18} className="text-purple-600 dark:text-purple-400" />
+                        <Cpu size={18} className="text-[#0E7C74]" />
                         <h3 className="text-base font-bold text-gray-900 dark:text-gray-100 print:text-sm">
                             Xếp Hạng Thiết Bị Điểm Nghẽn (Top Downtime Bottlenecks)
                         </h3>

@@ -93,7 +93,7 @@ export const SpaceNode = ({ space }: { space: SpaceItem }) => {
         <div className="mb-0.5">
             <div
                 className={`group flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-semibold transition-all ${isSpaceActive
-                        ? 'bg-[#e8f0fe] text-[#1a73e8]'
+                        ? 'bg-[var(--color-primary-bg)] text-[var(--color-primary)]'
                         : 'text-[var(--color-inverse-surface)] hover:bg-[#f3f4f8]'
                     }`}
                 onClick={() => {
@@ -137,7 +137,7 @@ export const SpaceNode = ({ space }: { space: SpaceItem }) => {
                         <MoreHorizontal size={15} />
                     </span>
                     <span
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9] hover:text-[#1a73e8] transition-all"
+                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] transition-all"
                         onClick={(e) => {
                             e.stopPropagation();
                             setSettingsMenu(null);

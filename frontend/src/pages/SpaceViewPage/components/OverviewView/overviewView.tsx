@@ -51,7 +51,7 @@ function getInitials(name?: string | null): string {
 }
 
 const AVATAR_COLORS = [
-    '#0058be', '#7c5cfc', '#e84393', '#27ae60',
+    '#0e7c74', '#2f5fd0', '#a35a00', '#1f7a3e',
     '#f0a220', '#e74c3c', '#00b894', '#6c5ce7',
 ];
 function avatarColor(id: number): string {
@@ -131,7 +131,7 @@ export default function OverviewView({ spaceId, currentSpaceTree }: Props) {
             {/* ── Stats Row ── */}
             <div className="overview-stats-row">
                 <div className="overview-stat-card">
-                    <div className="stat-icon" style={{ background: 'linear-gradient(135deg, #0058be 0%, #1a73e8 100%)' }}>
+                    <div className="stat-icon" style={{ background: 'var(--color-primary)' }}>
                         <ListTodo size={20} color="#fff" />
                     </div>
                     <div className="stat-content">

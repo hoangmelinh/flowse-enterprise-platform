@@ -71,7 +71,7 @@ export const ListNode = ({
     return (
         <div
             className={`group relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.25 text-[12.5px] transition-all ${
-                isActive ? 'bg-[#e8f0fe] text-[#1a73e8] font-semibold' : 'text-[var(--color-inverse-surface)] hover:bg-[#f3f4f8]'
+                isActive ? 'bg-[var(--color-primary-bg)] text-[var(--color-primary)] font-semibold' : 'text-[var(--color-inverse-surface)] hover:bg-[var(--color-surface-hover)]'
             }`}
             onClick={() => navigate(`/space/${spaceId}/list/${list.id}`)}
         >
@@ -92,7 +92,7 @@ export const ListNode = ({
                     <MoreHorizontal size={14} />
                 </span>
                 <span
-                    className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9] hover:text-[#1a73e8] transition-all"
+                    className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] transition-all"
                     onClick={(e) => {
                         e.stopPropagation();
                         setListMenu(null);

@@ -9,7 +9,7 @@ import type { SprintData } from '@/store/modules/sprints';
 const STATUS_CONFIG: Record<string, { color: string; icon: React.ReactNode; label: string }> = {
     planning: { color: '#9aa0a6', icon: <Clock size={10} />, label: 'Planning' },
     active: { color: '#4caf50', icon: <Play size={10} />, label: 'Active' },
-    completed: { color: '#0058be', icon: <CheckCircle2 size={10} />, label: 'Done' },
+    completed: { color: '#0e7c74', icon: <CheckCircle2 size={10} />, label: 'Done' },
     cancelled: { color: '#e74c3c', icon: <XCircle size={10} />, label: 'Cancelled' },
 };
 

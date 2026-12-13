@@ -96,7 +96,7 @@ export default function Profile() {
                 <p className="text-body font-medium text-red-500">{profileError}</p>
                 <button
                     onClick={() => dispatch(fetchGetProfile())}
-                    className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-body font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+                    className="rounded-lg bg-[var(--color-action)] px-4 py-2 text-body font-semibold text-white hover:bg-[var(--color-action-hover)]"
                 >
                     {tc('buttons.retry')}
                 </button>
@@ -240,7 +240,7 @@ export default function Profile() {
                         type="button"
                         onClick={handleSave}
                         disabled={isUpdatingProfile || !isDirty || !name.trim()}
-                        className="flex items-center gap-2 rounded-lg border-none bg-[var(--color-primary)] px-5 py-2.5 text-body-sm font-bold text-white transition-all duration-150 hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex items-center gap-2 rounded-lg border-none bg-[var(--color-action)] px-5 py-2.5 text-body-sm font-bold text-white transition-all duration-150 hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {isUpdatingProfile ? (
                             <Loader2 className="h-4 w-4 animate-spin" />

@@ -174,11 +174,11 @@ export default function MyTasksPage() {
     };
 
     return (
-        <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Plus_Jakarta_Sans',sans-serif]">
-            <header className="shrink-0 border-b border-[var(--color-surface-container-highest)] bg-[var(--color-surface-container-lowest)]">
-                <div className="flex items-center justify-between px-6 pb-2 pt-3.5">
-                    <div className="flex items-center gap-3.5">
-                        <h1 className="m-0 text-h2 font-extrabold text-[var(--color-on-surface)]">{t('myTasks.title', { defaultValue: 'My Tasks' })}</h1>
+        <div className="flex h-full flex-col overflow-hidden bg-[var(--color-background)] font-['Be_Vietnam_Pro',sans-serif]">
+            <header className="shrink-0 border-b border-[var(--color-border-light)] bg-[var(--color-background)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5 lg:px-7">
+                    <div className="flex flex-wrap items-center gap-3.5">
+                        <h1 className="m-0 text-h2 font-bold text-[var(--color-on-surface)]">{t('myTasks.title', { defaultValue: 'My Tasks' })}</h1>
                         <div className="flex items-center gap-1.5 text-caption font-semibold text-[var(--color-text-secondary)]">
                             <span><b className="text-[var(--color-on-surface)]">{totalActive}</b> {t('myTasks.active', { defaultValue: 'active' })}</span>
                             <span className="text-[var(--color-text-tertiary)]">·</span>
@@ -187,7 +187,7 @@ export default function MyTasksPage() {
                     </div>
                     <div className="flex items-center gap-2">
                         <select
-                            className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-container-lowest)] px-2 py-1 text-caption font-semibold text-[var(--color-on-surface)] outline-none"
+                            className="rounded-xl border border-[var(--color-border-light)] bg-[var(--color-surface-container-lowest)] px-3 py-2 text-caption font-semibold text-[var(--color-on-surface)]"
                             value={activeSpaceId ?? ''}
                             onChange={(e) => setActiveSpaceId(Number(e.target.value))}
                         >
@@ -196,14 +196,14 @@ export default function MyTasksPage() {
                             ))}
                         </select>
                         <button
-                            className="flex items-center gap-1.5 rounded-md border border-[var(--color-primary)] bg-[var(--color-primary)] px-3 py-1 text-caption font-semibold text-white hover:bg-[var(--color-primary-hover)] transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 rounded-xl border border-[var(--color-action)] bg-[var(--color-action)] px-3 py-2 text-caption font-semibold text-white hover:bg-[var(--color-action-hover)] transition-colors cursor-pointer"
                             onClick={() => setIsCreateTaskOpen(true)}
                         >
                             <Plus size={14} /> {t('create.createTask', { defaultValue: 'Add Task' })}
                         </button>
                     </div>
                 </div>
-                <div className="flex gap-1 px-6">
+                <div className="flex gap-1 px-5 lg:px-7">
                     {(['assigned', 'mentions'] as TabType[]).map((tab) => (
                         <button
                             key={tab}
@@ -225,8 +225,8 @@ export default function MyTasksPage() {
                 </div>
             </header>
 
-            <div className="flex items-center justify-between border-b border-[var(--color-surface-container-highest)] px-6 py-2 bg-[var(--color-surface-container-lowest)]">
-                <div className="flex min-w-50 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-container-low)] px-2.5 py-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 lg:px-7 bg-[var(--color-background)]">
+                <div className="flex min-w-50 flex-1 items-center gap-2 rounded-xl border border-[var(--color-border-light)] bg-[var(--color-surface-container-lowest)] px-3 py-2 sm:max-w-sm">
                     <Search size={14} className="text-[var(--color-text-tertiary)]" />
                     <input
                         className="bg-transparent text-caption outline-none w-full text-[var(--color-on-surface)] placeholder-[var(--color-text-tertiary)]"
@@ -242,7 +242,7 @@ export default function MyTasksPage() {
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 bg-[var(--color-surface-container-lowest)]">
+            <div className="flex-1 overflow-y-auto px-5 pb-8 lg:px-7 bg-[var(--color-background)]">
                 {activeTab === 'mentions' ? (
                     <div className="flex flex-col">
                         {/* Header row */}
@@ -276,7 +276,7 @@ export default function MyTasksPage() {
 
                         {/* Empty state */}
                         {!isLoadingMentions && mentionNotifications.length === 0 && (
-                            <div className="flex flex-col items-center justify-center py-16 text-[var(--color-text-tertiary)]">
+                            <div className="mx-auto mt-8 flex max-w-xl flex-col items-center justify-center rounded-2xl border border-[var(--color-border-light)] bg-white px-8 py-12 text-[var(--color-text-tertiary)]">
                                 <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary-bg)]">
                                     <span className="text-2xl">🔔</span>
                                 </div>
@@ -357,7 +357,7 @@ export default function MyTasksPage() {
                         ))}
                     </div>
                 ) : taskGroups.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-16 text-[var(--color-text-tertiary)]">
+                    <div className="mx-auto mt-8 flex max-w-xl flex-col items-center justify-center rounded-2xl border border-[var(--color-border-light)] bg-white px-8 py-12 text-[var(--color-text-tertiary)]">
                         <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary-bg)]">
                             <span className="text-2xl">{activeTab === 'assigned' ? '📋' : '✏️'}</span>
                         </div>
@@ -371,15 +371,15 @@ export default function MyTasksPage() {
                 ) : null}
 
                 {taskGroups.map((group) => (
-                    <div key={group.id} className="mb-8">
+                    <div key={group.id} className="mb-5 overflow-hidden rounded-2xl border border-[var(--color-border-light)] bg-[var(--color-surface-container-lowest)]">
                         <div
-                            className="group flex cursor-pointer items-center gap-2 py-1 mb-2 select-none"
+                            className="group flex cursor-pointer items-center gap-2 border-b border-[var(--color-border-light)] px-4 py-3 select-none"
                             onClick={() => toggleGroup(group.id)}
                         >
                             <button className="flex h-5 w-5 items-center justify-center text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] transition-colors bg-transparent border-0">
                                 {group.isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                             </button>
-                            <div className="flex items-center gap-1.5 rounded-md bg-[var(--color-surface-container-low)] px-2 py-1">
+                            <div className="flex items-center gap-1.5 rounded-lg bg-[var(--color-surface-container-low)] px-2 py-1">
                                 <div className="h-3.5 w-3.5 rounded-full border-[1.5px] border-dashed" style={{ borderColor: group.color || 'var(--color-text-tertiary)' }} />
                                 <span className="text-caption font-semibold text-[var(--color-on-surface)]">{group.name}</span>
                             </div>
@@ -387,7 +387,8 @@ export default function MyTasksPage() {
                         </div>
 
                         {group.isExpanded && (
-                            <div className="flex flex-col">
+                            <div className="overflow-x-auto">
+                            <div className="flex min-w-[620px] flex-col">
                                 <div className="flex items-center border-b border-[var(--color-border)] py-2 pl-8 pr-4">
                                     <div className="flex-1 pr-4"><span className="text-caption font-semibold text-[var(--color-text-secondary)]">{t('myTasks.nameCol', { defaultValue: 'Name' })}</span></div>
                                     {columns.assignee && <div className="w-30 shrink-0 pl-2"><span className="text-caption font-semibold text-[var(--color-text-secondary)]">{t('myTasks.assigneeCol', { defaultValue: 'Assignee' })}</span></div>}
@@ -398,7 +399,7 @@ export default function MyTasksPage() {
                                 {group.tasks.map((task: Task) => (
                                     <div
                                         key={task.task_id}
-                                        className="group/row flex items-center border-b border-[var(--color-surface-container-high)] py-1.5 pl-8 pr-4 hover:bg-[var(--color-surface-container-low)] transition-colors cursor-pointer"
+                                        className="group/row flex min-h-14 items-center border-b border-[var(--color-border-light)] py-2 pl-8 pr-4 hover:bg-[var(--color-surface-container-low)] transition-colors cursor-pointer last:border-b-0"
                                         onClick={() => setSelectedTask(task)}
                                     >
                                         <div className="flex-1 flex items-center gap-3 pr-4">
@@ -459,6 +460,7 @@ export default function MyTasksPage() {
                                         <div className="w-8 shrink-0" />
                                     </div>
                                 ))}
+                            </div>
                             </div>
                         )}
                     </div>

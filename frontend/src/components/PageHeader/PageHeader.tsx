@@ -86,7 +86,7 @@ export default function PageHeader({
                     <button className="flex cursor-pointer items-center gap-1.25 rounded-md border border-[var(--color-border-light)] bg-transparent px-2.5 py-1 text-caption font-semibold text-[var(--color-text-secondary)] transition-all hover:border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]">
                         <Bot size={14} /> {t('pageHeader.askAI')}
                     </button>
-                    <button className="flex cursor-pointer items-center gap-1.25 rounded-md border border-[var(--color-primary)] bg-[var(--color-primary)] px-2.5 py-1 text-caption font-semibold text-white transition-all hover:bg-[var(--color-primary-hover)]">
+                    <button className="flex cursor-pointer items-center gap-1.25 rounded-md border border-[var(--color-action)] bg-[var(--color-action)] px-2.5 py-1 text-caption font-semibold text-white transition-all hover:bg-[var(--color-action-hover)]">
                         <Share2 size={14} /> {t('pageHeader.share')}
                     </button>
                 </div>

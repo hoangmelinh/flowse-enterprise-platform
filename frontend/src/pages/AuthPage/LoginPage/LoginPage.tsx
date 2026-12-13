@@ -9,6 +9,7 @@ import { useDispatch } from 'react-redux';
 import type { AppDispatch } from '@/store/configureStore';
 import { fetchSignIn, fetchSignUp } from '@/store/modules/auth';
 import { getWorkspaces, verifyInvitation } from '@/api/workspaces';
+import FlowseMark from '@/components/FlowseMark';
 
 export default function AuthPage() {
     const navigate = useNavigate();
@@ -122,7 +123,7 @@ export default function AuthPage() {
     };
 
     return (
-        <div className="auth-page flex flex-col md:flex-row overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Plus_Jakarta_Sans',sans-serif]">
+        <div className="auth-page flex flex-col md:flex-row overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Be_Vietnam_Pro',sans-serif]">
             {/* ═══════ LEFT PANEL: Brand Visual (55%) ═══════ */}
             <section className="auth-brand-panel relative flex w-full flex-col justify-between overflow-hidden bg-[var(--color-primary)] p-10 md:w-[55%] md:p-14">
                 {/* Decorative Geometric Shapes */}
@@ -133,9 +134,9 @@ export default function AuthPage() {
                 {/* Logo */}
                 <div className="relative z-10">
                     <div className="flex items-center gap-1 mb-8">
-                        <Link to="/" className="inline-flex items-end gap-1 no-underline">
-                            <span className="text-3xl font-extrabold tracking-tighter text-white">Flowise</span>
-                            <span className="mb-1.5 h-2.5 w-2.5 rounded-full bg-[#825100]" aria-hidden />
+                        <Link to="/" className="inline-flex items-center gap-2 no-underline">
+                            <FlowseMark size={40} />
+                            <span className="text-3xl font-bold tracking-tight text-white">Flowse</span>
                         </Link>
                     </div>
                 </div>
@@ -221,7 +222,7 @@ export default function AuthPage() {
 
                 {/* Footer copyright */}
                 <div className="auth-brand-footer relative z-10">
-                    <p className="text-[var(--color-on-primary)] opacity-50 text-body-sm font-medium uppercase tracking-widest">© 2026 Flowise</p>
+                    <p className="text-[var(--color-on-primary)] opacity-50 text-body-sm font-medium uppercase tracking-widest">© 2026 Flowse</p>
                 </div>
             </section>
 
@@ -281,7 +282,7 @@ export default function AuthPage() {
                                         value={loginEmail}
                                         onChange={(e) => setLoginEmail(e.target.value)}
                                         disabled={!!urlEmail} // KHÓA Ô NẾU ĐẾN TỪ LỜI MỜI
-                                        className="h-11! bg-[var(--color-surface-container-low)]! rounded-lg! border-0! text-[var(--color-on-surface)]! font-medium! disabled:bg-[var(--color-surface-variant)]! disabled:text-[var(--color-text-tertiary)]!"
+                                        className="h-11! bg-white! rounded-xl! text-[var(--color-on-surface)]! font-medium! disabled:bg-[var(--color-surface-variant)]! disabled:text-[var(--color-text-tertiary)]!"
                                     />
                                 </div>
 
@@ -300,7 +301,7 @@ export default function AuthPage() {
                                         placeholder="••••••••"
                                         value={loginPass}
                                         onChange={(e) => setLoginPass(e.target.value)}
-                                        className="h-11! bg-[var(--color-surface-container-low)]! rounded-lg! border-0! text-[var(--color-on-surface)]! font-medium!"
+                                        className="h-11! bg-white! rounded-xl! text-[var(--color-on-surface)]! font-medium!"
                                     />
                                 </div>
 
@@ -320,7 +321,7 @@ export default function AuthPage() {
                                     size="large"
                                     block
                                     loading={isLoggingIn}
-                                    className="group h-12! rounded-lg! font-bold! text-body! border-0! flex! items-center! justify-center! gap-2! bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white"
+                                    className="group h-12! rounded-lg! font-bold! text-body! border-0! flex! items-center! justify-center! gap-2! bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-white"
                                 >
                                     <span>{t('login.signIntoDashboard')}</span>
                                     {!isLoggingIn && <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />}
@@ -336,7 +337,7 @@ export default function AuthPage() {
                                     size="large"
                                     block
                                     onClick={() => navigate(googleLoginPath)}
-                                    className="h-12! bg-[var(--color-surface-container-low)]! text-[var(--color-on-surface)]! rounded-lg! font-bold! text-body! border-0! flex! items-center! justify-center! gap-3! hover:bg-[var(--color-surface-hover)]!"
+                                    className="h-12! bg-white! text-[var(--color-on-surface)]! rounded-xl! font-bold! text-body! border-1! border-[var(--color-border-light)]! flex! items-center! justify-center! gap-3! hover:bg-[var(--color-surface-hover)]!"
                                 >
                                     <svg className="w-6 h-6" viewBox="0 0 24 24">
                                         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -438,7 +439,7 @@ export default function AuthPage() {
                                     size="large"
                                     block
                                     loading={isRegistering}
-                                    className="h-11! rounded-lg! font-bold! text-body-sm! border-0! bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white"
+                                    className="h-11! rounded-lg! font-bold! text-body-sm! border-0! bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-white"
                                 >
                                     {t('register.createAccount')}
                                 </Button>

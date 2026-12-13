@@ -3,13 +3,13 @@
     "home": "Home",
     "inbox": "Inbox",
     "timeTracking": "Time Tracking",
-    "ai": "Flowise AI",
+    "ai": "Flowse AI",
     "spaces": "Spaces",
     "invitePeople": "Invite People",
     "settings": "Settings",
     "logout": "Logout",
     "menu": "Menu",
-    "brand": "Flowise PM"
+    "brand": "Flowse"
   },
   "buttons": {
     "save": "Save Changes",
@@ -43,7 +43,7 @@
     },
     "step4": {
       "title": "AI Assistant",
-      "desc": "Flowise AI helps you create tasks, generate reports, and provide smart suggestions using natural language."
+      "desc": "Flowse AI helps you create tasks, generate reports, and provide smart suggestions using natural language."
     },
     "step5": {
       "title": "Settings",
@@ -77,7 +77,7 @@
     "recentChats": "Recent Chats",
     "askOrCreate": "Ask or Create",
     "newChat": "New conversation",
-    "thinking": "Flowise thinking...",
+    "thinking": "Flowse thinking...",
     "inputPlaceholder": "Get instant answers, insights, and ideas.",
     "inputPlaceholder2": "Tell AI what to do next",
     "allSources": "All sources",
