@@ -31,7 +31,7 @@ test('hai quản lý cùng bấm hoàn tất: một người thành công, ngư�
 
 test('PUT không đổi được trạng thái quy trình hay tự đặt version', async () => {
   await sql('UPDATE tasks SET workflow_id = $1, current_state_id = $2 WHERE task_id = $3', [wf, state.IN_PROGRESS, taskA]);
-  const res = await api('PUT', `/tasks/${taskA}`, { as: U.memberA, body: { name: 'Sửa tên', current_state_id: state.CLOSED, workflow_id: null } });
+  const res = await api('PUT', `/tasks/${taskA}`, { as: U.managerA, body: { name: 'Sửa tên', current_state_id: state.CLOSED, workflow_id: null } });
   assert.equal(res.status, 200, JSON.stringify(res.body));
   const r = await row(taskA);
   assert.equal(r.current_state_id, state.IN_PROGRESS);

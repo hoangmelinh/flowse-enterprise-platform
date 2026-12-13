@@ -84,8 +84,10 @@ test('quyền được kiểm lại lúc áp dụng: bị hạ quyền sau khi �
 
 test('sửa trạng thái + giao thêm người; huỷ thì không áp dụng được nữa', async () => {
   const id = await newTask('Việc cần sửa');
-  const up = await propose(U.memberA.id, 'UPDATE_TASK', { task_id: id, status_name: 'hoàn thành', priority: 'Low' });
-  assert.equal((await api('POST', `/ai/actions/${up.action_id}/apply`, { as: U.memberA })).status, 200);
+  // Member không sửa được việc người khác tạo, kể cả qua Flowse AI
+  await assert.rejects(propose(U.memberA.id, 'UPDATE_TASK', { task_id: id, priority: 'Low' }), /việc mình tạo hoặc được giao/);
+  const up = await propose(U.managerA.id, 'UPDATE_TASK', { task_id: id, status_name: 'hoàn thành', priority: 'Low' });
+  assert.equal((await api('POST', `/ai/actions/${up.action_id}/apply`, { as: U.managerA })).status, 200);
   const t = (await sql('SELECT status_id, priority FROM tasks WHERE task_id = $1', [id])).rows[0];
   assert.deepEqual([t.status_id, t.priority], [statusDone, 'Low']);
 

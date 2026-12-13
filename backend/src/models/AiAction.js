@@ -7,6 +7,7 @@ import { findAssignableMembersForSpace } from "./AI.js";
 import { assignUserToTask, createTaskForList, deleteTask, unassignUserFromTask, updateTask } from "./Task.js";
 import { createActivity } from "./ActivityLogs.js";
 import { createAssignNotificationIfNotExists } from "./Notifications.js";
+import WorkflowEngine from "../core/WorkflowEngine.js";
 
 const PRIORITIES = ["Urgent", "High", "Normal", "Low"];
 const PRIORITY_VI = { Urgent: "Khẩn", High: "Cao", Normal: "Bình thường", Low: "Thấp" };
@@ -123,6 +124,8 @@ const resolve = async (userId, type, a) => {
 
     if (type === "UPDATE_TASK") {
         await requirePerm(here, userId, "TASK_UPDATE", "sửa việc");
+        if (!(await WorkflowEngine.canWorkOnTask(userId, task.task_id)))
+            throw new AppError("Bạn chỉ sửa được việc mình tạo hoặc được giao.", 403, "FORBIDDEN");
         const plan = { task_id: task.task_id, fields: {} };
         const rows = [["Việc", `#${task.task_id} ${task.name}`]];
         const title = clip(a.title, 255);

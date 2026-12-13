@@ -285,3 +285,20 @@ export const getUserPermissionsInWorkspace = async (workspaceId, userId) => {
 
     return result.rows.map(row => row.permission_name);
 };
+
+/**
+ * Vai chức năng theo phòng ban (phòng user thuộc + phòng user làm trưởng) trong một workspace:
+ * qa = phòng QA/QC (được nghiệm thu), tech = tổ bảo trì. Engine quy trình (quyền thật) và /users/contexts (nút trên app)
+ * cùng dùng hàm này để không bao giờ lệch nhau.
+ * shortcut: nhận theo mã phòng ban chứa "QA" / "MAINT"; thêm cột loại phòng ban khi có nhà máy đặt mã khác.
+ */
+export const getDepartmentRoles = async (userId, workspaceId, db = pool) => {
+    const { rows } = await db.query(
+        `SELECT UPPER(d.code) AS code FROM departments d
+         WHERE d.workspace_id = $2
+           AND (d.manager_id = $1 OR d.department_id = (SELECT department_id FROM users WHERE user_id = $1))`,
+        [userId, workspaceId]
+    );
+    const codes = rows.map((r) => r.code);
+    return { qa: codes.some((c) => c.includes('QA')), tech: codes.some((c) => c.includes('MAINT')) };
+};
