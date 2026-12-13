@@ -12,13 +12,13 @@ export default function HeroSection() {
         <section className="relative px-10 pt-24 pb-32 max-w-7xl mx-auto">
             <div className="text-center max-w-6xl mx-auto mb-16">
 
-                <h1 className="text-5xl md:text-[68px] leading-[1.05] font-extrabold tracking-tight text-[var(--color-on-surface)] mb-6">
+                <h1 className="text-5xl md:text-[64px] leading-[1.08] font-extrabold tracking-tight text-slate-900 mb-6">
                     <span className="block md:whitespace-nowrap">Một không gian duy nhất.</span>
-                    <span className="block text-[var(--color-primary)] md:whitespace-nowrap">Cho mọi dự án của bạn.</span>
+                    <span className="block text-[var(--color-primary)] md:whitespace-nowrap">Cho vận hành &amp; dự án của bạn.</span>
                 </h1>
 
-                <p className="text-[#424754] text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto font-medium">
-                    Flowse giúp đội nhóm của bạn gom toàn bộ Công việc, Tự động hóa bằng AI và Theo dõi thời gian vào một nền tảng hợp nhất.
+                <p className="text-[var(--color-text-secondary)] text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto font-medium">
+                    Flowse giúp doanh nghiệp hợp nhất công việc văn phòng, tác nghiệp hiện trường, quy trình phê duyệt và trợ lý AI trên một nền tảng duy nhất.
                 </p>
 
                 {/* CTA Buttons */}
@@ -34,7 +34,7 @@ export default function HeroSection() {
                     <Button
                         size="large"
                         href="/register"
-                        className="!bg-[var(--color-surface-container-lowest)] !text-[var(--color-on-surface)] !border-2 !border-[var(--color-surface-container)] !rounded-xl !font-bold !text-base !px-8 !h-14 hover:!border-[var(--color-accent)] hover:!text-[var(--color-accent)] transition-all"
+                        className="!bg-white !text-slate-900 !border !border-slate-300 !rounded-xl !font-bold !text-base !px-8 !h-13 hover:!border-[#0058be] hover:!text-[#0058be] transition-all hover:-translate-y-0.5"
                     >
                         Đăng ký ngay
                     </Button>

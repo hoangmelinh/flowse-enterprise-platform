@@ -217,7 +217,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
     };
 
     return (
-        <div className="p-6 max-w-7xl mx-auto space-y-6 print:p-0 print:max-w-none print:space-y-4 print:text-black">
+        <div className="w-full p-6 max-w-7xl mx-auto space-y-6 print:p-0 print:max-w-none print:space-y-4 print:text-black">
             {/* Dedicated Print Only Header (Chỉ xuất hiện khi in hoặc xuất PDF) */}
             <div className="hidden print:block border-b-2 border-gray-900 pb-4 mb-5">
                 <div className="flex justify-between items-start">

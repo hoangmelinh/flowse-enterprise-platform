@@ -162,6 +162,34 @@ class SocketService {
   emitPartsApproved(technicianId, approvalData) {
     this.emitToUser(technicianId, "PARTS_APPROVED", approvalData);
   }
+
+  /**
+   * Phát tin nhắn hội thoại mới tới đúng danh sách thành viên của cuộc trò chuyện
+   */
+  emitConversationMessage(conversationId, messageData, memberIds = []) {
+    if (!this.io || !conversationId || !messageData) return;
+    const payload = {
+      ...messageData,
+      conversation_id: Number(conversationId),
+      emitted_at: new Date().toISOString(),
+    };
+    const uniqueMemberIds = [...new Set(memberIds.map(Number).filter(Number.isInteger))];
+    for (const uid of uniqueMemberIds) {
+      this.emitToUser(uid, "MESSAGE_CREATED", payload);
+    }
+  }
+
+  /**
+   * Báo cập nhật danh sách hội thoại (tạo kênh/DM mới, thêm thành viên)
+   */
+  emitConversationUpdated(memberIds = [], conversationData = {}) {
+    if (!this.io) return;
+    const payload = { ...conversationData, emitted_at: new Date().toISOString() };
+    const uniqueMemberIds = [...new Set(memberIds.map(Number).filter(Number.isInteger))];
+    for (const uid of uniqueMemberIds) {
+      this.emitToUser(uid, "CONVERSATION_UPDATED", payload);
+    }
+  }
 }
 
 const socketService = new SocketService();

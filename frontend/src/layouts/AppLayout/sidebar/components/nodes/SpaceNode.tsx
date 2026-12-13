@@ -90,7 +90,7 @@ export const SpaceNode = ({ space }: { space: SpaceItem }) => {
     ];
 
     return (
-        <div className="mb-0.5">
+        <div className="mb-0.5 min-w-0">
             <div
                 className={`group flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-semibold transition-all ${isSpaceActive
                         ? 'bg-[var(--color-primary-bg)] text-[var(--color-primary)]'

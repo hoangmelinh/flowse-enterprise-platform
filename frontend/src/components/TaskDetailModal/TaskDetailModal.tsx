@@ -12,6 +12,7 @@ import { fetchCommentsByTask, fetchCreateComment } from '@/store/modules/comment
 import { fetchActivitiesByTask, clearActivities } from '@/store/modules/activityLogs';
 import { fetchAttachmentsByTask, fetchCreateAttachment, fetchDeleteAttachment } from '@/store/modules/tasks';
 import { uploadFile } from '@/api/upload';
+import { getFileUrl } from '@/utils/imageUrl';
 import ShareTaskModal from '../ShareTaskModal';
 
 export interface TaskDetailModalProps {
@@ -279,7 +280,7 @@ export default function TaskDetailModal({ isOpen, onClose, task, updateTask }: T
                                     <div key={att.attachment_id} className="flex items-center justify-between p-2 rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-surface-hover)] group">
                                         <div className="flex items-center gap-2 overflow-hidden">
                                             <Paperclip size={14} className="text-[var(--color-text-secondary)] shrink-0" />
-                                            <a href={`${import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:5001'}${att.file_url}`} target="_blank" rel="noreferrer" className="text-body-sm text-[var(--color-on-surface)] truncate hover:text-[var(--color-primary)] hover:underline">
+                                            <a href={getFileUrl(att.file_url)} target="_blank" rel="noreferrer" className="text-body-sm text-[var(--color-on-surface)] truncate hover:text-[var(--color-primary)] hover:underline">
                                                 {att.file_name}
                                             </a>
                                             {att.file_size && <span className="text-caption text-[var(--color-text-tertiary)] shrink-0">({Math.round(att.file_size / 1024)} KB)</span>}

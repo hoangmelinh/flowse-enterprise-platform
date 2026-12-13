@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import {
     Home, MessageSquare, Clock, Plus, Settings, Users, LogOut,
     Sparkles, Grid3X3, ChevronDown, ChevronRight, RefreshCcw,
-    PanelLeftOpen, X, ShieldCheck, AlertTriangle, Cpu, Activity
+    PanelLeftOpen, X, ShieldCheck, AlertTriangle, ExternalLink, Cpu, Activity
 } from 'lucide-react';
 import WorkspaceSwitcher from '../workspace/WorkspaceSwitcher';
 import { NotificationCenter } from '@/components/NotificationCenter';
@@ -14,12 +14,13 @@ import type { AppDispatch, RootState } from '@/store/configureStore';
 import { useSpaceTree } from '../SpaceTreeContext';
 import { SpaceNode } from './components/nodes/SpaceNode';
 import { fetchSpacesForWorkspace } from '@/store/modules/spaces';
-import { fetchWorkspaces } from '@/store/modules/workspaces';
-import { fetchWorkspaceMembers } from '@/store/modules/workspaces';
+import { fetchWorkspaces, fetchWorkspaceMembers } from '@/store/modules/workspaces';
+import { fetchUserContexts } from '@/store/modules/users';
+import { useCapabilities } from '@/hooks/useCapabilities';
 
-import { Modal } from 'antd';
-import { getOfflineQueue } from '@/services/offlineQueue';
 import FlowseMark from '@/components/FlowseMark';
+
+const CMS_URL = import.meta.env.VITE_CMS_URL || 'http://localhost:5174';
 
 export default function AppSidebar() {
     const { t } = useTranslation();
@@ -32,6 +33,7 @@ export default function AppSidebar() {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const currentWorkspaceId = useSelector((s: RootState) => s.workspaces.currentWorkspaceId);
     const access_token = useSelector((s: RootState) => s.auth.access_token);
+    const { currentRole, isAdmin, canAccessCms, capabilities, context } = useCapabilities();
 
     const handleRefreshSpaces = async () => {
         if (currentWorkspaceId != null) {
@@ -42,28 +44,6 @@ export default function AppSidebar() {
     };
 
     const handleLogout = () => {
-        const pendingActions = getOfflineQueue().filter(
-            (a) => a.status === 'PENDING' || a.status === 'FAILED'
-        );
-        if (pendingActions.length > 0) {
-            Modal.confirm({
-                title: 'Cảnh Báo Bàn Giao Ca (Shift Handover Guard)',
-                content: `Bạn đang có ${pendingActions.length} thao tác ngoại tuyến chưa đồng bộ lên máy chủ. Nếu đăng xuất bây giờ, các thao tác này chưa được ghi nhận vào hệ thống ca trực. Bạn có chắc chắn muốn đăng xuất không?`,
-                okText: 'Vẫn đăng xuất',
-                cancelText: 'Ở lại đồng bộ',
-                okButtonProps: { danger: true },
-                onOk: () => {
-                    try {
-                        dispatch(fetchSignOut());
-                        navigate('/login');
-                    } catch (error) {
-                        console.error('Logout failed:', error);
-                    }
-                },
-            });
-            return;
-        }
-
         try {
             dispatch(fetchSignOut());
             navigate('/login');
@@ -101,8 +81,9 @@ export default function AppSidebar() {
     useEffect(() => {
         if (access_token) {
             dispatch(fetchWorkspaces());
+            dispatch(fetchUserContexts(currentWorkspaceId));
         }
-    }, [access_token, dispatch]);
+    }, [access_token, currentWorkspaceId, dispatch]);
 
     useEffect(() => {
         if (currentWorkspaceId != null) {
@@ -124,7 +105,7 @@ export default function AppSidebar() {
             {/* Mobile close button */}
             <button
                 type="button"
-                className="absolute right-3 top-3 hidden max-lg:flex items-center justify-center w-7 h-7 rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-on-surface)] transition-colors"
+                className="absolute right-3 top-3 hidden max-lg:flex items-center justify-center w-7 h-7 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                 onClick={() => setIsMobileOpen(false)}
                 aria-label="Close sidebar"
             >
@@ -144,6 +125,10 @@ export default function AppSidebar() {
                 </div>
                 <div className="min-w-0 flex-1">
                     <WorkspaceSwitcher onOpenCreate={() => tree.setIsWorkspaceDialogOpen(true)} />
+                    <div className="flex min-w-0 items-center gap-1.5 px-2 text-[11px] text-[var(--color-text-secondary)]">
+                        <span className="shrink-0 font-semibold">{currentRole}</span>
+                        {context?.user?.department_name && <span className="truncate">· {context.user.department_name}</span>}
+                    </div>
                 </div>
             </div>
 
@@ -151,10 +136,10 @@ export default function AppSidebar() {
                 {navItem('/home', <Home size={18} strokeWidth={1.8} />, t('sidebar.home'))}
                 {navItem(
                     '/inbox',
-                    <MessageSquare size={18} strokeWidth={1.8} />,
+                    <MessageSquare size={17} strokeWidth={1.9} />,
                     t('sidebar.inbox')
                 )}
-                {navItem('/approvals', <ShieldCheck size={18} strokeWidth={1.8} />, 'Phê duyệt')}
+                {navItem('/approvals', <ShieldCheck size={18} strokeWidth={1.8} />, capabilities.can_approve ? 'Yêu cầu & Phê duyệt' : 'Đề xuất của tôi')}
                 {navItem('/incidents', <AlertTriangle size={18} strokeWidth={1.8} />, 'Sự cố')}
                 {navItem('/assets', <Cpu size={18} strokeWidth={1.8} />, 'Thiết bị & QR')}
                 {navItem('/analytics', <Activity size={18} strokeWidth={1.8} />, 'Điều hành CMMS')}
@@ -175,7 +160,7 @@ export default function AppSidebar() {
                 </button>
             </nav>
 
-            <div id="sidebar-spaces" className="mb-1 mt-2 flex flex-1 flex-col overflow-y-auto">
+            <div id="sidebar-spaces" className="mb-1 mt-2 flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
                 <div className="flex items-center justify-between px-2.5 py-1.5">
                     <button
                         type="button"
@@ -209,13 +194,26 @@ export default function AppSidebar() {
             </div>
 
             <div className="mt-auto flex flex-col gap-0.5 border-t border-[var(--color-border-light)] pt-2">
-                <div
-                    className="flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium text-[var(--color-on-surface)] transition-all hover:bg-[var(--color-surface-hover)]"
-                    onClick={() => tree.setIsInviteModalOpen(true)}
-                >
-                    <Users size={18} strokeWidth={1.8} />
-                    <span>{t('sidebar.invitePeople')}</span>
-                </div>
+                {canAccessCms && (
+                    <a
+                        href={currentWorkspaceId ? `${CMS_URL}/?workspaceId=${currentWorkspaceId}` : CMS_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mb-1 flex cursor-pointer select-none items-center gap-2.5 rounded-xl bg-[var(--color-primary-bg)] px-3 py-2.5 text-body-sm font-semibold text-[var(--color-primary)] no-underline transition-colors hover:bg-[var(--color-primary-fixed-dim)]"
+                    >
+                        <ExternalLink size={16} strokeWidth={2} />
+                        <span className="flex-1">Mở CMS Quản trị</span>
+                    </a>
+                )}
+                {isAdmin && (
+                    <div
+                        className="flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium text-[var(--color-on-surface)] transition-all hover:bg-[var(--color-surface-hover)]"
+                        onClick={() => tree.setIsInviteModalOpen(true)}
+                    >
+                        <Users size={18} strokeWidth={1.8} />
+                        <span>{t('sidebar.invitePeople')}</span>
+                    </div>
+                )}
                 <div
                     id="sidebar-settings"
                     className="flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium text-[var(--color-on-surface)] transition-all hover:bg-[var(--color-surface-hover)]"

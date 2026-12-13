@@ -36,9 +36,12 @@ test('không có workspace thì không phát cho ai', () => {
     socketService.emitToWorkspace(null, 'X', {});
     socketService.emitToWorkspace(WS.A.id, 'Y', {});
     socketService.emitNotificationPush(U.managerA.id, {});
+    socketService.emitConversationMessage(convA, { message_id: 9, content: 'Chào anh' }, [U.managerA.id]);
   } finally {
     socketService.io = real;
   }
   assert.ok(!sent.some(([room]) => room === '*'), JSON.stringify(sent));
   assert.deepEqual(sent.find(([, e]) => e === 'Y'), [`workspace_${WS.A.id}`, 'Y']);
+  assert.deepEqual(sent.find(([, e]) => e === 'MESSAGE_CREATED'), [`user_${U.managerA.id}`, 'MESSAGE_CREATED']);
+  assert.ok(!sent.some(([room, e]) => e === 'MESSAGE_CREATED' && room === `user_${U.managerB.id}`), JSON.stringify(sent));
 });

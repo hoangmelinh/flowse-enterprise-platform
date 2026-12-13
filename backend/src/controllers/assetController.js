@@ -1,8 +1,18 @@
 import Groq from "groq-sdk";
 import Asset from "../models/Asset.js";
+import Department from "../models/Department.js";
 import { explainAssetHistory, repairHistory } from "../services/assetInsightService.js";
 
 const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
+
+const canReadAssetInScope = async (req, asset) => {
+  const userWsIds = req.userWorkspaceIds || [];
+  if (!asset.workspace_id || !userWsIds.includes(Number(asset.workspace_id))) {
+    return false;
+  }
+  if (!asset.department_id) return true;
+  return await Department.isDepartmentInScope(req.user.user_id, asset.department_id, null, asset.workspace_id);
+};
 
 /**
  * POST /assets/:id/ai-insight { symptom? }: quét QR xong hỏi "máy này hay hỏng gì, vì sao, sửa thế nào".
@@ -29,7 +39,7 @@ export const explainAsset = async (req, res, next) => {
 
 export const getAssets = async (req, res, next) => {
   try {
-    const assets = await Asset.getAll(req.user);
+    const assets = await Asset.getAll(req.user, req.workspaceId || null, req.userWorkspaceIds || []);
     res.json({ success: true, data: assets });
   } catch (error) {
     next(error);
@@ -41,6 +51,9 @@ export const getAssetById = async (req, res, next) => {
     const asset = await Asset.getById(req.params.id);
     if (!asset) {
       return res.status(404).json({ success: false, message: "Asset not found" });
+    }
+    if (!(await canReadAssetInScope(req, asset))) {
+      return res.status(403).json({ success: false, message: "Forbidden: Thiết bị không thuộc phạm vi Workspace/Phòng ban của bạn." });
     }
     res.json({ success: true, data: asset });
   } catch (error) {
@@ -58,6 +71,9 @@ export const resolveQrContext = async (req, res, next) => {
     const context = await Asset.resolveQrToken(token, code);
     if (!context) {
       return res.status(404).json({ success: false, message: "Không tìm thấy thiết bị." });
+    }
+    if (!(await canReadAssetInScope(req, context.asset))) {
+      return res.status(403).json({ success: false, message: "Forbidden: Mã QR thiết bị thuộc Workspace khác." });
     }
 
     res.json({
@@ -79,6 +95,18 @@ export const createAsset = async (req, res, next) => {
   }
 };
 
+export const updateAsset = async (req, res, next) => {
+  try {
+    const updated = await Asset.update(req.params.id, req.body || {});
+    if (!updated) {
+      return res.status(404).json({ success: false, message: "Asset not found" });
+    }
+    res.json({ success: true, data: updated });
+  } catch (error) {
+    next(error);
+  }
+};
+
 /**
  * Phase 4 – Digital Health Record
  * GET /assets/:id/health-record
@@ -86,10 +114,14 @@ export const createAsset = async (req, res, next) => {
 export const getAssetHealthRecord = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const record = await Asset.getHealthRecord(id);
-    if (!record) {
+    const asset = await Asset.getById(id);
+    if (!asset) {
       return res.status(404).json({ success: false, message: "Asset not found" });
     }
+    if (!(await canReadAssetInScope(req, asset))) {
+      return res.status(403).json({ success: false, message: "Forbidden: Thiết bị không thuộc phạm vi Workspace/Phòng ban của bạn." });
+    }
+    const record = await Asset.getHealthRecord(id);
     res.json({ success: true, data: record });
   } catch (error) {
     next(error);

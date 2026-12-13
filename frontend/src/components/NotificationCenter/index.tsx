@@ -298,15 +298,15 @@ export const NotificationCenter: React.FC = () => {
   };
 
   const popoverContent = (
-    <div className="w-[380px] sm:w-[420px] max-w-[90vw] -m-3">
+    <div className="w-[380px] sm:w-[420px] max-w-[90vw] -m-3 overflow-hidden rounded-lg bg-white text-slate-900">
       {/* Header */}
-      <div className="p-3.5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-gray-50/50 dark:bg-gray-900/50">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
         <div className="flex items-center gap-2">
-          <h3 className="font-bold text-sm text-gray-900 dark:text-gray-100 m-0">
+          <h3 className="m-0 text-sm font-bold text-slate-900">
             Trung Tâm Thông Báo
           </h3>
           {unreadCount > 0 && (
-            <Tag color="red" className="rounded-full text-[11px] px-2 font-mono">
+            <Tag color="red" className="m-0 rounded-full px-2 font-mono text-[11px]">
               {unreadCount} chưa đọc
             </Tag>
           )}
@@ -317,7 +317,7 @@ export const NotificationCenter: React.FC = () => {
               <Button
                 type="text"
                 size="small"
-                icon={<CheckCheck size={14} className="text-gray-500 hover:text-blue-600" />}
+                icon={<CheckCheck size={14} className="text-slate-500 hover:text-[#0058be]" />}
                 onClick={handleMarkAllRead}
               />
             </Tooltip>
@@ -326,7 +326,7 @@ export const NotificationCenter: React.FC = () => {
             <Button
               type="text"
               size="small"
-              icon={<Mail size={14} className="text-gray-500 hover:text-emerald-600" />}
+              icon={<Mail size={14} className="text-slate-500 hover:text-emerald-600" />}
               onClick={() => setTestEmailModal(true)}
             />
           </Tooltip>
@@ -334,7 +334,7 @@ export const NotificationCenter: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="px-3 pt-1 border-b border-gray-100 dark:border-gray-800">
+      <div className="border-b border-slate-200 bg-white px-3 pt-1">
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -355,12 +355,12 @@ export const NotificationCenter: React.FC = () => {
       </div>
 
       {/* List */}
-      <div className="max-h-[380px] overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800/60">
+      <div className="max-h-[380px] divide-y divide-slate-100 overflow-y-auto bg-white">
         {loading ? (
-          <div className="py-8 text-center text-xs text-gray-400">Đang tải thông báo...</div>
+          <div className="py-8 text-center text-xs text-slate-400">Đang tải thông báo...</div>
         ) : filteredNotifications.length === 0 ? (
-          <div className="py-10 text-center text-xs text-gray-400 flex flex-col items-center gap-2">
-            <Bell size={24} className="text-gray-300 dark:text-gray-700" />
+          <div className="flex flex-col items-center gap-2 py-10 text-center text-xs text-slate-400">
+            <Bell size={24} className="text-slate-300" />
             <span>Không có thông báo nào trong mục này</span>
           </div>
         ) : (
@@ -368,46 +368,45 @@ export const NotificationCenter: React.FC = () => {
             <div
               key={item.notification_id}
               onClick={() => handleClickItem(item)}
-              className={`p-3.5 flex items-start gap-3 cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50 ${
-                !item.is_read
-                  ? "bg-blue-50/40 dark:bg-blue-950/20"
-                  : "bg-white dark:bg-gray-900"
+              className={`flex cursor-pointer items-start gap-3 p-3.5 transition-colors hover:bg-slate-50 ${
+                !item.is_read ? "bg-blue-50/50" : "bg-white"
               }`}
             >
               {renderIcon(item)}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex items-center justify-between gap-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {item.priority === "URGENT" && (
-                      <Tag color="red" className="text-[10px] m-0 font-bold">
+                      <Tag color="red" className="m-0 text-[10px] font-bold">
                         KHẨN CẤP
                       </Tag>
                     )}
                     {item.priority === "HIGH" && (
-                      <Tag color="orange" className="text-[10px] m-0 font-bold">
+                      <Tag color="orange" className="m-0 text-[10px] font-bold">
                         ƯU TIÊN CAO
                       </Tag>
                     )}
-                    <span className="text-[11px] text-gray-400 font-mono">
+                    <span className="font-mono text-[11px] text-slate-400">
                       {formatTime(item.created_at)}
                     </span>
                   </div>
                   {!item.is_read && (
                     <Tooltip title="Đánh dấu đã đọc">
                       <button
+                        type="button"
                         onClick={(e) => handleMarkAsRead(e, item.notification_id)}
-                        className="text-gray-400 hover:text-blue-600 p-0.5 rounded"
+                        className="cursor-pointer rounded border-0 bg-transparent p-1 text-slate-400 hover:text-[#0058be]"
                       >
-                        <div className="w-2 h-2 rounded-full bg-blue-600" />
+                        <div className="h-2 w-2 rounded-full bg-[#0058be]" />
                       </button>
                     </Tooltip>
                   )}
                 </div>
                 <div
-                  className={`text-xs leading-relaxed line-clamp-2 ${
+                  className={`line-clamp-2 text-xs leading-relaxed ${
                     !item.is_read
-                      ? "font-semibold text-gray-900 dark:text-gray-100"
-                      : "text-gray-600 dark:text-gray-400"
+                      ? "font-semibold text-slate-900"
+                      : "text-slate-600"
                   }`}
                 >
                   {item.content}
@@ -419,17 +418,17 @@ export const NotificationCenter: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="p-2 border-t border-gray-100 dark:border-gray-800 text-center bg-gray-50/30 dark:bg-gray-900/30">
+      <div className="border-t border-slate-200 bg-slate-50 p-2 text-center">
         <Button
           type="link"
           size="small"
-          className="text-xs text-blue-600"
+          className="text-xs font-semibold text-[#0058be]"
           onClick={() => {
             setOpen(false);
             navigate("/home");
           }}
         >
-          Xem tất cả công việc & sự cố <ExternalLink size={12} className="inline ml-1" />
+          Xem tất cả công việc &amp; sự cố <ExternalLink size={12} className="ml-1 inline" />
         </Button>
       </div>
     </div>
@@ -447,11 +446,15 @@ export const NotificationCenter: React.FC = () => {
       >
         <button
           type="button"
-          className="relative flex items-center justify-center p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer border-none bg-transparent"
+          className={`relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
+            open
+              ? "border-blue-200 bg-blue-50 text-[#0058be]"
+              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0058be]"
+          }`}
           title="Thông báo hệ thống"
         >
           <Badge count={unreadCount} overflowCount={99} size="small" offset={[2, -2]}>
-            <Bell size={18} />
+            <Bell size={16} />
           </Badge>
         </button>
       </Popover>

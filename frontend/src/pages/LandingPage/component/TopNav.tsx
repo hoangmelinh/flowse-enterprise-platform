@@ -54,7 +54,7 @@ export default function TopNav() {
 
                 {/* Mobile Hamburger */}
                 <button
-                    className="md:hidden p-2 text-[var(--color-on-surface)] bg-transparent border-0 cursor-pointer"
+                    className="md:hidden p-2 text-slate-900 bg-transparent border-0 cursor-pointer"
                     onClick={() => setMobileOpen(true)}
                 >
                     <Menu size={24} strokeWidth={2.5} />
@@ -72,14 +72,14 @@ export default function TopNav() {
                             <a
                                 key={link.label}
                                 href={link.href}
-                                className="text-[var(--color-on-surface)] font-semibold text-base py-2 no-underline hover:text-[var(--color-primary)] transition-colors"
+                                className="text-slate-900 font-semibold text-base py-2 no-underline hover:text-[#0058be] transition-colors"
                                 onClick={() => setMobileOpen(false)}
                             >
                                 {link.label}
                             </a>
                         ))}
-                        <hr className="border-[var(--color-surface-container)] my-4" />
-                        <Link to="/register" className="text-[var(--color-on-surface)] font-semibold text-base no-underline hover:text-[var(--color-accent)]">Đăng ký</Link>
+                        <hr className="border-slate-200 my-4" />
+                        <Link to="/register" className="text-slate-900 font-semibold text-base no-underline hover:text-[#0058be]">Đăng ký</Link>
                         <Link to="/login" className="w-full">
                             <Button type="primary" size="large" className="!rounded-xl !font-bold !border-0 !h-11 w-full mt-2 !bg-[var(--color-action)]">
                                 Đăng nhập
