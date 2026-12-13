@@ -5,12 +5,12 @@ import apiClient from '../api/apiClient';
 export class IncidentRepositoryImpl implements IIncidentRepository {
   async getAllIncidents(): Promise<Incident[]> {
     const res = await apiClient.get('/incidents');
-    return (res.data || []).map((inc: any) => this.mapToIncident(inc));
+    return (res.data?.data || []).map((inc: any) => this.mapToIncident(inc));
   }
 
   async getIncidentById(id: number): Promise<Incident> {
     const res = await apiClient.get(`/incidents/${id}`);
-    return this.mapToIncident(res.data);
+    return this.mapToIncident(res.data?.data);
   }
 
   async reportIncident(params: ReportIncidentParams): Promise<Incident> {
@@ -23,7 +23,10 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       list_id: params.listId,
     };
     const res = await apiClient.post('/incidents', payload);
-    return this.mapToIncident(res.data?.incident || res.data);
+    if (res.data?.success !== true || !Number.isInteger(res.data?.data?.incident_id)) {
+      throw new Error('Máy chủ chưa xác nhận báo cáo sự cố. Vui lòng thử lại.');
+    }
+    return this.mapToIncident(res.data?.data);
   }
 
   async triageAndAssign(incidentId: number, assigneeId: number, priority?: string): Promise<Incident> {
@@ -31,7 +34,7 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       assignee_id: assigneeId,
       priority,
     });
-    return this.mapToIncident(res.data?.incident || res.data);
+    return this.mapToIncident(res.data?.data);
   }
 
   async uploadEvidence(photoUri: string): Promise<string> {
@@ -52,13 +55,16 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       },
     });
 
-    return res.data?.url || res.data?.fileUrl || photoUri;
+    const uploadedUrl = res.data?.file?.file_url;
+    if (!uploadedUrl) throw new Error('Máy chủ chưa xác nhận ảnh bằng chứng. Vui lòng thử lại.');
+    return uploadedUrl;
   }
 
   private mapToIncident(inc: any): Incident {
     return {
       id: inc.incident_id,
       taskId: inc.task_id,
+      title: inc.task_name || inc.task?.name,
       assetId: inc.asset_id,
       assetCode: inc.asset_code,
       assetName: inc.asset_name,
@@ -69,10 +75,15 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       severity: inc.severity || 'MEDIUM',
       symptom: inc.symptom || '',
       evidenceUrls: Array.isArray(inc.evidence_urls) ? inc.evidence_urls : [],
+      stateCode: inc.state_code,
+      stateName: inc.state_name,
+      assigneeId: inc.assignee_id,
+      assigneeName: inc.assignee_name,
+      slaStatus: inc.sla_status,
       verifiedBy: inc.verified_by,
       verifierName: inc.verifier_name,
       verifiedAt: inc.verified_at,
-      createdAt: inc.created_at,
+      createdAt: inc.reported_at || inc.created_at,
     };
   }
 }
