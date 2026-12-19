@@ -161,7 +161,7 @@ export default function Security() {
 
   return (
     <div>
-      <h2 className="mb-1 text-h2 font-extrabold text-[var(--color-on-surface)]">{t('security.title')}</h2>
+      <h2 className="mb-1 text-h2 font-bold text-[var(--color-on-surface)]">{t('security.title')}</h2>
       <p className="mb-6 text-body-sm text-[var(--color-text-tertiary)]">{t('security.subtitle')}</p>
 
       {changePasswordSuccess && (
@@ -174,7 +174,7 @@ export default function Security() {
       {!changePasswordSuccess && (
         <>
           {!otpRequested ? (
-            <form onSubmit={handleSendOtp} className="flex max-w-120 flex-col gap-4">
+            <form onSubmit={handleSendOtp} className="flex w-full max-w-2xl flex-col gap-4">
               {(clientError || errorRequestOtp) && (
                 <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-body-sm text-red-700">
                   <AlertCircle size={16} className="shrink-0" />
@@ -252,7 +252,7 @@ export default function Security() {
               </button>
             </form>
           ) : (
-            <form onSubmit={handleVerifyOtp} className="flex max-w-120 flex-col gap-5">
+            <form onSubmit={handleVerifyOtp} className="flex w-full max-w-2xl flex-col gap-5">
               <div className="rounded-xl border border-[var(--color-border-light)] bg-[var(--color-surface-subtle)] px-5 py-4">
                 <div className="mb-1 flex items-center gap-2">
                   <Mail size={16} className="text-[var(--color-primary)]" />

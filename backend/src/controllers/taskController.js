@@ -4,6 +4,7 @@ import {
     createTask,
     createTaskForList,
     findTaskById,
+    findTaskDetailById,
     updateTask,
     deleteTask,
     createComment,
@@ -23,6 +24,7 @@ import {
 import { findStatusById, findStatusesByListId, findStatusesBySprintId } from '../models/TaskStatus.js';
 import { createActivity } from '../models/ActivityLogs.js';
 import { createAssignNotificationIfNotExists } from '../models/Notifications.js';
+import WorkflowEngine from '../core/WorkflowEngine.js';
 
 // Mapping: field name → activity action type
 const FIELD_TO_ACTION = {
@@ -290,6 +292,23 @@ export const updateTasks = async (req, res) => {
         // Lấy snapshot trước khi update để so sánh
         const oldTask = await findTaskById(taskId);
 
+        // Kéo vào/ra cột hoàn thành = chốt xong/mở lại việc: việc theo quy trình chỉ quản lý làm (như bước "Duyệt hoàn thành"),
+        // việc không theo quy trình thì thêm người được giao và người tạo. Thành viên khác vẫn sửa nội dung bình thường.
+        if (oldTask && updateData.status_id != null && Number(updateData.status_id) !== Number(oldTask.status_id)) {
+            const [from, to] = await Promise.all([oldTask.status_id ? findStatusById(oldTask.status_id) : null, findStatusById(updateData.status_id)]);
+            if (from?.is_done_state || to?.is_done_state) {
+                const roles = await WorkflowEngine.getUserRolesForTask(userId, taskId);
+                const allowed = oldTask.workflow_id ? ['admin', 'manager'] : ['admin', 'manager', 'assignee', 'creator'];
+                if (!roles.some((r) => allowed.includes(r))) {
+                    return res.status(403).json({
+                        error: oldTask.workflow_id
+                            ? 'Việc này đi theo quy trình: gửi đánh giá để quản lý duyệt hoàn thành, không kéo thẳng sang cột xong.'
+                            : 'Chỉ người được giao, người tạo hoặc quản lý mới đánh dấu xong hay mở lại việc này.',
+                    });
+                }
+            }
+        }
+
         const updatedTask = await updateTask(taskId, updateData);
 
         if (!updatedTask) {
@@ -365,7 +384,7 @@ export const getTaskById = async (req, res) => {
         if (!taskId) {
             return res.status(400).json({ error: "Task ID is required" });
         }
-        const task = await findTaskById(taskId);
+        const task = await findTaskDetailById(taskId);
         if (!task) {
             return res.status(404).json({ error: "Task not found" });
         }

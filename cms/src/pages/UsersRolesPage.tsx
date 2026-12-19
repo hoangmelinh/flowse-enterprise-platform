@@ -540,7 +540,7 @@ export default function UsersRolesPage() {
                                                         hasPerm(role.role_id, perm.permission_id) ? (
                                                             <CheckCircle2 size={16} className="mx-auto text-[var(--status-success)]" aria-label="Có quyền" />
                                                         ) : (
-                                                            <span className="text-slate-300" aria-label="Không">—</span>
+                                                            <span className="text-[#D2D0CA]" aria-label="Không">—</span>
                                                         ),
                                                 })),
                                             ]}

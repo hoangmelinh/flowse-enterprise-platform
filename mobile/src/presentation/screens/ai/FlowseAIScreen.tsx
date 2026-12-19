@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, FlatList, Keyboard, StyleSheet, Platform } from 'react-native';
-import { FileText, LayoutGrid, TriangleAlert, Plus, History, CloudOff, Lock, CircleHelp } from 'lucide-react-native';
+import { View, FlatList, Keyboard, StyleSheet, Platform, Alert } from 'react-native';
+import { FileText, LayoutGrid, TriangleAlert, Plus, History, CloudOff, Lock, CircleHelp, BookOpen, Wrench } from 'lucide-react-native';
 import { radius, space, Colors, ColorToken, makeStyles, useColors } from '../../../core/theme';
 import { Routes } from '../../../core/constants/routes';
 import { aiSuggestions } from '../../../data/demo/fixtures';
@@ -10,41 +10,80 @@ import {
 import { ScreenProps } from '../../navigation/types';
 import * as Clipboard from 'expo-clipboard';
 import config from '../../../core/config';
-import { AiAction, AiRepositoryImpl, aiErrorText } from '../../../data/repositories/AiRepositoryImpl';
+import { AiAction, AiRepositoryImpl, AiSource, AiUiBlock, aiErrorText } from '../../../data/repositories/AiRepositoryImpl';
+import { useAuthStore } from '../../state/authStore';
 
 const aiRepo = new AiRepositoryImpl();
 import { AILaunch, AILogo } from './AILaunch';
+import { AiResponseView } from './AiResponseView';
 
 const ICONS = [FileText, LayoutGrid, TriangleAlert, Plus];
 // shortcut: bản nháp mẫu theo Figma L02, Ngắn hơn / Trang trọng hơn trả lại cùng bản; nối POST /ai/chat để soạn thật
 const DRAFT = 'Kính gửi anh Tuấn,\nĐơn PO-2410 sẽ giao ngày 30/10 thay vì 28/10 do lô vải về muộn. Chúng tôi ưu tiên dây chuyền A2 và cập nhật lại trước 17:00 hôm nay.';
 type Card = 'draft' | 'summary' | 'proposal' | 'applied' | 'missing' | 'denied' | 'offline';
-type Msg = { id: number; mine: boolean; text: string; card?: Card; action?: AiAction; streaming?: boolean };
+type Msg = {
+  id: number;
+  mine: boolean;
+  text: string;
+  rawText?: string;
+  card?: Card;
+  action?: AiAction;
+  sources?: AiSource[];
+  ui?: AiUiBlock;
+  suggestions?: string[];
+  streaming?: boolean;
+};
+
+// Bản thật: gợi ý hỏi kho tri thức nội bộ và dữ liệu thật, không dùng câu mẫu của bản xem thử
+const LIVE_SUGGESTIONS = [
+  { title: 'Hỏi quy trình nội bộ', sub: 'Chat · trả lời kèm nguồn tài liệu', q: 'Các bước khóa năng lượng LOTO trước khi sửa máy?' },
+  { title: 'Máy rung, kêu lạ thì kiểm tra gì?', sub: 'Chat · từ SOP và lịch sử sửa', q: 'Băng tải bị rung và kêu lạch cạch thì kiểm tra gì?' },
+  { title: 'Việc quá hạn của tôi', sub: 'Work · đọc dữ liệu thật', q: 'Việc nào của tôi đang quá hạn?' },
+  { title: 'Tạo và giao công việc', sub: 'Work · gõ như nhắn tin', q: 'Tạo việc kiểm tra vòng bi băng tải, hạn mai, ưu tiên cao.' },
+];
 
 /**
  * Trả lời hiện dần từng chữ như đang gõ. Có chấm "đang soạn" trước chữ đầu tiên.
  * shortcut: chạy chữ có sẵn ở máy; khi nối /ai/chat thì đổi sang nhận từng đoạn qua stream (SSE) và nối vào `text`.
  */
-const StreamBubble: React.FC<{ text: string; onDone: () => void; onGrow: () => void }> = ({ text, onDone, onGrow }) => {
+const StreamBubble: React.FC<{
+  text: string;
+  rawText?: string;
+  ui?: AiUiBlock;
+  sources?: AiSource[];
+  suggestions?: string[];
+  navigation: any;
+  onDone: () => void;
+  onGrow: () => void;
+}> = ({ text, rawText, ui, sources, navigation, onDone, onGrow }) => {
   const [n, setN] = useState(0);
   useEffect(() => {
-    // Nhịp như gõ thật: chờ 350 ms rồi mỗi 24 ms thêm 1 từ
+    // Nếu có UI card (danh sách việc / KPI) thì hiển thị ngay sau nhịp typing ngắn, tránh đọc chuỗi thô
+    if (ui) {
+      const t = setTimeout(onDone, 180);
+      return () => clearTimeout(t);
+    }
     const words = text.split(/(\s+)/);
     let i = 0;
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
-      i += 2; // từ + khoảng trắng
+      i += 4; // hiện nhanh theo cụm từ để đỡ chờ lâu trên điện thoại
       const len = words.slice(0, i).join('').length;
       setN(len);
       if (len >= text.length) return onDone();
-      timer = setTimeout(tick, 24 + Math.random() * 40);
+      timer = setTimeout(tick, 18);
     };
-    timer = setTimeout(tick, 350);
+    timer = setTimeout(tick, 220);
     return () => clearTimeout(timer);
     // chỉ chạy một lần cho mỗi tin
   }, []);
   useEffect(onGrow, [n]);
-  return n ? <Bubble text={`${text.slice(0, n)}${n < text.length ? ' ▍' : ''}`} mine={false} /> : <TypingBubble />;
+  if (ui || !n) return <TypingBubble />;
+  // Cắt theo tỷ lệ ở phần thô nhưng render bằng AiResponseView để không bao giờ lộ dấu ** thô
+  const ratio = text.length ? Math.min(1, n / text.length) : 1;
+  const src = rawText || text;
+  const sliceLen = Math.max(1, Math.round(src.length * ratio));
+  return <AiResponseView rawText={src.slice(0, sliceLen)} sources={sources} navigation={navigation} />;
 };
 
 // shortcut: trả lời mẫu theo Figma L02–L09; nối POST /ai/chat (backend đã có aiRoutes) khi bật AI trên mobile
@@ -63,6 +102,8 @@ const cardText: Record<Card, string> = {
 /** L01–L09 — Flowse AI: Chat soạn nội dung, Work đề xuất thao tác; mọi thay đổi dữ liệu cần người dùng xác nhận. */
 export const FlowseAIScreen: React.FC<ScreenProps<typeof Routes.FLOWSE_AI>> = ({ route, navigation }) => {
   const s = useStyles();
+  const who = useAuthStore((st) => [st.user?.name, st.currentWorkspace?.name].filter(Boolean).join(' · '));
+  const suggestions = config.demo ? aiSuggestions : LIVE_SUGGESTIONS;
   const [mode, setMode] = useState(0);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [launching, setLaunching] = useState(true);
@@ -88,8 +129,22 @@ export const FlowseAIScreen: React.FC<ScreenProps<typeof Routes.FLOWSE_AI>> = ({
       setThinking(true);
       try {
         const history = msgs.filter((m) => !m.card).map((m) => ({ role: m.mine ? ('user' as const) : ('assistant' as const), content: m.text }));
-        const { text, action } = await (work ? aiRepo.work(q, history) : aiRepo.chat(q, history));
-        push({ mine: false, text, action: action ?? undefined, streaming: true });
+        if (work) {
+          const r = await aiRepo.work(q, history);
+          push({ mine: false, text: r.text, action: r.action ?? undefined, streaming: true });
+        } else {
+          const r = await aiRepo.chat(q, history);
+          push({
+            mine: false,
+            text: r.text,
+            rawText: r.rawText,
+            action: r.action ?? undefined,
+            sources: r.sources,
+            ui: r.ui,
+            suggestions: r.suggestions,
+            streaming: true,
+          });
+        }
       } catch (e) {
         push({ mine: false, text: aiErrorText(e) });
       } finally {
@@ -113,7 +168,7 @@ export const FlowseAIScreen: React.FC<ScreenProps<typeof Routes.FLOWSE_AI>> = ({
     <Screen edges={['top', 'bottom']}>
       <ScreenHeader
         title="Flowse AI"
-        caption="Minh Anh · Phòng Kế hoạch"
+        caption={config.demo ? 'Minh Anh · Phòng Kế hoạch' : who}
         onBack={navigation.goBack}
         right={<IconButton icon={History} label="Lịch sử thao tác" onPress={() => navigation.navigate(Routes.AI_HISTORY)} />}
       />
@@ -140,7 +195,7 @@ export const FlowseAIScreen: React.FC<ScreenProps<typeof Routes.FLOWSE_AI>> = ({
                 <>
                   <AppText variant="section">Gợi ý cho bạn</AppText>
                   <Group>
-                    {aiSuggestions.map((g, i) => (
+                    {suggestions.map((g, i) => (
                       <Row
                         key={g.title}
                         icon={ICONS[i]}
@@ -164,7 +219,30 @@ export const FlowseAIScreen: React.FC<ScreenProps<typeof Routes.FLOWSE_AI>> = ({
           ListFooterComponent={thinking ? <TypingBubble /> : undefined}
           renderItem={({ item }) => (
             <View style={{ gap: space.sm }}>
-              {item.streaming ? <StreamBubble text={item.text} onDone={() => finish(item.id)} onGrow={toEnd} /> : <Bubble text={item.text} mine={item.mine} />}
+              {item.mine ? (
+                <Bubble text={item.text} mine />
+              ) : item.streaming ? (
+                <StreamBubble
+                  text={item.text}
+                  rawText={item.rawText}
+                  ui={item.ui}
+                  sources={item.sources}
+                  suggestions={item.suggestions}
+                  navigation={navigation}
+                  onDone={() => finish(item.id)}
+                  onGrow={toEnd}
+                />
+              ) : (
+                <AiResponseView
+                  rawText={item.rawText || item.text}
+                  ui={item.ui}
+                  sources={item.sources}
+                  suggestions={item.suggestions}
+                  navigation={navigation}
+                  onSuggestionPress={(q) => run(q, mode === 1)}
+                />
+              )}
+              {item.sources?.length && !item.streaming ? <SourceList sources={item.sources} /> : null}
               {item.action && !item.streaming ? <ActionCard action={item.action} onChange={(a) => setAction(item.id, a)} navigation={navigation} /> : null}
               {item.card && !item.streaming ? <AICard card={item.card} onChange={(c) => replaceCard(item.id, c)} onAsk={(q) => run(q, false)} navigation={navigation} /> : null}
             </View>
@@ -176,6 +254,24 @@ export const FlowseAIScreen: React.FC<ScreenProps<typeof Routes.FLOWSE_AI>> = ({
     </Screen>
   );
 };
+
+/** Nguồn trích dẫn dưới câu trả lời: chạm để đọc đoạn gốc AI đã dùng. */
+const SourceList: React.FC<{ sources: AiSource[] }> = ({ sources }) => (
+  <View style={{ gap: space.xs }}>
+    <AppText variant="caption" tone="muted">Nguồn tài liệu nội bộ</AppText>
+    <Group>
+      {sources.map((src) => (
+        <Row
+          key={src.id}
+          icon={src.sourceType === 'INCIDENT' ? Wrench : BookOpen}
+          title={`[${src.id}] ${src.title}`}
+          subtitle={[src.heading, src.page ? `trang ${src.page}` : null, src.sourceType === 'INCIDENT' ? 'lịch sử sửa chữa' : null].filter(Boolean).join(' · ') || undefined}
+          onPress={() => Alert.alert(`[${src.id}] ${src.title}`, src.excerpt)}
+        />
+      ))}
+    </Group>
+  </View>
+);
 
 const STATUS_TAG: Record<AiAction['status'], [string, ColorToken]> = {
   PENDING: ['Chờ xác nhận', 'warning'],

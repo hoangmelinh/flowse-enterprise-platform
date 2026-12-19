@@ -129,10 +129,10 @@ export default function WorkspaceSetupPage() {
                     </div>
 
                     {/* Mock Sidebar */}
-                    <div className="relative z-2 flex min-h-90 w-50 flex-col gap-2.5 rounded-l-2xl bg-[var(--color-surface-container-lowest)] px-3 py-4 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_8px_32px_rgba(0,88,190,0.08)]">
+                    <div className="relative z-2 flex min-h-90 w-50 flex-col gap-2.5 rounded-l-2xl bg-[var(--color-surface-container-lowest)] px-3 py-4 shadow-[0_1px_3px_rgba(20,20,20,0.04),0_8px_32px_rgba(14,124,116,0.08)]">
                         {/* Sidebar Header */}
-                        <div className="flex items-center gap-2.5 border-b border-[#f0f2f5] px-1 pt-1 pb-3">
-                            <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-lg text-[16px] font-extrabold tracking-[-0.02em] text-white transition-colors duration-300" style={{ backgroundColor: '#0058be' }}>
+                        <div className="flex items-center gap-2.5 border-b border-[#E6E5E1] px-1 pt-1 pb-3">
+                            <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-lg text-[16px] font-extrabold tracking-[-0.02em] text-white transition-colors duration-300" style={{ backgroundColor: '#0E7C74' }}>
                                 {initial}
                             </div>
                             <div className="flex min-w-0 flex-col">
@@ -142,11 +142,11 @@ export default function WorkspaceSetupPage() {
                         </div>
 
                         {/* Search bar mock */}
-                        <div className="flex items-center gap-2 rounded-lg bg-[#f5f7ff] px-2.5 py-2">
+                        <div className="flex items-center gap-2 rounded-lg bg-[#EFEFEC] px-2.5 py-2">
                             <div className="flex shrink-0 items-center">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                                    <circle cx="10.5" cy="10.5" r="7.5" stroke="#9aa0a6" strokeWidth="2.5" />
-                                    <line x1="16" y1="16" x2="21" y2="21" stroke="#9aa0a6" strokeWidth="2.5" strokeLinecap="round" />
+                                    <circle cx="10.5" cy="10.5" r="7.5" stroke="#8A8A8F" strokeWidth="2.5" />
+                                    <line x1="16" y1="16" x2="21" y2="21" stroke="#8A8A8F" strokeWidth="2.5" strokeLinecap="round" />
                                 </svg>
                             </div>
                             <div className="h-2 w-[70%] rounded bg-[var(--color-text-tertiary)]" />
@@ -154,7 +154,7 @@ export default function WorkspaceSetupPage() {
 
                         {/* Nav Items */}
                         <div className="flex flex-1 flex-col gap-1">
-                            <div className="flex items-center gap-2.5 rounded-lg bg-[#eef2ff] px-2 py-2">
+                            <div className="flex items-center gap-2.5 rounded-lg bg-[#E2F1EF] px-2 py-2">
                                 <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-md bg-[var(--color-primary)]">
                                     <svg width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#fff" /><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#fff" /><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#fff" /><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#fff" /></svg>
                                 </div>
@@ -162,30 +162,30 @@ export default function WorkspaceSetupPage() {
                             </div>
                             <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
                                 <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-md">
-                                    <svg width="12" height="12" viewBox="0 0 24 24"><path d="M3 7h18v2H3zm0 4h18v2H3zm0 4h18v2H3z" fill="#5f6368" /></svg>
+                                    <svg width="12" height="12" viewBox="0 0 24 24"><path d="M3 7h18v2H3zm0 4h18v2H3zm0 4h18v2H3z" fill="#66666B" /></svg>
                                 </div>
-                                <div className="h-2 w-[40%] rounded bg-[#d2d6e8]" />
+                                <div className="h-2 w-[40%] rounded bg-[#D2D0CA]" />
                             </div>
                             <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
                                 <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-md">
-                                    <svg width="12" height="12" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="#5f6368" /></svg>
+                                    <svg width="12" height="12" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="#66666B" /></svg>
                                 </div>
-                                <div className="h-2 w-[50%] rounded bg-[#d2d6e8]" />
+                                <div className="h-2 w-[50%] rounded bg-[#D2D0CA]" />
                             </div>
                             <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
                                 <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-md">
-                                    <svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z" fill="#5f6368" /></svg>
+                                    <svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z" fill="#66666B" /></svg>
                                 </div>
-                                <div className="h-2 w-[35%] rounded bg-[#d2d6e8]" />
+                                <div className="h-2 w-[35%] rounded bg-[#D2D0CA]" />
                             </div>
                         </div>
 
                         {/* Bottom user */}
-                        <div className="mt-auto flex items-center gap-2.5 border-t border-[#f0f2f5] pt-2.5">
+                        <div className="mt-auto flex items-center gap-2.5 border-t border-[#E6E5E1] pt-2.5">
                             <div className="h-7 w-7 shrink-0 overflow-hidden rounded-full">
-                                <img src="https://ui-avatars.com/api/?name=U&background=4285F4&color=fff&size=32&bold=true" alt="" className="h-full w-full object-cover" />
+                                <img src="https://ui-avatars.com/api/?name=U&background=0E7C74&color=fff&size=32&bold=true" alt="" className="h-full w-full object-cover" />
                             </div>
-                            <div className="h-2 w-[55%] rounded bg-[#202124]" />
+                            <div className="h-2 w-[55%] rounded bg-[#141414]" />
                         </div>
                     </div>
 

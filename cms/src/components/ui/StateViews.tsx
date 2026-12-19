@@ -19,7 +19,7 @@ export const EmptyState: React.FC<{
 }> = ({ title, description, action, embedded = false }) => (
     <div className={`${embedded ? 'py-6' : 'cms-panel p-8'} flex flex-col items-center justify-center text-center`}>
         <Empty
-            image={<Inbox size={36} className="mx-auto text-slate-300" aria-hidden="true" />}
+            image={<Inbox size={36} className="mx-auto text-[#D2D0CA]" aria-hidden="true" />}
             description={
                 <div className="mt-1 space-y-1">
                     <div className="text-sm font-semibold text-[var(--text-primary)]">{title}</div>

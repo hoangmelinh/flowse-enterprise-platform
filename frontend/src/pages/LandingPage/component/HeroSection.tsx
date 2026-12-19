@@ -1,157 +1,194 @@
-import { Button } from 'antd';
-import { ArrowRight, CheckCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-const benefits = [
-    'Quản lý dự án tập trung',
-    'Phân công & theo dõi tiến độ',
-    'Giao tiếp nhóm tức thì',
-];
+const HERO_MESH_PALETTE = JSON.stringify({
+    bg: '#cdd6c6',
+    surface: '#dce3d6',
+    ink: '#262d24',
+    muted: '#535b51',
+    accent: '#0e7c74',
+});
 
 export default function HeroSection() {
     return (
-        <section className="relative px-10 pt-24 pb-32 max-w-7xl mx-auto">
-            <div className="text-center max-w-6xl mx-auto mb-16">
-
-                <h1 className="text-5xl md:text-[64px] leading-[1.08] font-extrabold tracking-tight text-slate-900 mb-6">
-                    <span className="block md:whitespace-nowrap">Một không gian duy nhất.</span>
-                    <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#0058be] via-[#0284c7] to-[#059669] md:whitespace-nowrap">Cho vận hành &amp; dự án của bạn.</span>
-                </h1>
-
-                <p className="text-slate-600 text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto font-medium">
-                    Flowse giúp doanh nghiệp hợp nhất Công việc văn phòng, Tác nghiệp hiện trường, Quy trình phê duyệt và Trợ lý AI trên một nền tảng duy nhất.
-                </p>
-
-                {/* CTA Buttons */}
-                <div className="flex flex-wrap justify-center gap-4 mb-8">
-                    <Button
-                        type="primary"
-                        size="large"
-                        href="/login"
-                        className="!rounded-xl !font-bold !text-base !px-8 !h-13 !border-0 !flex !items-center !gap-2 !bg-[#0058be] hover:!bg-[#00469b] !shadow-lg !shadow-[#0058be]/25 transition-all hover:-translate-y-0.5"
-                    >
-                        Đăng nhập <ArrowRight size={18} />
-                    </Button>
-                    <Button
-                        size="large"
-                        href="/register"
-                        className="!bg-white !text-slate-900 !border !border-slate-300 !rounded-xl !font-bold !text-base !px-8 !h-13 hover:!border-[#0058be] hover:!text-[#0058be] transition-all hover:-translate-y-0.5"
-                    >
-                        Đăng ký ngay
-                    </Button>
-                </div>
-
-            </div>
-
-            {/* Benefit pills */}
-            <div className="flex flex-wrap justify-center gap-6 mb-16">
-                {benefits.map((b) => (
-                    <div key={b} className="flex items-center gap-2 text-[var(--color-on-surface)] font-semibold text-sm">
-                        <CheckCircle size={18} className="text-[#006c49]" />
-                        {b}
+        <section className="hero hero--collage" data-enter="" aria-labelledby="hero-h">
+            <div className="wrap">
+                <div className="hero-text grid hero__grid">
+                    <div className="hero__text span-5">
+                        <h1 id="hero-h">Một nơi làm việc chung cho cả nhà máy, từ văn phòng đến xưởng</h1>
+                        <p className="hero__lead">
+                            Không còn việc nằm rải rác trong tin nhắn và sổ tay. Flowse dẫn từng quy trình nhiều bước tới đúng người, nhắc trước khi trễ hạn, và có trợ lý AI trả lời từ chính tài liệu, lịch sử sửa máy của công ty.
+                        </p>
+                        <div className="btn-row">
+                            <Link className="btn btn--primary" to="/register">
+                                Bắt đầu sử dụng
+                                <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                                    <path className="m-arrow__stem" d="M1 6h8" />
+                                    <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+                                </svg>
+                            </Link>
+                            <a className="btn btn--secondary" href="#giao-dien">
+                                Xem giao diện mẫu
+                            </a>
+                        </div>
+                        <p className="hero__proof">
+                            Dùng trên máy tính và điện thoại, kể cả khi xuống xưởng mất sóng.
+                        </p>
                     </div>
-                ))}
-            </div>
 
-            {/* Dashboard Mockup — represents the product */}
-            <div className="relative max-w-4xl mx-auto">
-                <div className="bg-[var(--color-surface-container-lowest)] p-3 rounded-2xl border-2 border-[var(--color-surface-container)]">
-                    <div className="bg-[#f1f3ff] rounded-xl overflow-hidden">
-                        {/* Window chrome */}
-                        <div className="h-10 bg-[var(--color-surface-container-lowest)] border-b border-[var(--color-surface-container)] flex items-center px-4 gap-2">
-                            <div className="w-3 h-3 rounded-full bg-[#ba1a1a]" />
-                            <div className="w-3 h-3 rounded-full bg-[#825100]" />
-                            <div className="w-3 h-3 rounded-full bg-[#006c49]" />
-                            <div className="flex-1 flex justify-center">
-                                <div className="h-5 w-48 bg-[#f1f3ff] rounded-full" />
+                    <div
+                        className="hero__art span-6 start-7"
+                        data-fx="gradient-mesh"
+                        data-fx-seed="17"
+                        data-fx-palette={HERO_MESH_PALETTE}
+                        role="img"
+                        aria-label="Danh sách việc, sự cố và thẻ nhắc hạn xử lý 60 phút của Flowse"
+                    >
+                        <div className="ly-piece ly-piece--main" aria-hidden="true">
+                            <div
+                                className="ui ui-panel ui-win"
+                                data-ui="window"
+                                data-open="Đang mở"
+                                data-work="Đang xử lý"
+                                data-done="Đã xong"
+                            >
+                                <div className="ui-win__bar">
+                                    <span className="ui-dots" aria-hidden="true">
+                                        <i />
+                                        <i />
+                                        <i />
+                                    </span>
+                                    <span className="ui-win__crumb">
+                                        An Phát · Bình Dương <i>/</i> <b>Công việc</b>
+                                    </span>
+                                    <span className="ui-spacer" />
+                                    <span className="ui-win__search" aria-hidden="true">
+                                        <svg className="ui-icon" viewBox="0 0 16 16">
+                                            <circle cx="7" cy="7" r="4.5" />
+                                            <path d="m10.5 10.5 3 3" />
+                                        </svg>
+                                        <span className="ui-win__ph">Tìm việc</span>
+                                        <span className="ui-kbd">/</span>
+                                    </span>
+                                </div>
+
+                                <div className="ui-win__body">
+                                    <nav className="ui-win__side" aria-hidden="true">
+                                        <span className="ui-win__nav is-on">
+                                            <svg className="ui-icon" viewBox="0 0 16 16">
+                                                <path d="M2.5 9h3l1 1.5h3l1-1.5h3" />
+                                                <path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z" />
+                                            </svg>
+                                            Tất cả<em>12</em>
+                                        </span>
+                                        <span className="ui-win__nav">
+                                            <svg className="ui-icon" viewBox="0 0 16 16">
+                                                <circle cx="8" cy="6" r="2.5" />
+                                                <path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5" />
+                                            </svg>
+                                            Của tôi<em>4</em>
+                                        </span>
+                                        <span className="ui-win__nav">
+                                            <svg className="ui-icon" viewBox="0 0 16 16">
+                                                <circle cx="8" cy="8" r="5.5" />
+                                                <path d="M8 5v3l2 1.5" />
+                                            </svg>
+                                            Chờ duyệt<em>2</em>
+                                        </span>
+                                        <span className="ui-win__nav">
+                                            <svg className="ui-icon" viewBox="0 0 16 16">
+                                                <path d="m3.5 8.4 2.8 2.8 6.2-6.4" />
+                                            </svg>
+                                            Đã đóng
+                                        </span>
+                                        <span className="ui-win__label">Phân xưởng</span>
+                                        <span className="ui-win__nav">
+                                            <span className="ui-win__hash">#</span>Xưởng Phay A
+                                        </span>
+                                        <span className="ui-win__nav">
+                                            <span className="ui-win__hash">#</span>Kho Vật Tư
+                                        </span>
+                                    </nav>
+
+                                    <div className="ui-win__main">
+                                        <div className="ui-win__cols" aria-hidden="true">
+                                            <span>Phụ trách</span>
+                                            <span>Đầu việc</span>
+                                            <span>Trạng thái</span>
+                                            <span className="ly-cut-hide">Cập nhật</span>
+                                        </div>
+                                        <ul className="ui-win__rows">
+                                            <li className="ui-win__row" data-row="">
+                                                <span className="ui-avatar" data-tone="1">HN</span>
+                                                <span className="ui-win__who">Hoàng Nam</span>
+                                                <span className="ui-win__sub">SC-204 · CNC-04 sụt áp suất dầu</span>
+                                                <span className="ui-win__st" data-st="">Đang mở</span>
+                                                <span className="ui-win__age ly-cut-hide">2p</span>
+                                            </li>
+                                            <li className="ui-win__row" data-row="">
+                                                <span className="ui-avatar" data-tone="3">TH</span>
+                                                <span className="ui-win__who">Thu Hà</span>
+                                                <span className="ui-win__sub">KT-112 · Kiểm tra van khí nén ca sáng</span>
+                                                <span className="ui-win__st" data-st="">Đang mở</span>
+                                                <span className="ui-win__age ly-cut-hide">6p</span>
+                                            </li>
+                                            <li className="ui-win__row" data-row="">
+                                                <span className="ui-avatar" data-tone="4">QB</span>
+                                                <span className="ui-win__who">Quốc Bảo</span>
+                                                <span className="ui-win__sub">VT-089 · Xuất 2 bạc đạn SKF 6205</span>
+                                                <span className="ui-win__st is-you" data-st="">Cần duyệt</span>
+                                                <span className="ui-win__age ly-cut-hide">11p</span>
+                                            </li>
+                                            <li className="ui-win__row" data-row="">
+                                                <span className="ui-avatar" data-tone="2">MA</span>
+                                                <span className="ui-win__who">Minh Anh</span>
+                                                <span className="ui-win__sub">DA-310 · Rà soát định mức bảo trì Q4</span>
+                                                <span className="ui-win__st is-work" data-st="">Đang xử lý</span>
+                                                <span className="ui-win__age ly-cut-hide">18p</span>
+                                            </li>
+                                            <li className="ui-win__row" data-row="">
+                                                <span className="ui-avatar" data-tone="5">ĐT</span>
+                                                <span className="ui-win__who">Đức Thịnh</span>
+                                                <span className="ui-win__sub">BT-018 · Thay lọc gió máy nén #2</span>
+                                                <span className="ui-win__st is-done" data-st="">Đã xong</span>
+                                                <span className="ui-win__age ly-cut-hide">24p</span>
+                                            </li>
+                                            <li className="ui-win__row" data-row="">
+                                                <span className="ui-avatar" data-tone="3">NM</span>
+                                                <span className="ui-win__who">Ngọc Mai</span>
+                                                <span className="ui-win__sub">YC-261 · Cấp bảo hộ tổ lắp ráp</span>
+                                                <span className="ui-win__st is-done" data-st="">Đã xong</span>
+                                                <span className="ui-win__age ly-cut-hide">31p</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        {/* App content */}
-                        <div className="p-6">
-                            {/* Top bar */}
-                            <div className="flex items-center justify-between mb-6">
-                                <div className="flex gap-3">
-                                    <div className="h-8 w-24 bg-[var(--color-primary)] rounded-lg" />
-                                    <div className="h-8 w-20 bg-[#e9edff] rounded-lg" />
-                                    <div className="h-8 w-20 bg-[#e9edff] rounded-lg" />
-                                </div>
-                                <div className="h-8 w-32 bg-[#e9edff] rounded-lg" />
+                        <div className="ly-piece ly-piece--note ui ui-panel" aria-hidden="true" data-ly-steps="700">
+                            <div className="fl-hero-card__head">
+                                <span className="fl-hero-card__title">Hạn xử lý · SC-204</span>
+                                <span className="ui-chip ui-chip--ink" data-step="" data-step-at="4">
+                                    Đang tính giờ lại
+                                </span>
                             </div>
-
-                            {/* Kanban columns */}
-                            <div className="grid grid-cols-4 gap-4">
-                                {/* Todo */}
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <div className="w-3 h-3 rounded bg-[#727785]" />
-                                        <div className="h-3 w-16 bg-[#dce2f7] rounded" />
-                                        <span className="text-xs text-[#727785] font-bold">3</span>
-                                    </div>
-                                    <div className="bg-[var(--color-surface-container-lowest)] p-3 rounded-lg border border-[var(--color-surface-container)]">
-                                        <div className="h-2.5 w-full bg-[#e9edff] rounded mb-2" />
-                                        <div className="h-2 w-3/4 bg-[#f1f3ff] rounded mb-3" />
-                                        <div className="flex gap-1">
-                                            <div className="h-5 w-14 bg-[#ffddb8] rounded text-[6px] flex items-center justify-center font-bold text-[#825100]">Urgent</div>
-                                        </div>
-                                    </div>
-                                    <div className="bg-[var(--color-surface-container-lowest)] p-3 rounded-lg border border-[var(--color-surface-container)]">
-                                        <div className="h-2.5 w-full bg-[#e9edff] rounded mb-2" />
-                                        <div className="h-2 w-1/2 bg-[#f1f3ff] rounded" />
-                                    </div>
-                                </div>
-
-                                {/* In Progress */}
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <div className="w-3 h-3 rounded bg-[var(--color-primary)]" />
-                                        <div className="h-3 w-20 bg-[#d8e2ff] rounded" />
-                                        <span className="text-xs text-[#727785] font-bold">2</span>
-                                    </div>
-                                    <div className="bg-[var(--color-surface-container-lowest)] p-3 rounded-lg border-l-4 border-l-[#0058be] border border-[var(--color-surface-container)]">
-                                        <div className="h-2.5 w-full bg-[#e9edff] rounded mb-2" />
-                                        <div className="h-2 w-2/3 bg-[#f1f3ff] rounded mb-3" />
-                                        <div className="w-full bg-[#f1f3ff] rounded-full h-1.5">
-                                            <div className="bg-[var(--color-primary)] h-1.5 rounded-full w-3/5" />
-                                        </div>
-                                    </div>
-                                    <div className="bg-[var(--color-surface-container-lowest)] p-3 rounded-lg border border-[var(--color-surface-container)]">
-                                        <div className="h-2.5 w-3/4 bg-[#e9edff] rounded mb-2" />
-                                        <div className="h-2 w-full bg-[#f1f3ff] rounded" />
-                                    </div>
-                                </div>
-
-                                {/* Review */}
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <div className="w-3 h-3 rounded bg-[#825100]" />
-                                        <div className="h-3 w-16 bg-[#ffddb8] rounded" />
-                                        <span className="text-xs text-[#727785] font-bold">1</span>
-                                    </div>
-                                    <div className="bg-[var(--color-surface-container-lowest)] p-3 rounded-lg border border-[var(--color-surface-container)]">
-                                        <div className="h-2.5 w-full bg-[#e9edff] rounded mb-2" />
-                                        <div className="h-2 w-1/2 bg-[#f1f3ff] rounded mb-3" />
-                                        <div className="flex gap-1">
-                                            <div className="h-5 w-14 bg-[#d8e2ff] rounded text-[6px] flex items-center justify-center font-bold text-[var(--color-primary)]">Design</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Done */}
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <div className="w-3 h-3 rounded bg-[#006c49]" />
-                                        <div className="h-3 w-14 bg-[#6ffbbe] rounded" />
-                                        <span className="text-xs text-[#727785] font-bold">5</span>
-                                    </div>
-                                    <div className="bg-[var(--color-surface-container-lowest)] p-3 rounded-lg border border-[var(--color-surface-container)] opacity-60">
-                                        <div className="h-2.5 w-full bg-[#e9edff] rounded mb-2" />
-                                        <div className="h-2 w-2/3 bg-[#f1f3ff] rounded" />
-                                    </div>
-                                    <div className="bg-[var(--color-surface-container-lowest)] p-3 rounded-lg border border-[var(--color-surface-container)] opacity-60">
-                                        <div className="h-2.5 w-3/4 bg-[#e9edff] rounded mb-2" />
-                                        <div className="h-2 w-1/2 bg-[#f1f3ff] rounded" />
-                                    </div>
-                                </div>
+                            <div className="fl-hero-card__line" data-step="">
+                                <span className="fl-hero-card__badge is-warn">!</span>
+                                <span>
+                                    Còn 12 phút tới hạn <strong>60 phút</strong>, đã nhắc tổ trưởng
+                                </span>
+                            </div>
+                            <div className="fl-hero-card__line" data-step="">
+                                <span className="fl-hero-card__badge">✓</span>
+                                <span>
+                                    Ngừng tính giờ khi <strong>chờ kho cấp linh kiện</strong>
+                                </span>
+                            </div>
+                            <div className="fl-hero-card__line" data-step="">
+                                <span className="fl-hero-card__badge">✓</span>
+                                <span>
+                                    Kho đã xuất <strong>VT-089</strong>, tính giờ tiếp
+                                </span>
                             </div>
                         </div>
                     </div>

@@ -20,6 +20,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { config } from '../../../core/config';
 import { AssetRepositoryImpl } from '../../../data/repositories/AssetRepositoryImpl';
 import { aiErrorText } from '../../../data/repositories/AiRepositoryImpl';
+import { LiveIncidentDetailScreen, LiveIncidentTriageSheet, LiveIncidentsScreen, LiveReportIncidentScreen } from './LiveIncidentScreens';
 
 const assetRepo = new AssetRepositoryImpl();
 const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '');
@@ -302,7 +303,10 @@ const DemoAssetDetail: React.FC<ScreenProps<typeof Routes.ASSET_DETAIL>> = ({ ro
 };
 
 /** E03 / E04 — Báo sự cố (≤ 1 phút): chọn hiện tượng, mức ảnh hưởng, ảnh, mô tả ngắn. */
-export const ReportIncidentScreen: React.FC<ScreenProps<typeof Routes.REPORT_INCIDENT>> = ({ route, navigation }) => {
+export const ReportIncidentScreen: React.FC<ScreenProps<typeof Routes.REPORT_INCIDENT>> = (props) =>
+  config.demo ? <DemoReportIncident {...props} /> : <LiveReportIncidentScreen {...props} />;
+
+const DemoReportIncident: React.FC<ScreenProps<typeof Routes.REPORT_INCIDENT>> = ({ route, navigation }) => {
   const s = useStyles();
   const c = useColors();
   const code = route.params?.assetCode ?? 'BT-07';
@@ -327,7 +331,6 @@ export const ReportIncidentScreen: React.FC<ScreenProps<typeof Routes.REPORT_INC
       onBack={navigation.goBack}
       footer={
         <BottomBar>
-          {/* shortcut: gửi qua IncidentRepository khi nối API; offline thì đưa vào hàng đợi đồng bộ */}
           <Button
             title="Gửi báo cáo"
             onPress={() =>
@@ -369,7 +372,9 @@ export const ReportIncidentScreen: React.FC<ScreenProps<typeof Routes.REPORT_INC
 };
 
 /** E06 — Sự cố theo SLA (tab hiện trường). */
-export const IncidentsScreen: React.FC = () => {
+export const IncidentsScreen: React.FC = () => (config.demo ? <DemoIncidents /> : <LiveIncidentsScreen />);
+
+const DemoIncidents: React.FC = () => {
   const s = useStyles();
   const c = useColors();
   const nav = useNavigation<any>();
@@ -417,7 +422,10 @@ export const IncidentsScreen: React.FC = () => {
 };
 
 /** E07 — Chi tiết sự cố + dòng thời gian. */
-export const IncidentDetailScreen: React.FC<ScreenProps<typeof Routes.INCIDENT_DETAIL>> = ({ route, navigation }) => {
+export const IncidentDetailScreen: React.FC<ScreenProps<typeof Routes.INCIDENT_DETAIL>> = (props) =>
+  config.demo ? <DemoIncidentDetail {...props} /> : <LiveIncidentDetailScreen {...props} />;
+
+const DemoIncidentDetail: React.FC<ScreenProps<typeof Routes.INCIDENT_DETAIL>> = ({ route, navigation }) => {
   const s = useStyles();
   const i = incidents.find((x) => x.id === route.params.incidentId) ?? incidents[0];
   return (
@@ -466,7 +474,10 @@ export const IncidentDetailScreen: React.FC<ScreenProps<typeof Routes.INCIDENT_D
 };
 
 /** E08 / E08b — Sheet phân công nhanh (có trạng thái không ai rảnh). */
-export const IncidentTriageSheet: React.FC<ScreenProps<typeof Routes.INCIDENT_TRIAGE>> = ({ route, navigation }) => {
+export const IncidentTriageSheet: React.FC<ScreenProps<typeof Routes.INCIDENT_TRIAGE>> = (props) =>
+  config.demo ? <DemoIncidentTriage {...props} /> : <LiveIncidentTriageSheet {...props} />;
+
+const DemoIncidentTriage: React.FC<ScreenProps<typeof Routes.INCIDENT_TRIAGE>> = ({ route, navigation }) => {
   const s = useStyles();
   const c = useColors();
   // E08b: sự cố quá SLA (SC-2610-019) mô phỏng lúc cả tổ đều bận

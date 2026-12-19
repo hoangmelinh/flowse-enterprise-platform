@@ -12,6 +12,9 @@ export default defineConfig({
     },
   },
   server: {
+    watch: {
+      ignored: ['**/.taste-skill/**', '**/public/assets/**'],
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:5001',

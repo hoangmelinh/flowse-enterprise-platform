@@ -106,9 +106,9 @@ const AssetManagementPage: React.FC = () => {
       key: "name",
       render: (_: any, record: Asset) => (
         <div>
-          <div className="font-semibold text-gray-900 dark:text-gray-100">{record.name}</div>
-          <div className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
-            <MapPin className="w-3 h-3 text-gray-400" />
+          <div className="text-[14px] font-semibold text-[#1C1B18]">{record.name}</div>
+          <div className="text-[13px] text-[#575652] flex items-center gap-1 mt-0.5">
+            <MapPin className="w-3.5 h-3.5 text-[#73716C]" />
             {record.location || "Chưa xác định vị trí"}
           </div>
         </div>
@@ -144,9 +144,9 @@ const AssetManagementPage: React.FC = () => {
               setHealthDrawerOpen(true);
             }}
           >
-            <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+            <div className="w-16 bg-[#E6E4DD] rounded-full h-2 overflow-hidden">
               <div
-                className={`h-full ${score >= 80 ? 'bg-emerald-500' : score >= 50 ? 'bg-amber-500' : 'bg-rose-500'} transition-all`}
+                className={`h-full ${score >= 80 ? 'bg-[#0E7C74]' : score >= 50 ? 'bg-[#8F5710]' : 'bg-[#B53D33]'} transition-all`}
                 style={{ width: `${score}%` }}
               />
             </div>
@@ -172,7 +172,6 @@ const AssetManagementPage: React.FC = () => {
           <Button
             size="small"
             type="primary"
-            className="bg-indigo-600 hover:bg-indigo-500"
             icon={<ClipboardCheck className="w-3.5 h-3.5 inline mr-1" />}
             onClick={() => {
               setSelectedAssetForInspection(record);
@@ -183,7 +182,7 @@ const AssetManagementPage: React.FC = () => {
           </Button>
           <Button
             size="small"
-            className="border-emerald-500 text-emerald-600 hover:border-emerald-400 hover:text-emerald-500"
+            className="!border-[#C2DFDC] !bg-[#E8F3F1] !text-[#0E7C74] hover:!bg-[#D4EAE7]"
             icon={<HeartPulse className="w-3.5 h-3.5 inline mr-1" />}
             onClick={() => {
               setSelectedAssetForHealth(record);
@@ -198,18 +197,18 @@ const AssetManagementPage: React.FC = () => {
   ];
 
   return (
-    <div className="w-full p-6 max-w-7xl mx-auto space-y-6">
+    <div className="w-full p-6 2xl:px-8 max-w-[1680px] mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E6E4DD] pb-5">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400">
+          <div className="p-2.5 rounded-xl border border-[#C2DFDC] bg-[#E8F3F1] text-[#0E7C74]">
             <Cpu className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+            <h1 className="text-xl font-bold tracking-tight text-[#1C1B18] m-0">
               Asset & QR Context (Quản Lý Thiết Bị & Ngữ Cảnh QR)
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="mt-0.5 mb-0 text-[13px] text-[#575652]">
               Định danh số cho tài sản vật lý, quét QR từ Mobile để kích hoạt Incident và Checklist
             </p>
           </div>
@@ -219,7 +218,6 @@ const AssetManagementPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           <Button
             type="primary"
-            className="bg-indigo-600 hover:bg-indigo-700 font-medium"
             icon={<Plus className="w-4 h-4 inline mr-1" />}
             onClick={() => setCreateModalOpen(true)}
           >
@@ -243,7 +241,7 @@ const AssetManagementPage: React.FC = () => {
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E6E4DD] overflow-hidden">
         <Table
           dataSource={assets}
           columns={columns}
@@ -337,21 +335,21 @@ const AssetManagementPage: React.FC = () => {
 
               {/* Checklists */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2 flex items-center gap-1.5">
-                  <QrCode className="w-4 h-4 text-blue-500" /> Phiếu kiểm tra sẵn có ({qrContext.available_checklists?.length || 0})
+                <h4 className="text-sm font-semibold text-[#141414] mb-2 flex items-center gap-1.5">
+                  <QrCode className="w-4 h-4 text-[#0E7C74]" /> Phiếu kiểm tra sẵn có ({qrContext.available_checklists?.length || 0})
                 </h4>
                 {qrContext.available_checklists?.length > 0 ? (
                   <div className="space-y-2">
                     {qrContext.available_checklists.map((c: any) => (
                       <div
                         key={c.checklist_id}
-                        className="p-3 rounded-lg border border-blue-200 dark:border-blue-900/30 bg-blue-50/50 dark:bg-blue-950/20 text-xs flex items-center justify-between"
+                        className="p-3 rounded-lg border border-[#B8DDD9] bg-[#E2F1EF]/50 text-xs flex items-center justify-between"
                       >
                         <div>
-                          <div className="font-semibold text-blue-900 dark:text-blue-300">{c.title}</div>
-                          <div className="text-gray-500">{c.description || "Phiếu kiểm tra bảo trì định kỳ"}</div>
+                          <div className="font-semibold text-[#0A5E58]">{c.title}</div>
+                          <div className="text-[#66666B]">{c.description || "Phiếu kiểm tra bảo trì định kỳ"}</div>
                         </div>
-                        <Tag color="blue">{c.item_count || 5} mục kiểm tra</Tag>
+                        <Tag color="cyan">{c.item_count || 5} mục kiểm tra</Tag>
                       </div>
                     ))}
                   </div>

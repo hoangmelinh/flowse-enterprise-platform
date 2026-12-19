@@ -9,7 +9,7 @@ export default function Theme() {
 
     return (
         <div>
-            <h2 className="mb-1 text-h2 font-extrabold text-[var(--color-on-surface)]">
+            <h2 className="mb-1 text-h2 font-bold text-[var(--color-on-surface)]">
                 {t('appearance.title')}
             </h2>
             <p className="mb-6 text-body-sm text-[var(--color-text-tertiary)]">
@@ -17,7 +17,7 @@ export default function Theme() {
             </p>
 
             {/* Language selector */}
-            <div className="max-w-130">
+            <div className="w-full max-w-2xl">
                 <h3 className="mb-1 text-h4 font-bold text-[var(--color-on-surface)]">
                     {t('appearance.language')}
                 </h3>
@@ -28,7 +28,7 @@ export default function Theme() {
             </div>
 
             {/* Restart onboarding tour */}
-            <div className="mt-8 max-w-130 border-t border-[var(--color-border-light)] pt-6">
+            <div className="mt-8 w-full max-w-2xl border-t border-[var(--color-border-light)] pt-6">
                 <div className="flex items-start justify-between gap-4 rounded-xl border border-[var(--color-border-light)] bg-[var(--color-surface-container-lowest)] px-4 py-3.5">
                     <div className="min-w-0">
                         <p className="text-body-sm font-semibold text-[var(--color-on-surface)]">

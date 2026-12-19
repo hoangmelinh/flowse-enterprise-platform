@@ -1,0 +1,24 @@
+:root {
+  --p-bg: #f6f6f4;
+  --p-surface: #ffffff;
+  --p-ink: #141414;
+  --p-muted: #66666b;
+  --p-accent: #0b6861;
+  --p-accent-ink: #ffffff;
+  --p-action: #0b6861;
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #141414;
+  --p-inv-surface: #212120;
+  --p-inv-ink: #f6f6f4;
+  --p-inv-muted: #a3a3a0;
+  --p-inv-accent: #3dbfb2;
+  --p-inv-accent-ink: #111111;
+  --p-inv-action: #0b6861;
+  --p-inv-action-ink: #ffffff;
+  --font-display: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-text: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.035em;
+}

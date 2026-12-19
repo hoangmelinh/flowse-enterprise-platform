@@ -1,6 +1,9 @@
 import { X, ChevronRight, Minimize2, Maximize2, MoreHorizontal } from 'lucide-react';
 import { Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useDispatch } from 'react-redux';
+import type { AppDispatch } from '@/store/configureStore';
+import { fetchTaskVersion } from '@/store/modules/tasks';
 import { StatusPicker } from '@/components/Pickers';
 import { WorkflowTransitionBar } from '@/components/WorkflowTransitionBar';
 import type { Task } from '@/types/tasks';
@@ -25,6 +28,7 @@ export default function TaskDetailHeader({
     onClose,
 }: TaskDetailHeaderProps) {
     const { t } = useTranslation('tasks');
+    const dispatch = useDispatch<AppDispatch>();
 
     const iconBtn = 'flex cursor-pointer items-center rounded-md border-none bg-transparent p-1.5 text-[var(--color-text-tertiary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-on-surface)] transition-colors';
 
@@ -48,7 +52,10 @@ export default function TaskDetailHeader({
                     <WorkflowTransitionBar
                         taskId={task.task_id}
                         size="small"
-                        onTransitionSuccess={() => updateTask(task.task_id, {})}
+                        onTransitionSuccess={() => {
+                            updateTask(task.task_id, {});
+                            dispatch(fetchTaskVersion(task.task_id));
+                        }}
                     />
                 </div>
 

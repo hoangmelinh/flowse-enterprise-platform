@@ -348,7 +348,7 @@ export default function AIPage() {
                                 : 'bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]'
                         }`}
                     >
-                        <Bot size={14} className="text-[#0058be]" />
+                        <Bot size={14} className="text-[#0E7C74]" />
                         <span>AI Work Mode</span>
                     </button>
                     <button
@@ -432,7 +432,7 @@ export default function AIPage() {
                 
                 {showActionHistory ? (
                     <div className="flex-1 w-full overflow-y-auto px-8 py-8">
-                        <div className="mx-auto max-w-3xl">
+                        <div className="mx-auto max-w-4xl 2xl:max-w-5xl">
                             <div className="mb-5 flex items-center justify-between">
                                 <div>
                                     <h2 className="m-0 text-lg font-extrabold text-[var(--color-on-surface)]">
@@ -497,13 +497,13 @@ export default function AIPage() {
                 ) : aiMode === 'work' ? (
                     <div className="flex h-full w-full flex-col justify-between overflow-hidden">
                         <div className="flex-1 overflow-y-auto px-8 py-8">
-                            <div className="mx-auto flex max-w-3xl flex-col gap-4">
-                                <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4">
-                                    <div className="flex items-center gap-2 text-sm font-bold text-[#0058be]">
+                            <div className="mx-auto flex max-w-4xl 2xl:max-w-5xl flex-col gap-4">
+                                <div className="rounded-xl border border-[#B8DDD9] bg-[#E2F1EF]/70 p-4">
+                                    <div className="flex items-center gap-2 text-sm font-bold text-[#0E7C74]">
                                         <Bot size={16} />
                                         <span>AI Work Mode — Giao việc & Tạo Task thông minh</span>
                                     </div>
-                                    <p className="mt-1 mb-0 text-xs text-slate-600">
+                                    <p className="mt-1 mb-0 text-xs text-[#66666B]">
                                         Mô tả công việc bạn muốn tạo hoặc phân công. AI sẽ chuẩn bị Action Card để bạn kiểm tra và bấm xác nhận trước khi thực thi.
                                     </p>
                                     <div className="mt-3 flex flex-wrap gap-2">
@@ -515,7 +515,7 @@ export default function AIPage() {
                                                 key={sample}
                                                 type="button"
                                                 onClick={() => handleSendMessage(sample)}
-                                                className="cursor-pointer rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-medium text-[#0058be] hover:bg-blue-50"
+                                                className="cursor-pointer rounded-full border border-[#B8DDD9] bg-white px-3 py-1 text-xs font-medium text-[#0E7C74] hover:bg-[#E2F1EF]"
                                             >
                                                 {sample}
                                             </button>
@@ -531,7 +531,7 @@ export default function AIPage() {
                                             </div>
                                         ) : (
                                             <div className="w-full max-w-[85%] rounded-2xl border border-[var(--color-border-light)] bg-white p-4 shadow-2xs">
-                                                <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#0058be]">
+                                                <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#0E7C74]">
                                                     <Bot size={14} /> Flowse Work Copilot
                                                 </div>
                                                 <div className="text-sm text-slate-800 whitespace-pre-line">{msg.content}</div>
@@ -580,7 +580,7 @@ export default function AIPage() {
                         </div>
 
                         <div className="border-t border-[var(--color-border-light)] bg-white px-8 py-4">
-                            <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <div className="mx-auto flex max-w-4xl 2xl:max-w-5xl items-center gap-2 rounded-2xl border border-[#E6E4DD] bg-[#FAF9F6] px-3 py-2">
                                 <textarea
                                     value={inputValue}
                                     onChange={(e) => setInputValue(e.target.value)}
@@ -613,7 +613,7 @@ export default function AIPage() {
                         {/* Top Gradient Blur matching ClickUp Brain */}
                         <div className="absolute top-0 left-0 right-0 h-64 bg-linear-to-b from-[#e84393]/8 via-[#7c5cfc]/8 to-transparent pointer-events-none blur-3xl opacity-60" />
 
-                        <div className="z-10 flex w-full max-w-3xl flex-col items-center px-6">
+                        <div className="z-10 flex w-full max-w-3xl 2xl:max-w-4xl flex-col items-center px-6">
                             {/* Giant Brain Logo */}
                             <div className="flex items-center justify-center gap-3 mb-10 w-full animate-in fade-in zoom-in duration-500">
                                 <Sparkles size={40} className="text-[#e84393]" fill="#e84393" strokeWidth={1} />
@@ -717,7 +717,7 @@ export default function AIPage() {
                         <div className="absolute top-0 left-0 right-0 h-64 bg-linear-to-b from-[#e84393]/3 via-[#7c5cfc]/3 to-transparent pointer-events-none" />
 
                         <div className="flex-1 w-full overflow-y-auto px-10 pb-40 pt-10 scrollbar-hide z-10 flex flex-col items-center">
-                            <div className="w-full max-w-4xl flex flex-col gap-6">
+                            <div className="w-full max-w-4xl 2xl:max-w-5xl flex flex-col gap-6">
                                 {messages.map((message) => (
                                     <div 
                                         key={message.id} 
@@ -810,7 +810,7 @@ export default function AIPage() {
 
                         {/* Floating Input Composer at Bottom */}
                         <div className="absolute bottom-6 left-0 right-0 z-20 flex justify-center w-full px-8">
-                            <div className="w-full max-w-4xl relative rounded-3xl p-0.5 bg-linear-to-r from-[#e3e8f8] via-[#fdecf5] to-[#f0ebff] shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+                            <div className="w-full max-w-4xl 2xl:max-w-5xl relative rounded-3xl p-0.5 bg-linear-to-r from-[#e3e8f8] via-[#fdecf5] to-[#f0ebff] shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
                                 <div className="flex flex-col rounded-[22px] bg-[var(--color-surface-container-lowest)] pt-2.5 pb-2 px-3">
                                     <textarea
                                         value={inputValue}

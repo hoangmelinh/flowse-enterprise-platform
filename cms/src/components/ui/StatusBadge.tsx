@@ -42,6 +42,8 @@ const STATUS_MAP: Record<string, StatusConfig> = {
     ACCEPTED: { label: 'Đã tham gia', tone: 'success', icon: <CheckCircle2 size={12} aria-hidden="true" /> },
     IN_PROGRESS: { label: 'Đang thực hiện', tone: 'info', icon: <Clock size={12} aria-hidden="true" /> },
     PROCESSING: { label: 'Đang xử lý', tone: 'info', icon: <Clock size={12} aria-hidden="true" /> },
+    READY: { label: 'Sẵn sàng', tone: 'success', icon: <CheckCircle2 size={12} aria-hidden="true" /> },
+    FAILED: { label: 'Lỗi', tone: 'danger', icon: <XCircle size={12} aria-hidden="true" /> },
     CRITICAL: { label: 'Khẩn cấp (CRITICAL)', tone: 'danger', icon: <AlertTriangle size={12} aria-hidden="true" /> },
     HIGH: { label: 'Cao (HIGH)', tone: 'warning', icon: <AlertTriangle size={12} aria-hidden="true" /> },
     MEDIUM: { label: 'Trung bình', tone: 'info', icon: <Clock size={12} aria-hidden="true" /> },
@@ -70,7 +72,7 @@ export const StatusBadge: React.FC<{ value?: string | null; labelOverride?: stri
 
     return (
         <span
-            className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${TONE_CLASSES[cfg.tone]}`}
+            className={`inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 text-[12px] font-medium whitespace-nowrap ${TONE_CLASSES[cfg.tone]}`}
         >
             {cfg.icon}
             <span>{labelOverride || cfg.label}</span>

@@ -207,6 +207,23 @@ class Department {
   }
 
   /**
+   * Phạm vi THIẾT BỊ (máy, sự cố, kiểm tra, tài liệu gắn máy): như phạm vi phòng ban, cộng thêm mọi phòng ban
+   * cùng workspace với phòng ban covers_all_assets mà user thuộc về (tổ bảo trì). Trả danh sách cụ thể, không trả
+   * "không giới hạn", nên dù gọi không kèm workspace cũng không lan sang công ty khác. null chỉ khi là admin.
+   * Chỉ dùng cho dữ liệu thiết bị; công việc, người dùng, nhật ký vẫn dùng getAccessibleDepartmentIds.
+   */
+  static async getAssetScopeDepartmentIds(userId, userRole = null, workspaceId = null) {
+    const ids = await this.getAccessibleDepartmentIds(userId, userRole, workspaceId);
+    if (ids === null || !ids.length) return ids;
+    const r = await con.query(
+      `SELECT DISTINCT d.department_id FROM departments m JOIN departments d ON d.workspace_id = m.workspace_id
+       WHERE m.department_id = ANY($1::int[]) AND m.covers_all_assets`,
+      [ids]
+    );
+    return r.rowCount ? [...new Set([...ids, ...r.rows.map((x) => x.department_id)])] : ids;
+  }
+
+  /**
    * Kiểm tra xem một department cụ thể có nằm trong phạm vi tài nguyên của user không
    */
   static async isDepartmentInScope(userId, targetDepartmentId, userRole = null, workspaceId = null) {

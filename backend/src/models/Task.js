@@ -388,6 +388,28 @@ export const findTaskById = async (task_id) => {
   }
 };
 
+/** Chi tiết cho GET /tasks/:id: thêm vị trí, trạng thái quy trình và người làm để client không phải đoán. */
+export const findTaskDetailById = async (task_id) => {
+  const result = await con.query(
+    `SELECT t.*, l.name AS list_name, sp.name AS space_name, sp.space_id,
+            ts.status_name, ws.name AS state_name, ws.code AS state_code, ws.color AS state_color,
+            a.assignee_id, a.assignee_name, a.assignee_names
+     FROM tasks t
+     JOIN lists l ON l.list_id = t.list_id
+     JOIN spaces sp ON sp.space_id = l.space_id
+     LEFT JOIN task_status ts ON ts.status_id = t.status_id
+     LEFT JOIN workflow_states ws ON ws.state_id = t.current_state_id
+     LEFT JOIN LATERAL (
+       SELECT MIN(u.user_id) AS assignee_id, MIN(u.name) AS assignee_name, string_agg(u.name, ', ' ORDER BY u.name) AS assignee_names
+       FROM task_assigns ta JOIN users u ON u.user_id = ta.user_id
+       WHERE ta.task_id = t.task_id AND ta.deleted_at IS NULL
+     ) a ON TRUE
+     WHERE t.task_id = $1 AND t.deleted_at IS NULL`,
+    [task_id]
+  );
+  return result.rows[0];
+};
+
 export const updateTask = async (task_id, updateData) => {
   try {
     const scope = await getTaskScope(con, task_id);
@@ -490,7 +512,9 @@ export const deleteTask = async (taskId) => {
 
 export const getCommentsByTaskId = async (task_id) => {
   try {
-    const query = `SELECT * FROM comments WHERE task_id = $1 AND deleted_at IS NULL`;
+    const query = `SELECT c.*, u.name AS user_name, u.avatar_url AS user_avatar
+      FROM comments c LEFT JOIN users u ON u.user_id = c.user_id
+      WHERE c.task_id = $1 AND c.deleted_at IS NULL ORDER BY c.created_at`;
     const values = [task_id];
     const result = await con.query(query, values);
     return result.rows;

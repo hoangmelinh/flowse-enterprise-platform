@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, FlatList, SectionList, ScrollView, ActivityIndicator, Alert, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, FlatList, SectionList, ScrollView, ActivityIndicator, Alert, Pressable, StyleSheet, Platform, Image } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import {
@@ -20,12 +21,14 @@ import {
   Clock,
   CircleUser,
   Users,
+  Camera,
 } from 'lucide-react-native';
 import { space, radius, Colors, makeStyles, useColors } from '../../../core/theme';
 import { Routes } from '../../../core/constants/routes';
 import { dueBucket, dueText, fmtDue, overdueDays } from '../../../core/utils/dueDate';
 import { WorkItem, WorkflowTransition } from '../../../domain/entities/workitem';
 import { WorkItemRepositoryImpl } from '../../../data/repositories/WorkItemRepositoryImpl';
+import { IncidentRepositoryImpl } from '../../../data/repositories/IncidentRepositoryImpl';
 import { aiErrorText } from '../../../data/repositories/AiRepositoryImpl';
 import { comments, people, spaces, spaceTree } from '../../../data/demo/fixtures';
 import {
@@ -35,8 +38,11 @@ import {
 import { useAuthStore } from '../../state/authStore';
 import { WorkflowTransitionBar } from '../../components/workflow/WorkflowTransitionBar';
 import { ScreenProps } from '../../navigation/types';
+import { config } from '../../../core/config';
+import { LiveAssignSheet, LiveCommentsScreen, LiveCreateWorkItemScreen, LiveSpaceDetailScreen, LiveSpacesScreen } from './LiveWorkScreens';
 
 const repo = new WorkItemRepositoryImpl();
+const incidentRepo = new IncidentRepositoryImpl();
 // Trường bắt buộc của bước chuyển mà app nhập được bằng chữ; ghi lại vào lịch sử máy và cho Flowse AI đọc khi quét QR
 const REQUIRED_LABELS: Record<string, string> = {
   root_cause: 'Nguyên nhân hỏng',
@@ -127,46 +133,45 @@ export const WorkItemsScreen: React.FC = () => {
   );
 };
 
-// shortcut: người review, việc con và hoạt động lấy từ Figma C06; nối API khi backend trả các trường này
-const DETAIL_DEMO = {
-  list: 'Kế hoạch SX / AP-1126',
-  reviewer: 'Trần Quốc Dũng',
-  subDone: 3,
-  subTotal: 5,
-  subtasks: [
-    ['Đối chiếu tồn kho vải', 'done', 'Nguyễn Minh Anh'],
-    ['Báo giá phụ liệu từ 2 NCC', 'progress', 'Phạm Quốc Huy'],
-  ] as [string, TaskStatus, string][],
-  activity: [
-    ['Phạm Quốc Huy đính kèm bao-gia-ncc.pdf', 'Hôm nay 09:12'],
-    ['Trần Quốc Dũng đổi hạn 28/10 → 29/10', 'Hôm qua 16:40'],
-  ],
-};
-
 /** C06 — Chi tiết công việc + chuyển trạng thái. */
 export const WorkItemDetailScreen: React.FC<ScreenProps<typeof Routes.WORK_ITEM_DETAIL>> = ({ route, navigation }) => {
   const { workItemId } = route.params;
   const qc = useQueryClient();
   const item = useQuery({ queryKey: ['work-item', workItemId], queryFn: () => repo.getWorkItemById(workItemId) });
   const transitions = useQuery({ queryKey: ['transitions', workItemId], queryFn: () => repo.getAvailableTransitions(workItemId) });
+  const activity = useQuery({ queryKey: ['work-activity', workItemId], queryFn: () => repo.getActivities(workItemId) });
   // Bước chuyển cần nhập thêm (VD báo sửa xong: nguyên nhân, cách sửa) thì mở form trước khi gửi
   const [pending, setPending] = useState<WorkflowTransition | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
   const asked = pending ? pending.requiredFields.filter((f) => REQUIRED_LABELS[f]) : [];
+  // Gửi nghiệm thu bắt buộc ảnh máy sau khi sửa (server cũng chặn nếu thiếu)
+  const [photo, setPhoto] = useState<string | null>(null);
+  const needPhoto = !!pending?.requiredFields.includes('evidence_url');
+  const takePhoto = async () => {
+    const cam = await ImagePicker.requestCameraPermissionsAsync();
+    const res = cam.granted
+      ? await ImagePicker.launchCameraAsync({ quality: 0.6 })
+      : await ImagePicker.launchImageLibraryAsync({ quality: 0.6 });
+    if (!res.canceled) setPhoto(res.assets[0].uri);
+  };
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['my-work'] });
     qc.invalidateQueries({ queryKey: ['work-item', workItemId] });
     qc.invalidateQueries({ queryKey: ['transitions', workItemId] });
+    qc.invalidateQueries({ queryKey: ['work-activity', workItemId] });
   };
   const move = useMutation({
-    mutationFn: ({ toStateId, values }: { toStateId: number; values: Record<string, string> }) => {
+    mutationFn: async ({ toStateId, values }: { toStateId: number; values: Record<string, string> }) => {
       const { note, downtime_minutes, ...rest } = values;
-      const metadata = { ...rest, ...(downtime_minutes ? { downtime_minutes: Number(downtime_minutes) } : {}) };
+      // Ảnh lên trước; lỗi thì dừng, giữ nguyên biểu mẫu để gửi lại
+      const evidence_urls = photo ? [await incidentRepo.uploadEvidence(photo)] : undefined;
+      const metadata = { ...rest, ...(downtime_minutes ? { downtime_minutes: Number(downtime_minutes) } : {}), ...(evidence_urls ? { evidence_urls } : {}) };
       return repo.transitionWorkItem(workItemId, toStateId, item.data?.version ?? 1, note, metadata);
     },
     onSuccess: () => {
       setPending(null);
       setForm({});
+      setPhoto(null);
       refresh();
     },
     // 409: người khác vừa chuyển trước; tải lại để thấy trạng thái mới. Lỗi khác: hiện đúng lời backend
@@ -176,17 +181,18 @@ export const WorkItemDetailScreen: React.FC<ScreenProps<typeof Routes.WORK_ITEM_
     },
   });
   const press = (t: WorkflowTransition) =>
-    t.requiredFields.some((f) => REQUIRED_LABELS[f]) ? setPending(t) : move.mutate({ toStateId: t.toStateId, values: {} });
+    t.requiredFields.some((f) => REQUIRED_LABELS[f] || f === 'evidence_url') ? setPending(t) : move.mutate({ toStateId: t.toStateId, values: {} });
   const w = item.data;
   const v = w ? taskView(w) : undefined;
-  const user = useAuthStore((st) => st.user);
   const c = useColors();
+  const where = w ? [w.spaceName, w.listName].filter(Boolean).join(' / ') : '';
+  const events = activity.data ?? [];
   const s = useStyles();
   const more = () =>
     w &&
     Alert.alert(w.title, undefined, [
-      { text: 'Trao đổi', onPress: () => navigation.navigate(Routes.COMMENTS, { code: `VP-${w.id}` }) },
-      { text: 'Giao / chuyển việc', onPress: () => navigation.navigate(Routes.ASSIGN_SHEET, { title: w.title }) },
+      { text: 'Trao đổi', onPress: () => navigation.navigate(Routes.COMMENTS, { code: `VP-${w.id}`, taskId: w.id }) },
+      { text: 'Giao / chuyển việc', onPress: () => navigation.navigate(Routes.ASSIGN_SHEET, { title: w.title, workItemId: w.id }) },
       ...(w.statusName === 'Chờ review' ? [{ text: 'Review kết quả', onPress: () => navigation.navigate(Routes.REVIEW) }] : []),
       { text: 'Đóng', style: 'cancel' as const },
     ]);
@@ -194,17 +200,17 @@ export const WorkItemDetailScreen: React.FC<ScreenProps<typeof Routes.WORK_ITEM_
   return (
     <ScrollPage
       title={w ? `VP-${String(w.id).padStart(4, '0')}` : 'Đang tải…'}
-      caption={DETAIL_DEMO.list}
+      caption={where || w?.currentState?.name}
       onBack={navigation.goBack}
       right={<IconButton icon={Ellipsis} label="Thêm thao tác" onPress={more} />}
       footer={
         pending ? (
           <BottomBar>
-            <Button title="Huỷ" variant="secondary" onPress={() => setPending(null)} />
+            <Button title="Huỷ" variant="secondary" onPress={() => { setPending(null); setPhoto(null); }} />
             <Button
               title={pending.transitionName}
               loading={move.isPending}
-              disabled={asked.some((f) => !(form[f] || '').trim())}
+              disabled={asked.some((f) => !(form[f] || '').trim()) || (needPhoto && !photo)}
               onPress={() => move.mutate({ toStateId: pending.toStateId, values: form })}
             />
           </BottomBar>
@@ -229,6 +235,12 @@ export const WorkItemDetailScreen: React.FC<ScreenProps<typeof Routes.WORK_ITEM_
               maxLength={f === 'downtime_minutes' ? 5 : 2000}
             />
           ))}
+          {needPhoto ? (
+            <View style={{ gap: space.xs }}>
+              {photo ? <Image source={{ uri: photo }} style={{ width: 160, height: 120, borderRadius: radius.md }} accessibilityLabel="Ảnh sau khi sửa" /> : null}
+              <Button title={photo ? 'Chụp lại ảnh sau sửa' : 'Chụp ảnh máy sau khi sửa (bắt buộc)'} variant="secondary" icon={<Camera size={18} color={c.ink} />} onPress={takePhoto} />
+            </View>
+          ) : null}
         </View>
       ) : null}
       {w ? (
@@ -242,37 +254,31 @@ export const WorkItemDetailScreen: React.FC<ScreenProps<typeof Routes.WORK_ITEM_
             {overdueDays(w.dueDate) ? <Tag label={`Quá hạn ${overdueDays(w.dueDate)} ngày`} tone="danger" icon={Clock} /> : null}
           </View>
           <Group>
-            <KV icon={CircleUser} label="Người làm" value={w.assigneeName ?? user?.name ?? 'Chưa giao'} person={!!(w.assigneeName ?? user?.name)} />
-            <KV icon={Users} label="Người review" value={DETAIL_DEMO.reviewer} person />
+            <KV icon={CircleUser} label="Người làm" value={w.assigneeNames ?? w.assigneeName ?? 'Chưa giao'} person={!!(w.assigneeNames ?? w.assigneeName)} />
+            {w.currentState ? <KV icon={Users} label="Bước quy trình" value={w.currentState.name} /> : null}
             <KV icon={Calendar} label="Hạn" value={w.dueDate ? fmtDue(w.dueDate) : 'Chưa đặt'} tone={v!.dueTone === 'danger' ? 'danger' : 'ink'} />
-            <KV icon={Folder} label="Vị trí" value={DETAIL_DEMO.list} />
+            <KV icon={Folder} label="Vị trí" value={where || 'Không rõ'} />
           </Group>
-          <Pressable accessibilityRole="button" onPress={() => navigation.navigate(Routes.SUBTASKS)} style={s.subHead}>
-            <SectionHeader title="Việc con" count={`${DETAIL_DEMO.subDone}/${DETAIL_DEMO.subTotal}`} />
-            <View style={s.track}>
-              <View style={[s.fill, { width: `${(DETAIL_DEMO.subDone / DETAIL_DEMO.subTotal) * 100}%` }]} />
-            </View>
-          </Pressable>
-          <Group>
-            {DETAIL_DEMO.subtasks.map(([t, st, who]) => (
-              <TaskRow key={t} title={t} status={st} who={<Avatar name={who} size={24} />} onPress={() => navigation.navigate(Routes.SUBTASKS)} />
-            ))}
-          </Group>
+          {w.description ? <AppText>{w.description}</AppText> : null}
           <SectionHeader title="Hoạt động" />
-          <View>
-            {DETAIL_DEMO.activity.map(([t, at], i) => (
-              <View key={t} style={s.event}>
-                <View style={s.rail}>
-                  <View style={[s.dot, { backgroundColor: i === 0 ? c.accent : c.line }]} />
-                  {i < DETAIL_DEMO.activity.length - 1 ? <View style={s.railLine} /> : null}
+          {activity.isError ? <AppText variant="caption" tone="muted">Không tải được hoạt động.</AppText> : events.length === 0 ? (
+            <AppText variant="caption" tone="muted">{activity.isLoading ? 'Đang tải…' : 'Chưa có hoạt động.'}</AppText>
+          ) : (
+            <View>
+              {events.map((e, i) => (
+                <View key={e.id} style={s.event}>
+                  <View style={s.rail}>
+                    <View style={[s.dot, { backgroundColor: i === 0 ? c.accent : c.line }]} />
+                    {i < events.length - 1 ? <View style={s.railLine} /> : null}
+                  </View>
+                  <View style={s.eventText}>
+                    <AppText style={s.eventBody}>{`${e.userName} ${e.label}`}</AppText>
+                    <AppText variant="caption" tone="muted" style={s.small}>{new Date(e.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</AppText>
+                  </View>
                 </View>
-                <View style={s.eventText}>
-                  <AppText style={s.eventBody}>{t}</AppText>
-                  <AppText variant="caption" tone="muted" style={s.small}>{at}</AppText>
-                </View>
-              </View>
-            ))}
-          </View>
+              ))}
+            </View>
+          )}
           {move.isSuccess ? <AppText variant="caption" tone="success">Đã cập nhật trạng thái.</AppText> : null}
         </>
       ) : (
@@ -283,7 +289,10 @@ export const WorkItemDetailScreen: React.FC<ScreenProps<typeof Routes.WORK_ITEM_
 };
 
 /** C07 — Tạo công việc. */
-export const CreateWorkItemScreen: React.FC<ScreenProps<typeof Routes.CREATE_WORK_ITEM>> = ({ navigation }) => {
+export const CreateWorkItemScreen: React.FC<ScreenProps<typeof Routes.CREATE_WORK_ITEM>> = (props) =>
+  config.demo ? <DemoCreateWorkItem {...props} /> : <LiveCreateWorkItemScreen {...props} />;
+
+const DemoCreateWorkItem: React.FC<ScreenProps<typeof Routes.CREATE_WORK_ITEM>> = ({ navigation }) => {
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   // K07: hỏi trước khi rời form đang nhập; bấm Tạo (REPLACE sang màn hoàn tất) thì cho qua
@@ -302,7 +311,6 @@ export const CreateWorkItemScreen: React.FC<ScreenProps<typeof Routes.CREATE_WOR
       onBack={navigation.goBack}
       footer={
         <BottomBar>
-          {/* shortcut: API tạo việc cần listId thật; nối khi có màn chọn Danh sách từ backend */}
           <Button
             title="Tạo và giao việc"
             disabled={!title.trim()}
@@ -327,7 +335,10 @@ export const CreateWorkItemScreen: React.FC<ScreenProps<typeof Routes.CREATE_WOR
 };
 
 /** C08 / C15 — Sheet giao việc; người ngoài phạm vi thì gửi yêu cầu phối hợp thay vì giao thẳng. */
-export const AssignSheet: React.FC<ScreenProps<typeof Routes.ASSIGN_SHEET>> = ({ navigation }) => {
+export const AssignSheet: React.FC<ScreenProps<typeof Routes.ASSIGN_SHEET>> = (props) =>
+  config.demo ? <DemoAssignSheet {...props} /> : <LiveAssignSheet {...props} />;
+
+const DemoAssignSheet: React.FC<ScreenProps<typeof Routes.ASSIGN_SHEET>> = ({ navigation }) => {
   const s = useStyles();
   const c = useColors();
   const [q, setQ] = useState('');
@@ -364,7 +375,10 @@ export const AssignSheet: React.FC<ScreenProps<typeof Routes.ASSIGN_SHEET>> = ({
 };
 
 /** C10 — Trao đổi trong công việc. */
-export const CommentsScreen: React.FC<ScreenProps<typeof Routes.COMMENTS>> = ({ route, navigation }) => {
+export const CommentsScreen: React.FC<ScreenProps<typeof Routes.COMMENTS>> = (props) =>
+  config.demo ? <DemoComments {...props} /> : <LiveCommentsScreen {...props} />;
+
+const DemoComments: React.FC<ScreenProps<typeof Routes.COMMENTS>> = ({ route, navigation }) => {
   const s = useStyles();
   const [items, setItems] = useState(comments);
   return (
@@ -396,7 +410,10 @@ export const CommentsScreen: React.FC<ScreenProps<typeof Routes.COMMENTS>> = ({ 
 };
 
 /** C01 / C12 — Không gian và Dự án. */
-export const SpacesScreen: React.FC<ScreenProps<typeof Routes.SPACES>> = ({ route, navigation }) => {
+export const SpacesScreen: React.FC<ScreenProps<typeof Routes.SPACES>> = (props) =>
+  config.demo ? <DemoSpaces {...props} /> : <LiveSpacesScreen {...props} />;
+
+const DemoSpaces: React.FC<ScreenProps<typeof Routes.SPACES>> = ({ route, navigation }) => {
   const s = useStyles();
   const projects = !!route.params?.projectsOnly;
   const chips = projects ? ['Đang chạy', 'Sắp hạn', 'Đã xong'] : ['Tất cả', 'Đã ghim', 'Của tôi'];
@@ -439,7 +456,10 @@ export const SpacesScreen: React.FC<ScreenProps<typeof Routes.SPACES>> = ({ rout
 };
 
 /** C02 / C13 — Chi tiết không gian / dự án. */
-export const SpaceDetailScreen: React.FC<ScreenProps<typeof Routes.SPACE_DETAIL>> = ({ route, navigation }) => (
+export const SpaceDetailScreen: React.FC<ScreenProps<typeof Routes.SPACE_DETAIL>> = (props) =>
+  config.demo ? <DemoSpaceDetail {...props} /> : <LiveSpaceDetailScreen {...props} />;
+
+const DemoSpaceDetail: React.FC<ScreenProps<typeof Routes.SPACE_DETAIL>> = ({ route, navigation }) => (
   <ScrollPage title={route.params.name} caption="Không gian" onBack={navigation.goBack}>
     <StatRow>
       <Stat value={18} label="Việc mở" />

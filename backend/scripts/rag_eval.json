@@ -1,0 +1,42 @@
+{
+  "workspace_name": "An Phát",
+  "cases": [
+    { "q": "Băng tải BT-07 bị rung và kêu lạch cạch thì kiểm tra gì?", "expect": "SOP-BT-01" },
+    { "q": "Con lăn băng tải dùng vòng bi mã gì?", "expect": "SOP-BT-01" },
+    { "q": "6204-2RS", "expect": "SOP-BT-01" },
+    { "q": "Lực siết bu lông đế khung băng tải là bao nhiêu?", "expect": "SOP-BT-01" },
+    { "q": "Độ võng xích truyền động cho phép bao nhiêu mm?", "expect": "SOP-BT-01" },
+    { "q": "Băng tải chạy lệch, thùng bị dạt sang một bên phải chỉnh thế nào?", "expect": "SOP-BT-01" },
+    { "q": "Dòng điện định mức của động cơ băng tải?", "expect": "SOP-BT-01" },
+    { "q": "vong bi bang tai bi kho mo", "expect": "SOP-BT-01" },
+    { "q": "Các bước khóa năng lượng trước khi sửa máy?", "expect": "SOP-AT-02" },
+    { "q": "Ai được phép mở tủ điện để sửa?", "expect": "SOP-AT-02" },
+    { "q": "Cảm biến cửa tủ điện TD-A2 chập chờn xử lý sao?", "expect": "SOP-AT-02" },
+    { "q": "Có được nối tắt cảm biến cửa tủ cho máy chạy tạm không?", "expect": "SOP-AT-02" },
+    { "q": "Không làm LOTO thì bị xử lý thế nào?", "expect": "SOP-AT-02" },
+    { "q": "Máy dán thùng dán băng keo bị lệch", "expect": "HD-MD-03" },
+    { "q": "Băng keo dán không dính ở góc thùng", "expect": "HD-MD-03" },
+    { "q": "Thùng bị kẹt trong máy dán thùng phải làm gì?", "expect": "HD-MD-03" },
+    { "q": "Bao lâu thì thay lưỡi dao cắt băng keo?", "expect": "HD-MD-03" },
+    { "q": "Mã lưỡi dao thay thế của MD-03", "expect": "HD-MD-03" },
+    { "q": "Khe hở thanh dẫn hướng máy dán thùng bao nhiêu?", "expect": "HD-MD-03" },
+    { "q": "Vào xưởng đóng gói phải mang đồ bảo hộ gì?", "expect": "QĐ-XDG-01" },
+    { "q": "Ca chiều làm từ mấy giờ đến mấy giờ?", "expect": "QĐ-XDG-01" },
+    { "q": "Đi muộn thì báo ai?", "expect": "QĐ-XDG-01" },
+    { "q": "Bàn giao ca cần những thông tin gì?", "expect": "QĐ-XDG-01" },
+    { "q": "Cuối ca vệ sinh 5S những gì?", "expect": "QĐ-XDG-01" },
+    { "q": "Sự cố mức khẩn cấp phải xử lý xong trong bao lâu?", "expect": "QT-SC-01" },
+    { "q": "Máy đã dừng thì SLA là bao nhiêu phút?", "expect": "QT-SC-01" },
+    { "q": "Sửa xong kỹ thuật viên phải ghi những gì?", "expect": "QT-SC-01" },
+    { "q": "Chờ linh kiện có tính vào SLA không?", "expect": "QT-SC-01" },
+    { "q": "QA nghiệm thu sự cố kiểm tra những gì?", "expect": "QT-SC-01" },
+    { "q": "Sự cố quá hạn thì báo lên ai?", "expect": "QT-SC-01" }
+  ],
+  "no_answer": [
+    "Chính sách nghỉ thai sản của công ty là bao nhiêu tháng?",
+    "Lương tháng 13 được trả vào ngày nào?",
+    "Mật khẩu wifi văn phòng là gì?",
+    "Thủ đô của nước Pháp là gì?",
+    "Quy trình nhập khẩu nguyên liệu nhựa từ Hàn Quốc?"
+  ]
+}

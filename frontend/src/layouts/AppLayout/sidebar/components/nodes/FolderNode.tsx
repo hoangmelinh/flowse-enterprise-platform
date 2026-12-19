@@ -77,14 +77,14 @@ export const FolderNode = ({ folder, spaceId, spaceName }: { folder: FolderItem;
             <div
                 className={`group flex items-center gap-0.5 rounded-md px-2 py-1.25 text-[12.5px] font-medium transition-all ${
                     isFolderActive
-                        ? 'bg-[#e8f0fe] text-[#1a73e8]'
-                        : 'text-[var(--color-inverse-surface)] hover:bg-[#f3f4f8]'
+                        ? 'bg-[var(--color-primary-bg)] text-[var(--color-primary)]'
+                        : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-subtle)]'
                 }`}
             >
                 <span
                     role="button"
                     tabIndex={0}
-                    className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9]"
+                    className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-container)]"
                     onClick={(e) => {
                         e.stopPropagation();
                         setExpanded((v) => !v);
@@ -105,14 +105,14 @@ export const FolderNode = ({ folder, spaceId, spaceName }: { folder: FolderItem;
                 <div
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5"
                 >
-                    <FolderClosed size={14} className={`shrink-0 ${isFolderActive ? 'text-[#1a73e8]' : 'text-[#6b6f76]'}`} />
+                    <FolderClosed size={14} className={`shrink-0 ${isFolderActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'}`} />
                     <span className={`truncate ${isFolderActive ? 'font-semibold' : 'font-medium'}`}>{folder.name}</span>
                 </div>
 
                 {/* Hover actions */}
                 <div className="ml-auto hidden shrink-0 items-center gap-0.5 group-hover:flex">
                     <span
-                        className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9] hover:text-[var(--color-inverse-surface)] transition-all"
+                        className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-container)] hover:text-[var(--color-on-surface)] transition-all"
                         onClick={(e) => {
                             e.stopPropagation();
                             setFolderCreateMenu(null);
@@ -122,7 +122,7 @@ export const FolderNode = ({ folder, spaceId, spaceName }: { folder: FolderItem;
                         <MoreHorizontal size={14} />
                     </span>
                     <span
-                        className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9] hover:text-[#1a73e8] transition-all"
+                        className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-container)] hover:text-[var(--color-primary)] transition-all"
                         onClick={(e) => {
                             e.stopPropagation();
                             setFolderMenu(null);

@@ -115,10 +115,10 @@ const timelineDot = (event: HealthTimelineEvent) => {
     );
   }
   const incColors: Record<string, string> = {
-    CRITICAL: "text-red-600",
-    HIGH: "text-orange-500",
-    MEDIUM: "text-amber-500",
-    LOW: "text-blue-400",
+    CRITICAL: "text-[#BF3A2E]",
+    HIGH: "text-[#A35A00]",
+    MEDIUM: "text-[#2F5FD0]",
+    LOW: "text-[#0E7C74]",
   };
   const cls = incColors[event.severity || ""] || "text-gray-500";
   return <Flame className={`w-3.5 h-3.5 ${cls}`} />;

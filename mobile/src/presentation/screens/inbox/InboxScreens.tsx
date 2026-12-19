@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, ScrollView, FlatList, Switch, StyleSheet, Platform, Linking, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, ScrollView, FlatList, Switch, StyleSheet, Platform, Linking, RefreshControl, ActivityIndicator, Image, Alert } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { Bell, Hash, Layers, MessageSquare, SquarePen, Users, WifiOff } from 'lucide-react-native';
+import { Bell, Cloud, FileText, Hash, Layers, MessageSquare, SquarePen, Users, WifiOff } from 'lucide-react-native';
 import { space, useColors } from '../../../core/theme';
 import { Routes } from '../../../core/constants/routes';
 import config from '../../../core/config';
@@ -15,6 +15,7 @@ import { ScreenProps } from '../../navigation/types';
 import { useAuthStore } from '../../state/authStore';
 import { useNotifications } from '../../state/useNotifications';
 import { useConversationMessages, useConversations } from '../../state/useChat';
+import { displayFileName, fileLink, isInlineImage } from '../../../core/utils/file';
 
 const fmtTime = (iso?: string | null) => {
   if (!iso) return '';
@@ -300,7 +301,13 @@ const LiveChatScreen: React.FC<ScreenProps<typeof Routes.CHAT>> = ({ route, navi
             ListEmptyComponent={<EmptyState icon={MessageSquare} title="Chưa có tin nhắn" body={`Gửi lời chào tới ${conv?.name || name} để bắt đầu.`} />}
             renderItem={({ item }) => {
               const mine = item.senderId === userId;
-              const bubble = <Bubble text={item.content} mine={mine} meta={msgMeta(item, mine)} metaTone={item.failed ? 'danger' : 'muted'} dim={item.failed || item.pending} />;
+              const text = <Bubble text={item.content} mine={mine} meta={msgMeta(item, mine)} metaTone={item.failed ? 'danger' : 'muted'} dim={item.failed || item.pending} />;
+              const bubble = item.fileUrl ? (
+                <View style={{ gap: space.xs, alignItems: mine ? 'flex-end' : 'flex-start' }}>
+                  <ChatAttachment url={item.fileUrl} name={item.fileName} type={item.fileType} mine={mine} />
+                  {item.content ? text : <AppText variant="caption" tone="muted">{msgMeta(item, mine)}</AppText>}
+                </View>
+              ) : text;
               return item.failed
                 ? <PressableScale onPress={() => retryFailed(item)}>{bubble}</PressableScale>
                 : bubble;
@@ -313,6 +320,41 @@ const LiveChatScreen: React.FC<ScreenProps<typeof Routes.CHAT>> = ({ route, navi
         />
       </KeyboardAvoidView>
     </Screen>
+  );
+};
+
+const fileBase = config.apiBaseUrl.replace(/\/api\/v1\/?$/, '');
+
+/** Tệp trong tin nhắn: ảnh trên máy chủ hiện ngay (tải kèm Bearer), tệp khác là ô bấm để mở/tải bằng trình duyệt. */
+const ChatAttachment: React.FC<{ url: string; name?: string | null; type?: string | null; mine: boolean }> = ({ url, name, type, mine }) => {
+  const c = useColors();
+  const token = useAuthStore((s) => s.token);
+  const label = displayFileName(name);
+  const open = () =>
+    Linking.openURL(fileLink(fileBase, url, token)).catch(() => Alert.alert('Không mở được tệp', 'Điện thoại chưa có ứng dụng mở được loại tệp này.'));
+  if (isInlineImage(type, url)) {
+    return (
+      <PressableScale accessibilityRole="imagebutton" accessibilityLabel={`Ảnh ${label}, chạm để xem lớn`} onPress={open}>
+        <Image
+          source={{ uri: fileLink(fileBase, url), headers: token ? { Authorization: `Bearer ${token}` } : undefined }}
+          style={[styles.attachImage, { backgroundColor: c.line }]}
+          resizeMode="cover"
+        />
+      </PressableScale>
+    );
+  }
+  const external = /^https?:\/\//.test(url);
+  const Icon = external ? Cloud : FileText;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`Tệp ${label}, chạm để mở`}
+      onPress={open}
+      style={[styles.attachFile, { borderColor: c.line, backgroundColor: mine ? c.accent + '14' : c.surface }]}
+    >
+      <Icon size={18} color={c.accent} />
+      <AppText numberOfLines={1} style={{ flexShrink: 1, color: c.accent, fontWeight: '600' }}>{label}</AppText>
+    </PressableScale>
   );
 };
 
@@ -369,6 +411,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 14, paddingHorizontal: space.lg },
   convIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   thread: { gap: space.md, padding: space.xl },
+  attachImage: { width: 220, height: 165, borderRadius: 14 },
+  attachFile: { flexDirection: 'row', alignItems: 'center', gap: space.sm, maxWidth: 260, paddingVertical: 10, paddingHorizontal: space.md, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
   banner: { paddingHorizontal: space.xl, paddingBottom: space.sm },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: space.xl },
 });

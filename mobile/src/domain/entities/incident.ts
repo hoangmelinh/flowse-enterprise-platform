@@ -20,6 +20,14 @@ export interface Incident {
   verifierName?: string;
   verifiedAt?: string;
   createdAt: string;
+  title?: string;
+  stateName?: string;
+  stateCode?: string;
+  stateColor?: string;
+  assigneeId?: number;
+  assigneeName?: string;
+  slaStatus?: string;
+  slaDeadlineAt?: string;
 }
 
 export interface ReportIncidentParams {

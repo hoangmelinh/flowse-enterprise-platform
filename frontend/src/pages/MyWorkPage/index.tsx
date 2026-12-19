@@ -49,10 +49,10 @@ type ViewMode = 'universal' | 'project_tasks';
 type TypeFilter = 'ALL' | WorkItemType;
 
 const TYPE_META: Record<WorkItemType, { label: string; color: string; bg: string }> = {
-    TASK: { label: 'Công việc', color: '#2563EB', bg: '#EFF6FF' },
-    INCIDENT: { label: 'Sự cố', color: '#DC2626', bg: '#FEF2F2' },
-    REQUEST: { label: 'Đề xuất', color: '#D97706', bg: '#FFFBEB' },
-    INSPECTION: { label: 'Kiểm tra', color: '#059669', bg: '#ECFDF5' },
+    TASK: { label: 'Công việc', color: '#345275', bg: '#EFF3F8' },
+    INCIDENT: { label: 'Sự cố', color: '#A6362C', bg: '#FDF0EE' },
+    REQUEST: { label: 'Đề xuất', color: '#8F5710', bg: '#FBF5EA' },
+    INSPECTION: { label: 'Kiểm tra', color: '#1D6F42', bg: '#EAF4EE' },
 };
 
 const SLA_META: Record<string, { label: string; color: string }> = {
@@ -66,7 +66,7 @@ const SLA_META: Record<string, { label: string; color: string }> = {
 const PRIORITY_COLORS: Record<string, string> = {
     Urgent: 'red',
     High: 'orange',
-    Normal: 'blue',
+    Normal: 'default',
     Low: 'default',
 };
 
@@ -81,36 +81,36 @@ const BUCKET_CONFIG: Array<{
         key: 'overdue',
         title: 'Quá hạn xử lý',
         subtitle: 'Cần ưu tiên xử lý ngay',
-        accent: 'text-rose-700 border-rose-200 bg-rose-50/70',
-        badgeBg: '#E11D48',
+        accent: 'text-[#A6362C] border-[#ECC8C4] bg-[#FDF0EE]/70',
+        badgeBg: '#B53D33',
     },
     {
         key: 'today',
         title: 'Hạn hôm nay',
         subtitle: 'Mục tiêu hoàn tất trong ngày',
-        accent: 'text-amber-700 border-amber-200 bg-amber-50/70',
-        badgeBg: '#D97706',
+        accent: 'text-[#8F5710] border-[#EADAC0] bg-[#FBF5EA]/80',
+        badgeBg: '#8F5710',
     },
     {
         key: 'in_progress',
         title: 'Đang thực hiện',
         subtitle: 'Các đầu việc đang mở và được giao',
-        accent: 'text-[#0058be] border-blue-200 bg-blue-50/70',
-        badgeBg: '#0058be',
+        accent: 'text-[#0E7C74] border-[#C2DFDC] bg-[#E8F3F1]/75',
+        badgeBg: '#0E7C74',
     },
     {
         key: 'waiting',
         title: 'Chờ duyệt / Chờ xử lý',
         subtitle: 'Đang chờ xác nhận hoặc phê duyệt',
-        accent: 'text-slate-700 border-slate-200 bg-slate-50',
-        badgeBg: '#475569',
+        accent: 'text-[#575652] border-[#E6E4DD] bg-[#F3F2EE]',
+        badgeBg: '#575652',
     },
     {
         key: 'completed',
         title: 'Đã hoàn thành gần đây',
         subtitle: 'Lịch sử đầu việc đã đóng',
-        accent: 'text-emerald-700 border-emerald-200 bg-emerald-50/60',
-        badgeBg: '#059669',
+        accent: 'text-[#1D6F42] border-[#C5DFCF] bg-[#EAF4EE]/75',
+        badgeBg: '#1D6F42',
     },
 ];
 
@@ -244,24 +244,24 @@ export default function MyWorkPage() {
 
     if (viewMode === 'project_tasks') {
         return (
-            <div className="flex h-full flex-col bg-[#F8FAFC]">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-6 py-3">
+            <div className="flex h-full flex-col bg-[#F6F6F4] font-['Be_Vietnam_Pro',sans-serif]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E5E1] bg-white px-6 py-3">
                     <div className="flex items-center gap-2">
-                        <Layers size={18} className="text-[#0058be]" />
-                        <span className="text-sm font-bold text-slate-900">Chế độ xem Công việc</span>
+                        <Layers size={18} className="text-[#0E7C74]" />
+                        <span className="text-sm font-bold text-[#141414]">Chế độ xem Công việc</span>
                     </div>
-                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                    <div className="inline-flex rounded-lg border border-[#E6E5E1] bg-[#EFEFEC] p-0.5">
                         <button
                             type="button"
                             onClick={() => setViewMode('universal')}
-                            className="cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900"
+                            className="cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold text-[#66666B] transition-colors hover:text-[#141414]"
                         >
                             Việc của tôi (Universal)
                         </button>
                         <button
                             type="button"
                             onClick={() => setViewMode('project_tasks')}
-                            className="cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-[#0058be] shadow-xs"
+                            className="cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-[#0E7C74] shadow-xs"
                         >
                             Bảng Công việc Dự án
                         </button>
@@ -275,40 +275,40 @@ export default function MyWorkPage() {
     }
 
     return (
-        <div className="flex h-full flex-col overflow-hidden bg-[#f4f6f9] font-['Plus_Jakarta_Sans','Inter',sans-serif]">
-            {/* Header — đồng bộ phong cách gọn sắc nét với Flowse CMS */}
-            <header className="shrink-0 border-b border-slate-200 bg-white px-6 py-4">
-                <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4">
+        <div className="flex h-full flex-col overflow-hidden bg-[#F4F3EF]">
+            {/* Header — đồng bộ Flowse 2.0 Warm Minimal */}
+            <header className="shrink-0 border-b border-[#E6E4DD] bg-[#FAF9F7] px-6 py-4 2xl:px-8">
+                <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-4">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                            <h1 className="m-0 text-xl font-extrabold tracking-tight text-slate-900">
+                            <h1 className="m-0 text-xl font-bold tracking-tight text-[#1C1B18]">
                                 Không gian Việc của tôi
                             </h1>
-                            <span className="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-bold text-[#0058be]">
+                            <span className="rounded-md border border-[#C2DFDC] bg-[#E8F3F1] px-2 py-0.5 text-xs font-semibold text-[#0E7C74]">
                                 {totalCount} đầu việc
                             </span>
-                            <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                            <span className="rounded-md border border-[#E6E4DD] bg-[#EFECE6] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#575652]">
                                 {currentRole}
                             </span>
                         </div>
-                        <p className="mt-1 mb-0 text-xs font-medium text-slate-500">
+                        <p className="mt-1 mb-0 text-[13px] font-normal text-[#575652]">
                             Tổng hợp Công việc dự án, Sự cố thiết bị và Đề xuất nội bộ cần bạn xử lý.
                         </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                        <div className="inline-flex rounded-lg border border-[#E6E5E1] bg-[#EFEFEC] p-0.5">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('universal')}
-                                className="cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-[#0058be] shadow-2xs"
+                                className="cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-[#0E7C74] shadow-2xs"
                             >
                                 Việc của tôi (Universal)
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setViewMode('project_tasks')}
-                                className="flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900"
+                                className="flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-[#66666B] transition-colors hover:text-[#141414]"
                             >
                                 <FolderKanban size={13} />
                                 Bảng Dự án
@@ -340,8 +340,8 @@ export default function MyWorkPage() {
             </header>
 
             {/* Body */}
-            <main className="flex-1 overflow-y-auto px-6 py-5">
-                <div className="mx-auto flex max-w-[1360px] flex-col gap-5">
+            <main className="flex-1 overflow-y-auto px-6 py-5 2xl:px-8">
+                <div className="mx-auto flex max-w-[1680px] flex-col gap-5">
                     {/* Summary KPI Tiles — 6 thẻ nằm gọn 1 hàng trên desktop */}
                     <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                         <button
@@ -349,17 +349,17 @@ export default function MyWorkPage() {
                             onClick={() => setSelectedBucket('ALL')}
                             className={`flex cursor-pointer flex-col justify-between rounded-xl border bg-white px-4 py-3 text-left transition-all duration-150 hover:-translate-y-0.5 ${
                                 selectedBucket === 'ALL'
-                                    ? 'border-[#0058be] ring-2 ring-[#0058be]/15'
-                                    : 'border-slate-200 hover:border-slate-300'
+                                    ? 'border-[#0E7C74] ring-2 ring-[#0E7C74]/15'
+                                    : 'border-[#E6E5E1] hover:border-[#D2D0CA]'
                             }`}
                         >
                             <div className="flex items-center justify-between gap-2">
-                                <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-[#66666B]">
                                     Tất cả
                                 </span>
-                                <span className="h-2 w-2 shrink-0 rounded-full bg-[#0058be]" />
+                                <span className="h-2 w-2 shrink-0 rounded-full bg-[#0E7C74]" />
                             </div>
-                            <div className="mt-1.5 text-2xl font-extrabold leading-none text-slate-900">
+                            <div className="mt-1.5 text-2xl font-bold leading-none text-[#1C1B18] tabular-nums">
                                 {totalCount}
                             </div>
                         </button>
@@ -375,12 +375,12 @@ export default function MyWorkPage() {
                                     title={b.subtitle}
                                     className={`flex cursor-pointer flex-col justify-between rounded-xl border bg-white px-4 py-3 text-left transition-all duration-150 hover:-translate-y-0.5 ${
                                         isActive
-                                            ? 'border-[#0058be] ring-2 ring-[#0058be]/15'
-                                            : 'border-slate-200 hover:border-slate-300'
+                                            ? 'border-[#0E7C74] ring-2 ring-[#0E7C74]/15'
+                                            : 'border-[#E6E5E1] hover:border-[#D2D0CA]'
                                     }`}
                                 >
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                        <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-[#66666B]">
                                             {b.title}
                                         </span>
                                         <span
@@ -388,7 +388,7 @@ export default function MyWorkPage() {
                                             style={{ backgroundColor: b.badgeBg }}
                                         />
                                     </div>
-                                    <div className="mt-1.5 text-2xl font-extrabold leading-none text-slate-900">
+                                    <div className="mt-1.5 text-2xl font-bold leading-none text-[#1C1B18] tabular-nums">
                                         {count}
                                     </div>
                                 </button>
@@ -397,11 +397,11 @@ export default function MyWorkPage() {
                     </section>
 
                     {/* Unified Filter & Quick Actions Bar — luôn giữ trên 1 hàng ngang trên desktop */}
-                    <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                    <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E5E1] bg-white px-4 py-3">
                         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5 sm:flex-nowrap">
                             <Input
                                 allowClear
-                                prefix={<Search size={14} className="text-slate-400" />}
+                                prefix={<Search size={14} className="text-[#8A8A8F]" />}
                                 placeholder="Tìm tiêu đề, mã thiết bị, phòng ban..."
                                 value={searchText}
                                 onChange={(e) => setSearchText(e.target.value)}
@@ -505,7 +505,7 @@ export default function MyWorkPage() {
                                             <Badge count={bucket.items.length} style={{ backgroundColor: bucket.badgeBg }} />
                                         </div>
 
-                                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                                             {bucket.items.map((item) => {
                                                 const typeMeta = TYPE_META[item.type] || TYPE_META.TASK;
                                                 const slaMeta = item.sla_status ? SLA_META[item.sla_status] : null;
@@ -514,7 +514,7 @@ export default function MyWorkPage() {
                                                         key={item.id}
                                                         type="button"
                                                         onClick={() => openDetail(item.id)}
-                                                        className="group flex cursor-pointer flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0058be]/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#0058be]/30"
+                                                        className="group flex cursor-pointer flex-col justify-between rounded-xl border border-[#E6E5E1] bg-white p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0E7C74]/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#0E7C74]/30"
                                                     >
                                                         <div>
                                                             <div className="mb-2 flex items-center justify-between gap-2">
@@ -529,18 +529,18 @@ export default function MyWorkPage() {
                                                                 </Tag>
                                                             </div>
 
-                                                            <h3 className="m-0 line-clamp-2 text-sm font-bold text-slate-900 group-hover:text-[#0058be]">
+                                                            <h3 className="m-0 line-clamp-2 text-[14.5px] font-semibold text-[#1C1B18] group-hover:text-[#0E7C74]">
                                                                 {item.title}
                                                             </h3>
 
                                                             {item.description && (
-                                                                <p className="mt-1.5 mb-0 line-clamp-2 text-xs text-slate-500">
+                                                                <p className="mt-1.5 mb-0 line-clamp-2 text-[13px] text-[#575652]">
                                                                     {item.description}
                                                                 </p>
                                                             )}
                                                         </div>
 
-                                                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5 text-[11px]">
+                                                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#EFECE6] pt-2.5 text-[12px]">
                                                             {item.current_state_name && (
                                                                 <Tag
                                                                     color={item.state_color || 'blue'}
@@ -610,32 +610,32 @@ export default function MyWorkPage() {
                                     </Tag>
                                 )}
                             </div>
-                            <h2 className="m-0 text-lg font-extrabold text-slate-900">{selectedDetail.title}</h2>
+                            <h2 className="m-0 text-lg font-bold text-[#1C1B18]">{selectedDetail.title}</h2>
                             {selectedDetail.description && (
-                                <p className="mt-2 whitespace-pre-line text-sm text-slate-600">
+                                <p className="mt-2 whitespace-pre-line text-[14px] text-[#575652]">
                                     {selectedDetail.description}
                                 </p>
                             )}
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+                        <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-4 text-[13px]">
                             <div>
-                                <span className="text-slate-400">Đơn vị / Phòng ban</span>
-                                <div className="mt-0.5 font-semibold text-slate-800">
+                                <span className="text-[#73716C]">Đơn vị / Phòng ban</span>
+                                <div className="mt-0.5 font-semibold text-[#1C1B18]">
                                     {selectedDetail.department_name || 'Chưa phân đơn vị'}
                                 </div>
                             </div>
                             <div>
-                                <span className="text-slate-400">Thiết bị liên quan</span>
-                                <div className="mt-0.5 font-semibold text-slate-800">
+                                <span className="text-[#73716C]">Thiết bị liên quan</span>
+                                <div className="mt-0.5 font-semibold text-[#1C1B18]">
                                     {selectedDetail.asset_name
                                         ? `${selectedDetail.asset_name} (${selectedDetail.asset_code})`
                                         : 'Không gắn thiết bị'}
                                 </div>
                             </div>
                             <div>
-                                <span className="text-slate-400">Hạn xử lý</span>
-                                <div className="mt-0.5 flex items-center gap-1 font-semibold text-slate-800">
+                                <span className="text-[#73716C]">Hạn xử lý</span>
+                                <div className="mt-0.5 flex items-center gap-1 font-semibold text-[#1C1B18] tabular-nums">
                                     <Clock size={12} />
                                     {selectedDetail.due_date
                                         ? dayjs(selectedDetail.due_date).format('DD/MM/YYYY HH:mm')
@@ -643,8 +643,8 @@ export default function MyWorkPage() {
                                 </div>
                             </div>
                             <div>
-                                <span className="text-slate-400">Người tạo</span>
-                                <div className="mt-0.5 flex items-center gap-1 font-semibold text-slate-800">
+                                <span className="text-[#73716C]">Người tạo</span>
+                                <div className="mt-0.5 flex items-center gap-1 font-semibold text-[#1C1B18]">
                                     <User size={12} />
                                     {selectedDetail.creator_name || 'Hệ thống'}
                                 </div>
@@ -652,8 +652,8 @@ export default function MyWorkPage() {
                         </div>
 
                         {/* Workflow Transition Bar */}
-                        <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4">
-                            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[#0058be]">
+                        <div className="rounded-xl border border-[#B8DDD9] bg-[#E2F1EF]/45 p-4">
+                            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[#0E7C74]">
                                 Chuyển trạng thái Workflow & Xử lý
                             </div>
                             <WorkflowTransitionBar

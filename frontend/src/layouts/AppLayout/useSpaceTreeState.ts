@@ -19,7 +19,7 @@ export function useSpaceTreeState() {
     const spaces: SpaceItem[] = listSpaces.map((s) => ({
         id: String(s.spaceId),
         name: s.name,
-        color: s.color || '#0058be',
+        color: s.color || '#0E7C74',
     }));
 
     const spaceTree: SpaceTreeData = listSpaces.reduce<SpaceTreeData>((acc, s) => {
@@ -86,7 +86,7 @@ export function useSpaceTreeState() {
                     workspace_id: currentWorkspaceId,
                     name,
                     description: '',
-                    color: color || '#0058be',
+                    color: color || '#0E7C74',
                     is_private: is_private || false,
                 }),
             ).unwrap();

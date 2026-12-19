@@ -32,7 +32,7 @@ export default function AppLayoutMain() {
 
     return (
         <SpaceTreeProvider value={tree}>
-            <div className="flex h-screen overflow-hidden bg-[var(--color-background)] font-['Plus_Jakarta_Sans',sans-serif] transition-colors duration-250 print:h-auto print:overflow-visible print:block print:bg-white">
+            <div className="flex h-screen overflow-hidden bg-[var(--color-background)] transition-colors duration-250 print:h-auto print:overflow-visible print:block print:bg-white">
                 <AppSidebar />
 
                 <main

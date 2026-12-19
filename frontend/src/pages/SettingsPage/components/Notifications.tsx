@@ -30,14 +30,14 @@ export default function Notifications() {
 
     return (
         <div>
-            <h2 className="mb-1 text-h2 font-extrabold text-[var(--color-on-surface)]">
+            <h2 className="mb-1 text-h2 font-bold text-[var(--color-on-surface)]">
                 {t('notifications.title')}
             </h2>
             <p className="mb-6 text-body-sm text-[var(--color-text-tertiary)]">
                 {t('notifications.subtitle')}
             </p>
 
-            <div className="flex max-w-130 flex-col gap-1">
+            <div className="flex w-full max-w-2xl flex-col gap-1">
                 {toggleItems.map((item, idx) => (
                     <div
                         key={idx}

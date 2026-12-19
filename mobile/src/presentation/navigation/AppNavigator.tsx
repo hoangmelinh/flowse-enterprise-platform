@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 import { StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useQueryClient } from '@tanstack/react-query';
@@ -111,6 +112,7 @@ const ROLE_TABS: Record<HomeRole, TabDef[]> = {
 
 const MainTabs: React.FC = () => {
   const c = useColors();
+  const insets = useSafeAreaInsets();
   const role = useHomeRole();
   const tabs = ROLE_TABS[role];
   const nav = useNavigation<any>();
@@ -141,7 +143,8 @@ const MainTabs: React.FC = () => {
         tabBarInactiveTintColor: c.muted,
         tabBarLabelStyle: text.tab,
         tabBarBadgeStyle: { backgroundColor: c.danger, color: c.onAccent, fontFamily: text.micro.fontFamily, fontSize: 10, lineHeight: 14, minWidth: 17, height: 14, borderRadius: 8 },
-        tabBarStyle: { backgroundColor: c.bg, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, elevation: 0 },
+        // 49 px mặc định cắt chân nhãn tiếng Việt khi máy không có lề đáy (Android 3 nút, web)
+        tabBarStyle: { height: 58 + insets.bottom, backgroundColor: c.bg, borderTopColor: c.line, borderTopWidth: StyleSheet.hairlineWidth, elevation: 0 },
         sceneStyle: { backgroundColor: c.bg },
       }}
     >

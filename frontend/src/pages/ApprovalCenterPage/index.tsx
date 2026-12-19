@@ -107,29 +107,38 @@ const ApprovalCenterPage: React.FC = () => {
       title: "Yêu cầu / Work Item",
       key: "task_name",
       render: (_: any, record: ApprovalItem) => (
-        <div>
-          <div className="font-semibold text-gray-900">{record.task_name}</div>
-          <div className="text-xs text-gray-500 line-clamp-1">{record.task_description || "Không có mô tả"}</div>
-          {record.incident_id && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <Tag color="volcano" className="font-medium">
-                Sự cố #{record.incident_id}
-              </Tag>
-              {(record.asset_name || record.asset_code) && (
-                <Tag color="cyan">
-                  Máy: {record.asset_name || record.asset_code}
-                </Tag>
-              )}
+        <div className="space-y-1.5">
+          <div>
+            <div className="text-[14px] font-semibold leading-snug text-[#1C1B18]">{record.task_name}</div>
+            <div className="mt-0.5 text-[13px] text-[#575652] line-clamp-1">
+              {record.task_description || "Không có mô tả"}
             </div>
-          )}
+          </div>
           {record.request_note && (
-            <div className="text-xs text-amber-800 bg-amber-50 px-2 py-1 rounded mt-1.5 border border-amber-200">
+            <div className="border-l-2 border-[#0E7C74]/45 bg-[#F5F4F0] px-3 py-1.5 rounded-r-md text-[13px] leading-relaxed text-[#3B3A36]">
               {record.request_note}
             </div>
           )}
-          <div className="mt-1 flex items-center gap-1.5">
-            <Tag color={record.work_item_type === "INCIDENT" ? "red" : "blue"}>{record.work_item_type}</Tag>
-            <Tag color={record.priority === "Urgent" ? "error" : "default"}>{record.priority}</Tag>
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+            {record.incident_id && (
+              <span className="inline-flex items-center rounded-md border border-[#ECC8C4] bg-[#FDF0EE] px-2 py-0.5 text-[12px] font-medium text-[#A6362C]">
+                Sự cố #{record.incident_id}
+              </span>
+            )}
+            {record.incident_id && (record.asset_name || record.asset_code) && (
+              <span className="inline-flex items-center rounded-md border border-[#E6E4DD] bg-[#F5F4F0] px-2 py-0.5 text-[12px] font-medium text-[#4A4945]">
+                Máy: {record.asset_name || record.asset_code}
+              </span>
+            )}
+            <Tag
+              color={record.work_item_type === "INCIDENT" ? "error" : "default"}
+              className="m-0"
+            >
+              {record.work_item_type}
+            </Tag>
+            <Tag color={record.priority === "Urgent" ? "warning" : "default"} className="m-0">
+              {record.priority}
+            </Tag>
           </div>
         </div>
       ),
@@ -138,17 +147,17 @@ const ApprovalCenterPage: React.FC = () => {
       title: "Người đề xuất",
       key: "requester",
       render: (_: any, record: ApprovalItem) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {record.requester_avatar ? (
-            <img src={record.requester_avatar} alt="avatar" className="w-7 h-7 rounded-full object-cover" />
+            <img src={record.requester_avatar} alt="avatar" className="w-8 h-8 rounded-full object-cover border border-[#E6E4DD]" />
           ) : (
-            <div className="w-7 h-7 rounded-full bg-[#0058be] text-white flex items-center justify-center text-xs font-semibold">
+            <div className="w-8 h-8 rounded-full bg-[#E8F3F1] border border-[#C2DFDC] text-[#0E7C74] flex items-center justify-center text-xs font-semibold shrink-0">
               {record.requester_name?.charAt(0) || "U"}
             </div>
           )}
-          <div>
-            <div className="text-sm font-medium text-gray-800">{record.requester_name}</div>
-            <div className="text-xs text-gray-400">{record.requester_email}</div>
+          <div className="min-w-0">
+            <div className="text-[13.5px] font-medium text-[#1C1B18]">{record.requester_name}</div>
+            <div className="text-[12.5px] text-[#575652]">{record.requester_email}</div>
           </div>
         </div>
       ),
@@ -158,8 +167,8 @@ const ApprovalCenterPage: React.FC = () => {
       dataIndex: "created_at",
       key: "created_at",
       render: (val: string) => (
-        <span className="text-xs text-gray-500 flex items-center gap-1">
-          <Clock className="w-3.5 h-3.5" />
+        <span className="text-[13px] text-[#575652] inline-flex items-center gap-1.5 tabular-nums">
+          <Clock className="w-3.5 h-3.5 text-[#73716C]" />
           {new Date(val).toLocaleString("vi-VN")}
         </span>
       ),
@@ -171,17 +180,16 @@ const ApprovalCenterPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <Button
             type="primary"
-            size="small"
+            size="middle"
             icon={<CheckCircle className="w-3.5 h-3.5 inline mr-1" />}
-            className="bg-emerald-600 hover:bg-emerald-700"
             onClick={() => handleOpenDecision(record, "APPROVED")}
           >
             Duyệt
           </Button>
           <Button
-            danger
-            size="small"
+            size="middle"
             icon={<XCircle className="w-3.5 h-3.5 inline mr-1" />}
+            className="!border-[#E6C5C1] !bg-[#FDF5F4] !text-[#A6362C] hover:!border-[#D9A7A1] hover:!bg-[#FAEAE7]"
             onClick={() => handleOpenDecision(record, "REJECTED")}
           >
             Từ chối
@@ -197,8 +205,8 @@ const ApprovalCenterPage: React.FC = () => {
       key: "title",
       render: (_: any, item: WorkItemSummary) => (
         <div>
-          <div className="font-semibold text-gray-900">{item.title}</div>
-          <div className="text-xs text-gray-500 line-clamp-1">{item.description || "Không có mô tả"}</div>
+          <div className="text-[14px] font-semibold text-[#1C1B18]">{item.title}</div>
+          <div className="mt-0.5 text-[13px] text-[#575652] line-clamp-1">{item.description || "Không có mô tả"}</div>
         </div>
       ),
     },
@@ -206,20 +214,20 @@ const ApprovalCenterPage: React.FC = () => {
       title: "Ưu tiên",
       dataIndex: "priority",
       key: "priority",
-      render: (p: string) => <Tag color={p === "Urgent" ? "red" : p === "High" ? "orange" : "blue"}>{p}</Tag>,
+      render: (p: string) => <Tag color={p === "Urgent" ? "error" : p === "High" ? "warning" : "default"}>{p}</Tag>,
     },
     {
       title: "Trạng thái",
       key: "state",
       render: (_: any, item: WorkItemSummary) => (
-        <Tag color={item.state_color || "blue"}>{item.current_state_name || "Đang xử lý"}</Tag>
+        <Tag color={item.state_color || "default"}>{item.current_state_name || "Đang xử lý"}</Tag>
       ),
     },
     {
       title: "Ngày tạo",
       dataIndex: "created_at",
       key: "created_at",
-      render: (v: string) => <span className="text-xs text-gray-500">{new Date(v).toLocaleString("vi-VN")}</span>,
+      render: (v: string) => <span className="text-[13px] text-[#575652] tabular-nums">{new Date(v).toLocaleString("vi-VN")}</span>,
     },
   ];
 
@@ -236,13 +244,13 @@ const ApprovalCenterPage: React.FC = () => {
             ),
             children: (
               <div className="space-y-4">
-                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                  <div className="text-xs font-medium text-amber-800">
+                <div className="flex items-center gap-2.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] px-4 py-3">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-[#0E7C74]" />
+                  <div className="text-[13px] font-medium text-[#575652]">
                     Các đề xuất cấp phát vật tư, tạm ứng và bước nghiệm thu sự cố đều được kiểm tra phân quyền &amp; chống duyệt trùng (409 Conflict) ở máy chủ.
                   </div>
                 </div>
-                <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className="w-full overflow-hidden rounded-xl border border-[#E6E4DD] bg-white">
                   <Table
                     dataSource={approvals}
                     columns={approvalColumns}
@@ -269,14 +277,14 @@ const ApprovalCenterPage: React.FC = () => {
       children: (
         <div className="space-y-4">
           {!canApprove && (
-            <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
-              <div className="text-xs font-medium text-slate-700">
-                Vai trò hiện tại của bạn là <strong className="uppercase">{currentRole}</strong>. Bạn có thể tạo và theo dõi đề xuất của mình; quyền Phê duyệt / Từ chối dành cho Quản lý hoặc Trưởng bộ phận.
+            <div className="flex items-center gap-3 rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] px-4 py-3">
+              <Lock className="h-4 w-4 shrink-0 text-[#575652]" />
+              <div className="text-[13px] font-medium text-[#575652]">
+                Vai trò hiện tại của bạn là <strong className="uppercase text-[#1C1B18]">{currentRole}</strong>. Bạn có thể tạo và theo dõi đề xuất của mình; quyền Phê duyệt / Từ chối dành cho Quản lý hoặc Trưởng bộ phận.
               </div>
             </div>
           )}
-          <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="w-full overflow-hidden rounded-xl border border-[#E6E4DD] bg-white">
             <Table
               dataSource={myRequests}
               columns={requestColumns}
@@ -293,24 +301,24 @@ const ApprovalCenterPage: React.FC = () => {
   ];
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#f4f6f9] font-['Plus_Jakarta_Sans','Inter',sans-serif]">
-      {/* Top Header Bar — đồng bộ với Trang chủ & CMS */}
-      <header className="shrink-0 border-b border-slate-200 bg-white px-6 py-4">
-        <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-4">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#F4F3EF]">
+      {/* Top Header Bar — đồng bộ Flowse 2.0 Warm Minimal */}
+      <header className="shrink-0 border-b border-[#E6E4DD] bg-[#FAF9F7] px-6 py-4 2xl:px-8">
+        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0058be]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C2DFDC] bg-[#E8F3F1] text-[#0E7C74]">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="m-0 text-xl font-extrabold tracking-tight text-slate-900">
+                <h1 className="m-0 text-xl font-bold tracking-tight text-[#1C1B18]">
                   {canApprove ? "Yêu cầu & Trung tâm Phê duyệt" : "Đề xuất & Yêu cầu Nội bộ"}
                 </h1>
-                <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                <span className="rounded-md border border-[#E6E4DD] bg-[#EFECE6] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#575652]">
                   {currentRole}
                 </span>
               </div>
-              <p className="mt-0.5 mb-0 text-xs font-medium text-slate-500">
+              <p className="mt-0.5 mb-0 text-[13px] font-normal text-[#575652]">
                 {canApprove
                   ? "Phê duyệt đề xuất cấp vật tư, yêu cầu nội bộ và theo dõi các phiếu đã gửi."
                   : "Tạo đề xuất cấp thiết bị, vật tư hoặc yêu cầu nội bộ gửi lên Quản lý."}
@@ -324,7 +332,6 @@ const ApprovalCenterPage: React.FC = () => {
             <Button
               type="primary"
               icon={<Plus className="w-4 h-4 inline mr-1" />}
-              className="bg-[#0058be]"
               onClick={() => setCreateRequestOpen(true)}
             >
               Tạo đề xuất mới
@@ -334,8 +341,8 @@ const ApprovalCenterPage: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto px-6 py-5">
-        <div className="mx-auto w-full max-w-[1360px]">
+      <main className="flex-1 overflow-y-auto px-6 py-5 2xl:px-8">
+        <div className="mx-auto w-full max-w-[1680px]">
           <Tabs
             className="w-full"
             defaultActiveKey={canApprove ? "pending" : "my-requests"}
@@ -353,16 +360,15 @@ const ApprovalCenterPage: React.FC = () => {
         okText={decisionType === "APPROVED" ? "Phê duyệt" : "Từ chối"}
         okButtonProps={{
           danger: decisionType === "REJECTED",
-          className: decisionType === "APPROVED" ? "bg-emerald-600 hover:bg-emerald-700" : "",
         }}
       >
         <div className="space-y-4 py-2">
-          <p className="text-sm text-gray-600">
+          <p className="text-[14px] text-[#575652]">
             Bạn đang {decisionType === "APPROVED" ? "phê duyệt" : "từ chối"} yêu cầu:{" "}
-            <span className="font-semibold text-gray-900">{selectedItem?.task_name}</span>
+            <span className="font-semibold text-[#1C1B18]">{selectedItem?.task_name}</span>
           </p>
           {selectedItem?.incident_id && (
-            <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-800">
+            <div className="p-3 rounded-xl bg-[#E8F3F1] border border-[#C2DFDC] text-[13px] text-[#0A625B]">
               <strong>Liên thông sự cố #{selectedItem.incident_id}:</strong>{" "}
               {decisionType === "APPROVED"
                 ? "Hệ thống sẽ tự động chuyển Sự cố về trạng thái Đang khắc phục và bù giờ SLA tương ứng thời gian chờ duyệt."
@@ -370,7 +376,7 @@ const ApprovalCenterPage: React.FC = () => {
             </div>
           )}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-semibold text-[#575652] uppercase tracking-wider mb-1">
               Ghi chú quyết định (tùy chọn)
             </label>
             <Input.TextArea

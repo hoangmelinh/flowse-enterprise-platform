@@ -1,5 +1,5 @@
 import { IWorkItemRepository } from '../../domain/repositories/IWorkItemRepository';
-import { WorkItem, WorkflowTransition, WorkItemType } from '../../domain/entities/workitem';
+import { SpaceTree, WorkActivity, WorkComment, WorkItem, WorkflowTransition, WorkItemType } from '../../domain/entities/workitem';
 import apiClient from '../api/apiClient';
 
 export class WorkItemRepositoryImpl implements IWorkItemRepository {
@@ -75,6 +75,41 @@ export class WorkItemRepositoryImpl implements IWorkItemRepository {
     return this.mapToWorkItem(res.data?.data);
   }
 
+  async getComments(workItemId: number): Promise<WorkComment[]> {
+    const res = await apiClient.get(`/tasks/${workItemId}/comments`);
+    if (!Array.isArray(res.data)) throw new Error('Không đọc được trao đổi');
+    return res.data.map(mapComment);
+  }
+
+  async addComment(workItemId: number, content: string): Promise<WorkComment> {
+    const res = await apiClient.post(`/tasks/${workItemId}/comments`, { content });
+    if (!res.data?.comment_id) throw new Error('Server chưa xác nhận tin nhắn');
+    return mapComment(res.data);
+  }
+
+  async getActivities(workItemId: number): Promise<WorkActivity[]> {
+    const res = await apiClient.get(`/activities/tasks/${workItemId}`, { params: { limit: 20 } });
+    const rows = Array.isArray(res.data) ? res.data : res.data?.data;
+    if (!Array.isArray(rows)) throw new Error('Không đọc được hoạt động');
+    return rows.map((a: any) => ({ id: a.activity_id, userName: a.user_name || a.username || 'Hệ thống', label: a.action_label || a.action, createdAt: a.created_at }));
+  }
+
+  async getSpaces(workspaceId: number): Promise<SpaceTree[]> {
+    // backend trả { status, data: [{ spaceId, name, folders: [{ name, lists }], lists }] }
+    const res = await apiClient.get(`/spaces/workspaces/${workspaceId}`);
+    const rows = res.data?.data;
+    if (!Array.isArray(rows)) throw new Error('Không đọc được không gian');
+    return rows.map((sp: any) => ({
+      id: sp.spaceId,
+      name: sp.name,
+      description: sp.description || undefined,
+      lists: [
+        ...(sp.lists || []).map((l: any) => ({ id: l.list_id, name: l.name })),
+        ...(sp.folders || []).flatMap((f: any) => (f.lists || []).map((l: any) => ({ id: l.list_id, name: l.name, folderName: f.name }))),
+      ],
+    }));
+  }
+
   private mapToWorkItem(item: any): WorkItem {
     return {
       id: item.task_id || item.id,
@@ -117,6 +152,17 @@ export class WorkItemRepositoryImpl implements IWorkItemRepository {
       version: item.version || 1,
       createdAt: item.created_at || '',
       updatedAt: item.updated_at || '',
+      listName: item.list_name || undefined,
+      spaceName: item.space_name || undefined,
+      assigneeNames: item.assignee_names || undefined,
     };
   }
 }
+
+const mapComment = (c: any): WorkComment => ({
+  id: c.comment_id,
+  userId: c.user_id,
+  userName: c.user_name || 'Thành viên',
+  content: c.content || '',
+  createdAt: c.created_at,
+});

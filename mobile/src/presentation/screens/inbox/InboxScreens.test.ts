@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import * as React from 'react';
 import { loadModule } from '../../../../test/loadModule.cjs';
 
-const config = { demo: false };
+const config = { demo: false, apiBaseUrl: 'http://localhost:5001/api/v1' };
 const navigations: unknown[][] = [];
 let state: any;
 let convState: any;
@@ -37,6 +37,7 @@ const { InboxScreen } = loadModule(fileURLToPath(new URL('./InboxScreens.tsx', i
   '../../../core/theme': { space: {}, useColors: () => ({}) },
   '../../../core/constants/routes': routes,
   '../../../core/config': { __esModule: true, default: config },
+  '../../../core/utils/file': loadModule(fileURLToPath(new URL('../../../core/utils/file.ts', import.meta.url))),
   '../../../data/demo/fixtures': fixtures,
   '../../state/authStore': { useAuthStore: () => ({ user: { id: 1 } }) },
   '../../state/useNotifications': { useNotifications: () => state },

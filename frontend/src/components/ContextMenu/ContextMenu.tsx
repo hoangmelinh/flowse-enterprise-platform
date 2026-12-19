@@ -52,7 +52,7 @@ export default function ContextMenu({ x, y, isOpen, onClose, onAction, taskTitle
             style={{ top: y, left: x }}
         >
             {taskTitle && (
-                <div className="mb-0.5 border-b border-[#f0f2f5] px-3 py-1.5 pb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-tertiary)]">
+                <div className="mb-0.5 border-b border-[var(--color-border-light)] px-3 py-1.5 pb-1 text-[11px] font-bold uppercase tracking-[0.04em] text-[var(--color-text-tertiary)]">
                     {taskTitle.length > 30 ? taskTitle.slice(0, 30) + '...' : taskTitle}
                 </div>
             )}
@@ -60,7 +60,7 @@ export default function ContextMenu({ x, y, isOpen, onClose, onAction, taskTitle
                 <div key={item.id}>
                     <button
                         className={`flex w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-3 py-1.75 text-left text-[13px] font-medium transition-colors ${item.danger
-                                ? 'text-[#e74c3c] hover:bg-[#fff5f5] hover:text-[#c0392b]'
+                                ? 'text-[var(--color-error)] hover:bg-[var(--color-error-bg)]'
                                 : 'text-[var(--color-on-surface)] hover:bg-[var(--color-primary-bg)] hover:text-[var(--color-primary)]'
                             }`}
                         onClick={() => { onAction(item.id); onClose(); }}
@@ -69,7 +69,7 @@ export default function ContextMenu({ x, y, isOpen, onClose, onAction, taskTitle
                         <span>{item.label}</span>
                         {item.hasSubmenu && <ArrowRight size={12} className="ml-auto text-[var(--color-text-tertiary)]" />}
                     </button>
-                    {item.divider && <div className="mx-2 my-0.75 h-px bg-[#f0f2f5]" />}
+                    {item.divider && <div className="mx-2 my-0.75 h-px bg-[var(--color-border-light)]" />}
                 </div>
             ))}
         </div>

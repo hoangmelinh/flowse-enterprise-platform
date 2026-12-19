@@ -15,19 +15,19 @@ interface KpiMetricTileProps {
 }
 
 const TONE_DOT: Record<MetricTone, string> = {
-    neutral: 'bg-slate-400',
-    brand: 'bg-[#0058BE]',
-    success: 'bg-[#059669]',
-    warning: 'bg-[#D97706]',
-    danger: 'bg-[#DC2626]',
+    neutral: 'bg-[#8A8A8F]',
+    brand: 'bg-[#0E7C74]',
+    success: 'bg-[#1F7A3E]',
+    warning: 'bg-[#A35A00]',
+    danger: 'bg-[#BF3A2E]',
 };
 
 const TONE_VALUE: Record<MetricTone, string> = {
     neutral: 'text-[var(--text-primary)]',
-    brand: 'text-[#0058BE]',
-    success: 'text-[#059669]',
-    warning: 'text-[#D97706]',
-    danger: 'text-[#DC2626]',
+    brand: 'text-[#0E7C74]',
+    success: 'text-[#1F7A3E]',
+    warning: 'text-[#A35A00]',
+    danger: 'text-[#BF3A2E]',
 };
 
 export const KpiMetricTile: React.FC<KpiMetricTileProps> = ({

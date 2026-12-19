@@ -4,6 +4,7 @@ import {
     getTasksBySprintId,
     createTaskInList,
     updateTask,
+    getTaskById,
     deleteTask,
     getAttachmentsByTask,
     createAttachment,
@@ -52,6 +53,8 @@ export interface TaskData {
     updated_by: number | null;
     updated_at: string;
     deleted_at: string | null;
+    // Phiên bản lúc client đọc; gửi kèm khi sửa để server báo 409 nếu người khác đã sửa trước
+    version?: number;
 }
 
 export interface TaskAssignee {
@@ -200,13 +203,29 @@ export const fetchUpdateTask = createAsyncThunk<
     { task_id: number; updates: Partial<TaskData>; frontendUpdates?: Partial<Task> }
 >(
     'tasks/updateTask',
-    async ({ task_id, updates }, { rejectWithValue }) => {
+    async ({ task_id, updates }, { rejectWithValue, getState }) => {
         try {
-            const response = await updateTask(task_id, updates);
+            const response = await updateTask(task_id, { ...updates, version: knownVersion(getState(), task_id) });
             return response;
-        } catch (error: unknown) { 
-            return rejectWithValue((error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to update task');
+        } catch (error: unknown) {
+            return rejectWithValue((error as Error).message || 'Failed to update task');
         }
+    }
+);
+
+/** Phiên bản của việc mà người dùng đang thấy (danh sách, việc của tôi hoặc chi tiết); không có thì undefined (server ghi như cũ). */
+function knownVersion(root: unknown, task_id: number): number | undefined {
+    const s = (root as { tasks: TasksState }).tasks;
+    const all = [s.selectedTask, ...[...s.listTask, ...s.listTaskByUserId].flatMap((g) => g.tasks)];
+    return (all.find((t) => t?.task_id === task_id) as { version?: number } | undefined)?.version;
+}
+
+/** Sau khi chuyển bước quy trình (server tăng version): lấy lại phiên bản để lần sửa sau không bị báo xung đột nhầm. */
+export const fetchTaskVersion = createAsyncThunk<{ task_id: number; version?: number }, number>(
+    'tasks/fetchTaskVersion',
+    async (task_id) => {
+        const t = (await getTaskById(task_id)) as unknown as { version?: number };
+        return { task_id, version: t.version };
     }
 );
 
@@ -526,6 +545,7 @@ export const tasksSlice = createSlice({
                 status_id: newStatusId,
                 position: updatedTask.position,
                 updated_at: updatedTask.updated_at,
+                version: updatedTask.version,
                 // Enrich status UI fields từ group lookup
                 ...(targetGroup && { status_name: targetGroup.name, status_color: targetGroup.color }),
                 // Giữ các UI field từ frontendUpdates
@@ -569,6 +589,12 @@ export const tasksSlice = createSlice({
         builder.addCase(fetchUpdateTask.rejected, (state, action) => {
             state.isUpdatingTask = false;
             state.errorUpdateTask = action.payload as string;
+        });
+        builder.addCase(fetchTaskVersion.fulfilled, (state, action) => {
+            const { task_id, version } = action.payload;
+            for (const t of [state.selectedTask, ...[...state.listTask, ...state.listTaskByUserId].flatMap((g) => g.tasks)]) {
+                if (t?.task_id === task_id) (t as { version?: number }).version = version;
+            }
         });
 
         // ── Delete Task ──

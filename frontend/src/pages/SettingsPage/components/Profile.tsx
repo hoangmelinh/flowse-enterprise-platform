@@ -77,7 +77,7 @@ export default function Profile() {
                         <div className="h-3 w-24 animate-pulse rounded bg-[var(--color-surface-container-high)]" />
                     </div>
                 </div>
-                <div className="flex max-w-lg flex-col gap-5">
+                <div className="flex w-full max-w-2xl flex-col gap-5">
                     {[1, 2, 3, 4].map((i) => (
                         <div key={i} className="flex flex-col gap-1.5">
                             <div className="h-3.5 w-24 animate-pulse rounded bg-[var(--color-surface-container-high)]" />
@@ -116,7 +116,7 @@ export default function Profile() {
     return (
         <div className="flex flex-col gap-6">
             <div>
-                <h2 className="mb-1 text-h2 font-extrabold text-[var(--color-on-surface)]">{t('profile.title')}</h2>
+                <h2 className="mb-1 text-h2 font-bold text-[var(--color-on-surface)]">{t('profile.title')}</h2>
                 <p className="text-body-sm text-[var(--color-text-tertiary)]">{t('profile.subtitle')}</p>
             </div>
 
@@ -150,12 +150,12 @@ export default function Profile() {
                     </button>
                 </div>
                 <div>
-                    <p className="m-0 text-body font-extrabold text-[var(--color-on-surface)]">{profile.name}</p>
+                    <p className="m-0 text-body font-bold text-[var(--color-on-surface)]">{profile.name}</p>
                     <p className="mt-0.5 text-body-sm text-[var(--color-text-tertiary)]">@{profile.username}</p>
                 </div>
             </div>
 
-            <div className="flex max-w-lg flex-col gap-5">
+            <div className="flex w-full max-w-2xl flex-col gap-5">
                 <div className="flex flex-col gap-1.5">
                     <label htmlFor="profile-name" className="text-caption font-bold text-[var(--color-text-secondary)]">
                         {t('profile.fullName')} <span className="text-red-500">*</span>

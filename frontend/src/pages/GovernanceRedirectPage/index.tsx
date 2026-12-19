@@ -15,19 +15,19 @@ export const GovernanceRedirectPage: React.FC<{ section: string }> = ({ section 
 
   return (
     <div className="flex flex-1 items-center justify-center p-6">
-      <div className="max-w-lg w-full rounded-2xl border border-[#e2e8f0] bg-white p-8 shadow-xs space-y-5 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f0f4ff] text-[#0058be]">
-          {canAccessCms ? <Layers className="h-7 w-7" /> : <ShieldAlert className="h-7 w-7 text-[#d97706]" />}
+      <div className="max-w-lg w-full rounded-2xl border border-[#E6E5E1] bg-white p-8 shadow-xs space-y-5 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E2F1EF] text-[#0E7C74]">
+          {canAccessCms ? <Layers className="h-7 w-7" /> : <ShieldAlert className="h-7 w-7 text-[#A35A00]" />}
         </div>
 
         <div className="space-y-2">
-          <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+          <span className="inline-block rounded-full bg-[#EFEFEC] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#66666B]">
             Phân tách cụm Workspace &amp; CMS Quản trị
           </span>
-          <h1 className="text-xl font-extrabold text-[#141b2b]">
+          <h1 className="text-xl font-extrabold text-[#141414]">
             {section} đã được chuyển sang Cổng Quản trị CMS
           </h1>
-          <p className="text-sm text-[#5f6368] leading-relaxed">
+          <p className="text-sm text-[#66666B] leading-relaxed">
             Theo kiến trúc phân quyền riêng biệt, <strong>Workspace Web (:5173)</strong> phục vụ thực thi công việc và cộng tác đội nhóm, còn các chức năng quản trị thiết bị, mẫu checklist, quy trình và phân tích điều hành nằm tại cụm <strong>CMS Admin Console (:5174)</strong>.
           </p>
         </div>
@@ -39,7 +39,7 @@ export const GovernanceRedirectPage: React.FC<{ section: string }> = ({ section 
           {canAccessCms ? (
             <Button
               type="primary"
-              className="bg-[#0058be]"
+              className="bg-[#0E7C74] hover:bg-[#0A5E58]"
               icon={<ExternalLink className="w-4 h-4 inline mr-1" />}
               onClick={() => window.open(cmsHref, "_blank", "noopener,noreferrer")}
             >

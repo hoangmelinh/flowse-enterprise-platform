@@ -26,7 +26,7 @@ class Asset {
     }
 
     if (user?.user_id) {
-      const accessibleDeptIds = await Department.getAccessibleDepartmentIds(user.user_id, null, workspaceId);
+      const accessibleDeptIds = await Department.getAssetScopeDepartmentIds(user.user_id, null, workspaceId);
       if (accessibleDeptIds !== null) {
         values.push(accessibleDeptIds);
         conditions.push(`(a.department_id = ANY($${values.length}::int[]) OR a.department_id IS NULL)`);

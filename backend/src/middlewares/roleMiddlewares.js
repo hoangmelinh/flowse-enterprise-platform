@@ -54,6 +54,7 @@ export const requirePermission = (requiredPermission, options = {}) => async (re
 import pool from '../config/connect.js';
 import Department from '../models/Department.js';
 import { getWorkspaceRolesForTask } from '../models/Permission.js';
+import WorkflowEngine from '../core/WorkflowEngine.js';
 
 /** Chỉ thành viên workspace chứa việc mới đi tiếp (xem, thêm ảnh, mở lại...). 404 nếu không có việc. */
 export const requireTaskMember = (getTaskId) => async (req, res, next) => {
@@ -64,6 +65,20 @@ export const requireTaskMember = (getTaskId) => async (req, res, next) => {
         return res.status(403).json({ message: 'Forbidden: Dữ liệu không thuộc nơi làm việc của bạn.' });
     } catch (error) {
         console.error('[requireTaskMember] Error:', error);
+        return res.status(500).json({ message: 'Lỗi server khi kiểm tra quyền truy cập.' });
+    }
+};
+
+/** Chỉ người có vai trò theo ngữ cảnh của việc (được giao, người báo, quản lý phòng ban...) mới đi tiếp. */
+export const requireTaskRoles = (getTaskId, roles, message) => async (req, res, next) => {
+    try {
+        const taskId = await getTaskId(req);
+        if (!taskId) return res.status(404).json({ message: 'Không tìm thấy dữ liệu.' });
+        const mine = await WorkflowEngine.getUserRolesForTask(req.user.user_id, taskId);
+        if (mine.some((r) => r === 'admin' || roles.includes(r))) return next();
+        return res.status(403).json({ message: mine.length ? message : 'Forbidden: Dữ liệu không thuộc nơi làm việc của bạn.' });
+    } catch (error) {
+        console.error('[requireTaskRoles] Error:', error);
         return res.status(500).json({ message: 'Lỗi server khi kiểm tra quyền truy cập.' });
     }
 };

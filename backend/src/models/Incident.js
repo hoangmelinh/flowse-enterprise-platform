@@ -27,7 +27,7 @@ class Incident {
     )`;
 
     // Xác định quyền hạn và phạm vi phòng ban/phân xưởng (Resource Scope)
-    const accessibleDeptIds = await Department.getAccessibleDepartmentIds(user.user_id, user.role, workspaceId);
+    const accessibleDeptIds = await Department.getAssetScopeDepartmentIds(user.user_id, user.role, workspaceId);
 
     // Nếu không phải Admin (accessibleDeptIds !== null) -> Áp dụng cô lập dữ liệu theo phân xưởng
     if (accessibleDeptIds !== null) {
@@ -198,9 +198,18 @@ class Incident {
 
       // Tìm department_id từ asset nếu có
       let resolvedDeptId = null;
+      let assetCode = null;
       if (asset_id) {
-        const aRes = await client.query(`SELECT department_id FROM assets WHERE asset_id = $1`, [asset_id]);
-        resolvedDeptId = aRes.rows[0]?.department_id || null;
+        // Thiết bị phải cùng công ty với danh sách nhận sự cố, không báo được cho máy của nơi khác
+        const aRes = await client.query(
+          `SELECT a.department_id, a.asset_code FROM assets a
+           WHERE a.asset_id = $1
+             AND a.workspace_id = (SELECT sp.workspace_id FROM lists l JOIN spaces sp ON sp.space_id = l.space_id WHERE l.list_id = $2)`,
+          [asset_id, targetListId]
+        );
+        if (!aRes.rows[0]) throw new AppError("Thiết bị không thuộc nơi làm việc của bạn", 403, "FORBIDDEN");
+        resolvedDeptId = aRes.rows[0].department_id || null;
+        assetCode = aRes.rows[0].asset_code;
       }
 
       // 1. Tạo Work Item trong bảng tasks
@@ -265,6 +274,7 @@ class Incident {
         incidentId: incident.incident_id,
         taskId: task.task_id,
         taskName: task.name || title,
+        assetCode,
         severity,
         type: "INCIDENT_REPORTED",
         priority: severity === "CRITICAL" ? "URGENT" : severity === "HIGH" ? "HIGH" : "NORMAL",
@@ -539,6 +549,15 @@ class Incident {
       );
       if (incRes.rows.length === 0) throw new Error("Không tìm thấy sự cố");
       const incident = incRes.rows[0];
+
+      // Người được giao phải là thành viên nơi làm việc chứa sự cố
+      const memberRes = await client.query(
+        `SELECT 1 FROM tasks t JOIN lists l ON l.list_id = t.list_id JOIN spaces sp ON sp.space_id = l.space_id
+         JOIN workspace_members wm ON wm.workspace_id = sp.workspace_id AND wm.user_id = $2 AND wm.deleted_at IS NULL
+         WHERE t.task_id = $1`,
+        [incident.task_id, technicianId]
+      );
+      if (!memberRes.rows[0]) throw new AppError("Người được giao không thuộc nơi làm việc này", 400, "INVALID_ASSIGNEE");
 
       // 1. Gán kỹ thuật viên vào task_assigns
       await client.query(

@@ -1,6 +1,7 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    # pgvector để Flowse AI (RAG) tìm theo nghĩa bằng chỉ mục HNSW. Volume cũ từ postgres:16-alpine: dump trước, đổi xong chạy REINDEX DATABASE (khác thư viện sắp xếp chữ)
+    image: pgvector/pgvector:pg16
     container_name: flowse_postgres
     restart: unless-stopped
     environment:
@@ -62,6 +63,8 @@ services:
       - "${BACKEND_PORT:-5001}:5001"
     volumes:
       - uploads_data:/app/uploads
+      # Model embedding (~120MB) tải một lần, giữ qua các lần dựng lại container
+      - models_data:/app/.models
     depends_on:
       postgres:
         condition: service_healthy
@@ -104,3 +107,4 @@ volumes:
   postgres_data:
   redis_data:
   uploads_data:
+  models_data:

@@ -1,0 +1,535 @@
+/* Scope page-level tweaks strictly to Flowse's landing view without duplicating system tokens. */
+body:has(.fl-landing) #root,
+.fl-landing {
+  display: contents;
+  font-family: var(--font-text);
+}
+
+/* Prevent Tailwind CSS v4 .start-N utilities (inset-inline-start) from shifting CSS Grid split columns. */
+.fl-landing :is(.start-1, .start-2, .start-3, .start-4, .start-5, .start-6, .start-7, .start-8, .start-9, .start-10) {
+  inset-inline-start: auto;
+}
+
+/* Guarantee WCAG AA+ contrast for inline links and keyboard focus rings over Vite-injected styles. */
+.fl-landing .link {
+  color: var(--ink);
+}
+
+.fl-landing :is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.fl-landing .dg {
+  --dg-ink: #141414;
+  --dg-muted: #262d24;
+}
+
+.fl-landing .nav__menu .panel {
+  --p-h: 196px;
+}
+
+/* Hero Collage: window cut cleanly at right/bottom inside lit gradient-mesh frame */
+.fl-landing .hero__art {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--ground-bg, #cdd6c6);
+  --fx-bg: var(--ground-bg, #cdd6c6);
+  --fx-surface: var(--ground-surface, #dce3d6);
+  --fx-ink: var(--ground-ink, #262d24);
+  --fx-accent: var(--p-accent, #0b6861);
+}
+
+.fl-landing .hero__art > .fx-canvas {
+  z-index: 0;
+}
+
+.fl-landing .hero__art > .ly-piece {
+  position: absolute;
+  z-index: 1;
+}
+
+.fl-landing .hero__art > .ly-piece--main {
+  width: calc(100% - var(--s-8) + var(--ly-cut, 28px));
+  height: auto;
+}
+
+.fl-landing .hero__art .ly-piece--main .ui-win {
+  width: 100%;
+  max-width: none;
+}
+
+.fl-landing .hero__art .ly-piece--main .ui-win__main {
+  padding-right: var(--ly-cut-room, 48px);
+}
+
+.fl-landing .hero__art .ly-piece--main .ui-win__cols,
+.fl-landing .hero__art .ly-piece--main .ui-win__row {
+  grid-template-columns: 24px 84px minmax(0, 1fr) 108px;
+}
+
+.fl-landing .hero__art > .ly-piece--note {
+  left: var(--s-6);
+  bottom: var(--s-6);
+  width: 316px;
+  z-index: 2;
+  padding: 14px 16px;
+}
+
+.fl-hero-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+.fl-hero-card__title {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--u-ink);
+}
+
+.fl-hero-card__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--u-line);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--u-text-2);
+}
+
+.fl-hero-card__badge {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--u-tint);
+  color: var(--u-accent-text);
+}
+
+.fl-hero-card__badge.is-warn {
+  background: #fdf0dc;
+  color: #8a5300;
+}
+
+@media (max-width: 1023px) {
+  .fl-landing .hero__art > .ly-piece--note {
+    left: var(--s-4);
+    bottom: var(--s-4);
+    width: 280px;
+  }
+}
+
+@media (max-width: 639px) {
+  .fl-landing .hero__text > * + * {
+    margin-top: var(--s-4);
+  }
+  .fl-landing .hero__text > .btn-row {
+    margin-top: var(--s-5);
+  }
+  .fl-landing .hero__art {
+    min-height: 190px;
+    margin-top: var(--s-5);
+  }
+  .fl-landing .hero__art > .ly-piece--main {
+    left: var(--s-4);
+    top: var(--s-4);
+    width: calc(100% - var(--s-4) + var(--ly-cut, 28px));
+  }
+  .fl-landing .hero__art .ui-win__side {
+    display: none;
+  }
+  .fl-landing .hero__art .ui-win__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Section 2: App Frame recipe from references/sections-library.md */
+.fl-landing .app.ui {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-top: var(--s-7);
+  background: var(--u-bg);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-r);
+  box-shadow: var(--u-shadow);
+  overflow: hidden;
+  min-height: 460px;
+  --u-bg: var(--p-surface);
+  --u-surface: #f6f6f4;
+  --u-ink: var(--p-ink);
+  --u-muted: var(--p-muted);
+  --u-accent: var(--p-accent);
+  --u-accent-ink: var(--p-accent-ink);
+  --ui-font: var(--font-text);
+  --ui-mono: var(--font-mono);
+}
+
+.fl-landing .app > .app__pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fl-landing .app > .app__pane + .app__pane {
+  border-left: 1px solid var(--u-line);
+}
+
+.fl-landing .app > .app__pane > .ui-panel {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.fl-landing .app > .app__pane::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 64px;
+  background: linear-gradient(transparent, var(--u-bg));
+  pointer-events: none;
+}
+
+.fl-landing .app .ui-win__body {
+  grid-template-columns: 140px 1fr;
+}
+
+.fl-landing .app .ui-win__cols,
+.fl-landing .app .ui-win__row {
+  grid-template-columns: 24px 82px minmax(0, 1fr) 92px;
+}
+
+.fl-landing .app .ui-chat__body {
+  min-height: 360px;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .fl-landing .app.ui {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+  .fl-landing .app .ui-win__side {
+    display: none;
+  }
+  .fl-landing .app .ui-win__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .fl-landing .app.ui {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 540px;
+  }
+  .fl-landing .app > .app__pane--list {
+    max-height: 252px;
+  }
+  .fl-landing .app > .app__pane--list::after {
+    display: none;
+  }
+  .fl-landing .app .ui-win__side {
+    display: none;
+  }
+  .fl-landing .app .ui-win__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fl-landing .app > .app__pane + .app__pane {
+    border-left: 0;
+    border-top: 1px solid var(--u-line);
+  }
+}
+
+@media (max-width: 639px) {
+  .fl-landing .app.ui {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 440px;
+  }
+  .fl-landing .app > .app__pane--list {
+    display: none;
+  }
+  .fl-landing .app > .app__pane + .app__pane {
+    border-top: 0;
+  }
+}
+
+/* Section 3: features-2x2 panel height */
+#tinh-nang .panel {
+  --p-h: 336px;
+}
+
+@media (max-width: 639px) {
+  #tinh-nang .section-head {
+    margin-bottom: var(--s-4);
+  }
+  #tinh-nang .card {
+    --c-pad: 16px;
+  }
+  #tinh-nang .card > .panel {
+    margin-top: 16px;
+  }
+  #tinh-nang .panel {
+    --p-h: 140px;
+  }
+  #tinh-nang .stage {
+    --fade-h: 40px;
+  }
+}
+
+/* Section 4: word-highlight keeps standard top-aligned rhythm */
+.fl-statement > .wrap {
+  display: grid;
+  gap: var(--s-5);
+  align-content: start;
+}
+
+.fl-statement__facts {
+  margin-top: var(--s-7);
+}
+
+/* Section 5: tabs-tour fixed frame height and panel copy spacing */
+.fl-tour-panels {
+  margin-top: var(--s-6);
+}
+
+.fl-tour-panel {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+
+.fl-tour-panel[hidden] {
+  display: none;
+}
+
+.fl-tour-panel p {
+  color: var(--ink);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  max-width: 48ch;
+  margin: 0;
+}
+
+.fl-tour-frame {
+  --ratio: 0px;
+  min-height: clamp(480px, var(--ly-fit, calc(100svh - 192px)), 1080px);
+  padding: 0;
+  border-color: var(--line);
+}
+
+.fl-tour-frame > .stage {
+  position: absolute;
+  inset: 0;
+  background-color: var(--ground-bg, #cdd6c6);
+  background-image:
+    radial-gradient(70% 90% at 12% 0%, color-mix(in oklab, var(--ground-surface, #dce3d6) 92%, white), transparent 70%),
+    radial-gradient(60% 80% at 100% 100%, color-mix(in oklab, var(--ground-accent, #6c8e63) 34%, var(--ground-bg, #cdd6c6)), transparent 72%);
+}
+
+@media (max-width: 1023px) {
+  .fl-tour-frame {
+    margin-top: var(--s-7);
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 639px) {
+  .fl-tour-frame {
+    min-height: 320px;
+  }
+}
+
+/* Section 6: FAQ sync architecture spec card beside open questions */
+.fl-faq-spec {
+  width: 100%;
+  margin-top: var(--s-4);
+  padding: 18px 20px;
+  background: var(--p-surface);
+}
+
+.fl-faq-spec__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--u-line);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.fl-faq-spec__row:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.fl-faq-spec__row:last-of-type {
+  padding-bottom: 0;
+}
+
+.fl-faq-spec__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--u-ink);
+}
+
+.fl-faq-spec__id img {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.fl-faq-spec__val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--u-muted);
+}
+
+/* Footer dark primary CTA shares exact button fill & ink token */
+.fl-landing .footer--dark .btn--primary {
+  background: var(--p-inv-action);
+  color: var(--p-inv-action-ink);
+}
+
+.fl-landing .footer--dark .btn--primary:hover {
+  background: color-mix(in oklab, var(--p-inv-action) 86%, white);
+}
+
+.fl-landing .footer--dark .nav__logo {
+  font-size: 36px;
+}
+
+@media (max-width: 639px) {
+  .fl-landing .footer--dark .nav__logo {
+    font-size: 28px;
+  }
+}
+
+/* Large / 24-inch desktop (1920x1080 & 2560x1440) proportional container & section fill */
+@media (min-width: 1024px) {
+  .fl-landing #faq .grid--top {
+    align-items: stretch;
+    min-height: clamp(600px, calc(var(--ly-fit, 708px) * 0.78), 880px);
+  }
+  .fl-landing #faq .split-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--s-6, 48px);
+    height: auto;
+    align-self: start;
+    position: sticky;
+    top: 112px;
+  }
+  .fl-landing #faq .faq {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .fl-landing #faq .faq__item {
+    padding-block: clamp(16px, 2svh, 28px);
+  }
+}
+
+@media (min-width: 1680px) {
+  .fl-landing {
+    --gut: 96px;
+    --container: min(1480px, calc(100vw - 2 * var(--gut)));
+  }
+  .fl-landing #tinh-nang .panel {
+    --p-h: clamp(336px, 34svh, 460px);
+  }
+  .fl-landing .hero__art > .ly-piece--main {
+    top: clamp(32px, 5svh, 72px);
+  }
+  .fl-landing .hero__art .ly-piece--main .ui-win__row {
+    padding-block: clamp(10px, 1.3svh, 16px);
+  }
+}
+
+@media (min-width: 2200px) {
+  .fl-landing {
+    --gut: 120px;
+    --container: min(1680px, calc(100vw - 2 * var(--gut)));
+  }
+}
+
+/* Mục "Vấn đề": nỗi đau ở trên, cách Flowse giải quyết tách bằng một đường kẻ ở đáy thẻ */
+.fl-problems {
+  margin-top: var(--s-7);
+}
+.fl-problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.fl-problem > .t-label {
+  margin: 0;
+}
+.fl-problem__fix {
+  margin-top: auto !important;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+  color: var(--ink) !important;
+}
+.fl-problem__fix strong {
+  color: var(--accent, #0e7c74);
+}
+
+/* Mục "Trợ lý AI": danh sách khả năng bên trái, cửa sổ chat có nguồn bên phải */
+.fl-ai-list {
+  list-style: none;
+  margin: var(--s-6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-5);
+}
+.fl-ai-list li {
+  padding-left: var(--s-5);
+  border-left: 2px solid var(--accent, #0e7c74);
+}
+.fl-ai-list h3 {
+  margin: 0 0 4px;
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+.fl-ai-list p {
+  margin: 0;
+  max-width: 52ch;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Scroll reveal (LandingPage useScrollReveal). Uses `translate`, not `transform`, so card hover lifts still work. */
+.fl-landing .fl-rv:not(.is-in) { opacity: 0; }
+.fl-landing .fl-rv.is-in {
+  animation: fl-rv-in 720ms cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(var(--rv-i, 0) * 90ms);
+}
+@keyframes fl-rv-in {
+  from { opacity: 0; translate: 0 28px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-landing .fl-rv:not(.is-in) { opacity: 1; }
+  .fl-landing .fl-rv.is-in { animation: none; }
+}
+
+/* 6 FAQ answers outgrow one short screen (system.css fixes sections at 100svh): let #faq grow instead of sliding under the footer */
+.fl-landing #faq { height: auto; min-height: 100svh; }

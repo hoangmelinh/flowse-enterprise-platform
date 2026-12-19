@@ -22,6 +22,22 @@ import type { MenuEntry } from '../../types';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 import { fetchSprintsBySpace } from '@/store/modules/sprints';
 
+const toSoftSpaceBadgeStyle = (color?: string) => {
+    const hex = typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color.trim()) ? color.trim() : null;
+    if (hex) {
+        return {
+            color: hex,
+            backgroundColor: `${hex}16`,
+            borderColor: `${hex}36`,
+        };
+    }
+    return {
+        color: '#0E7C74',
+        backgroundColor: '#E8F3F1',
+        borderColor: '#C2DFDC',
+    };
+};
+
 export const SpaceNode = ({ space }: { space: SpaceItem }) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -93,8 +109,8 @@ export const SpaceNode = ({ space }: { space: SpaceItem }) => {
         <div className="mb-0.5 min-w-0">
             <div
                 className={`group flex min-w-0 cursor-pointer select-none items-center gap-2 overflow-hidden rounded-md px-2 py-1.5 text-[13px] font-semibold transition-all ${isSpaceActive
-                        ? 'bg-[#eff6ff] text-[#0058be]'
-                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                        ? 'bg-[var(--color-primary-bg)] text-[var(--color-primary)]'
+                        : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-subtle)]'
                     }`}
                 onClick={() => {
                     navigate(`/space/${space.id}`);
@@ -111,23 +127,23 @@ export const SpaceNode = ({ space }: { space: SpaceItem }) => {
                     }}
                 >
                     {expanded ? (
-                        <ChevronDown size={14} className="text-[#6b6f76]" />
+                        <ChevronDown size={14} className="text-[var(--color-text-secondary)]" />
                     ) : (
-                        <ChevronRight size={14} className="text-[#6b6f76]" />
+                        <ChevronRight size={14} className="text-[var(--color-text-secondary)]" />
                     )}
                 </span>
                 <span
-                    className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
-                    style={{ backgroundColor: space.color }}
+                    className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md border text-[11px] font-bold"
+                    style={toSoftSpaceBadgeStyle(space.color)}
                 >
-                    {initial ? initial : <FileText size={12} color="#fff" />}
+                    {initial ? initial : <FileText size={12} />}
                 </span>
 
                 <span className="flex-1 truncate">{space.name}</span>
 
                 <div className="ml-auto hidden items-center gap-0.5 group-hover:flex">
                     <span
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9] hover:text-[var(--color-inverse-surface)] transition-all"
+                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-container)] hover:text-[var(--color-on-surface)] transition-all"
                         onClick={(e) => {
                             e.stopPropagation();
                             setCreateMenuPos(null);
@@ -137,7 +153,7 @@ export const SpaceNode = ({ space }: { space: SpaceItem }) => {
                         <MoreHorizontal size={15} />
                     </span>
                     <span
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9] hover:text-[#1a73e8] transition-all"
+                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-container)] hover:text-[var(--color-primary)] transition-all"
                         onClick={(e) => {
                             e.stopPropagation();
                             setSettingsMenu(null);

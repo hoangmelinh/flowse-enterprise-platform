@@ -144,6 +144,11 @@ export const useRealtimeSync = () => {
       void client.invalidateQueries({ queryKey: ['notifications', userId] });
     };
 
+    // Sự cố mới / đổi trạng thái: tải lại danh sách sự cố (server đã chỉ gửi cho người được xem sự cố đó)
+    const onIncident = () => {
+      void client.invalidateQueries({ queryKey: ['incidents'] });
+    };
+
     setConnected(socket.connected);
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
@@ -152,6 +157,8 @@ export const useRealtimeSync = () => {
     socket.on('CONVERSATION_UPDATED', onConversationUpdated);
     socket.on('NOTIFICATION_PUSH', onNotification);
     socket.on('NEW_NOTIFICATION', onNotification);
+    socket.on('INCIDENT_CREATED', onIncident);
+    socket.on('WORKFLOW_TRANSITIONED', onIncident);
 
     return () => {
       socket.off('connect', onConnect);
@@ -161,6 +168,8 @@ export const useRealtimeSync = () => {
       socket.off('CONVERSATION_UPDATED', onConversationUpdated);
       socket.off('NOTIFICATION_PUSH', onNotification);
       socket.off('NEW_NOTIFICATION', onNotification);
+      socket.off('INCIDENT_CREATED', onIncident);
+      socket.off('WORKFLOW_TRANSITIONED', onIncident);
     };
   }, [client, token, userId, workspaceId]);
 

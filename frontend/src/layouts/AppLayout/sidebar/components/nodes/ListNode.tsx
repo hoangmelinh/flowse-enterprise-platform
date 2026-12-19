@@ -71,18 +71,18 @@ export const ListNode = ({
     return (
         <div
             className={`group relative flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.25 text-[12.5px] transition-all ${
-                isActive ? 'bg-[#e8f0fe] text-[#1a73e8] font-semibold' : 'text-[var(--color-inverse-surface)] hover:bg-[#f3f4f8]'
+                isActive ? 'bg-[var(--color-primary-bg)] text-[var(--color-primary)] font-semibold' : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-subtle)]'
             }`}
             onClick={() => navigate(`/space/${spaceId}/list/${list.id}`)}
         >
-            <ListTodo size={14} className="shrink-0 text-[#6b6f76]" />
+            <ListTodo size={14} className={`shrink-0 ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)]'}`} />
             <span className="min-w-0 flex-1 truncate">{list.name}</span>
             {list.count !== undefined && list.count > 0 && (
-                <span className="shrink-0 text-[11px] text-[#9b9ea4] font-medium">{list.count}</span>
+                <span className="shrink-0 text-[11px] text-[var(--color-text-tertiary)] font-medium">{list.count}</span>
             )}
             <div className="ml-auto hidden shrink-0 items-center gap-0.5 group-hover:flex">
                 <span
-                    className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9] hover:text-[var(--color-inverse-surface)] transition-all"
+                    className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-container)] hover:text-[var(--color-on-surface)] transition-all"
                     onClick={(e) => {
                         e.stopPropagation();
                         setListCreateMenu(null);
@@ -92,7 +92,7 @@ export const ListNode = ({
                     <MoreHorizontal size={14} />
                 </span>
                 <span
-                    className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[#6b6f76] hover:bg-[#e2e4e9] hover:text-[#1a73e8] transition-all"
+                    className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-container)] hover:text-[var(--color-primary)] transition-all"
                     onClick={(e) => {
                         e.stopPropagation();
                         setListMenu(null);

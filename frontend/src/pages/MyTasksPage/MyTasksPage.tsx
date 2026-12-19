@@ -153,7 +153,7 @@ export default function MyTasksPage() {
 
         // Call API if there are valid fields to update
         if (Object.keys(apiPayload).length > 0) {
-            dispatch(fetchUpdateTask({ task_id: taskId, updates: apiPayload }));
+            dispatch(fetchUpdateTask({ task_id: taskId, updates: apiPayload })).unwrap().catch(() => dispatch(fetchTasksForUser()));
         }
 
         // Optimistic UI update for selectedTask

@@ -6,6 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../../hooks';
 import * as msgApi from '../../api/messages';
 import { uploadFile } from '../../api/upload';
+import { getFileUrl } from '../../utils/imageUrl';
+
+// Tệp lưu là "<thời điểm>-<16 ký tự ngẫu nhiên>-<tên gốc>"; khi hiện chỉ giữ tên gốc
+const displayFileName = (name?: string | null) => (name || 'Tệp đính kèm').replace(/^\d+-[0-9a-f]{16}-/, '');
 import type { ConversationData, MessageData } from '../../api/messages';
 import { fetchWorkspaceMembers } from '../../store/modules/workspaces';
 import { useAppDispatch } from '../../hooks';
@@ -300,17 +304,18 @@ export default function InboxPage() {
                                                 <div className="mt-2">
                                                     {(() => {
                                                         const isExternal = msg.file_url.startsWith('http');
-                                                        const fileUrl = isExternal ? msg.file_url : `http://localhost:5001${msg.file_url}`;
+                                                        // /uploads cần đăng nhập: getFileUrl gắn địa chỉ backend và token (link mở tab mới không gửi được header)
+                                                        const fileUrl = isExternal ? msg.file_url : getFileUrl(msg.file_url);
                                                         const isImage = msg.file_type?.startsWith('image/') && !isExternal; 
                                                         
                                                         return isImage ? (
                                                             <a href={fileUrl} target="_blank" rel="noreferrer">
-                                                                <img src={fileUrl} alt={msg.file_name || 'image'} className="max-w-[300px] max-h-[250px] object-cover rounded-lg border border-[var(--color-surface-container-highest)]" />
+                                                                <img src={fileUrl} alt={displayFileName(msg.file_name)} className="max-w-[300px] max-h-[250px] object-cover rounded-lg border border-[var(--color-surface-container-highest)]" />
                                                             </a>
                                                         ) : (
                                                             <a href={fileUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 w-max rounded-lg border border-[var(--color-surface-container-highest)] bg-[var(--color-surface-container-low)] px-3 py-2 text-[var(--color-primary)] hover:bg-[var(--color-primary-bg)] no-underline">
                                                                 {isExternal ? <Cloud size={18} /> : <FileText size={18} />}
-                                                                <span className="text-body-sm font-semibold max-w-[200px] truncate">{msg.file_name}</span>
+                                                                <span className="text-body-sm font-semibold max-w-[260px] truncate" title={displayFileName(msg.file_name)}>{displayFileName(msg.file_name)}</span>
                                                             </a>
                                                         );
                                                     })()}

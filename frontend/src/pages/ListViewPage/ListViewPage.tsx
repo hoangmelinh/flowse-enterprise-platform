@@ -99,7 +99,9 @@ export default function ListViewPage() {
         if (updates.position !== undefined) apiPayload.position = updates.position;
 
         if (Object.keys(apiPayload).length > 0) {
-            dispatch(fetchUpdateTask({ task_id: taskId, updates: apiPayload, frontendUpdates: updates }));
+            // Server từ chối (403 vượt quy trình, 409 người khác vừa sửa): tải lại để thẻ về đúng chỗ
+            dispatch(fetchUpdateTask({ task_id: taskId, updates: apiPayload, frontendUpdates: updates }))
+                .unwrap().catch(() => dispatch(fetchTasksForList(Number(listId))));
         }
     }, [dispatch, groups]);
 
@@ -221,7 +223,7 @@ export default function ListViewPage() {
 
     return (
         <TaskViewContext.Provider value={contextValue}>
-            <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)]" style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}>
+            <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)]" style={{ fontFamily: "'Be Vietnam Pro', system-ui, sans-serif" }}>
 
                 <PageHeader
                     parentSpace={parentSpace}
