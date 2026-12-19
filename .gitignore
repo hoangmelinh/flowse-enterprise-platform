@@ -41,6 +41,10 @@ graphify-out/
 # Skill cho AI agent (cài bằng npx skills), không commit
 .agents/
 skills-lock.json
+.taste-skill/
+frontend/.taste-skill/
 
 # Kế hoạch và kịch bản làm việc cá nhân, không đưa lên GitHub
 tasks/
+# Model embedding của Flowse AI (tải tự động)
+backend/.models/

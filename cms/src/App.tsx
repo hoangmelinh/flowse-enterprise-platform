@@ -10,6 +10,7 @@ import AssetsRegistryPage from '@/pages/AssetsRegistryPage';
 import InspectionsAdminPage from '@/pages/InspectionsAdminPage';
 import WorkflowsSlaPage from '@/pages/WorkflowsSlaPage';
 import AuditSyncPage from '@/pages/AuditSyncPage';
+import KnowledgeBasePage from '@/pages/KnowledgeBasePage';
 import WorkspaceSettingsPage from '@/pages/WorkspaceSettingsPage';
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
                         <Route path="inspections" element={<InspectionsAdminPage />} />
                         <Route path="workflows-sla" element={<WorkflowsSlaPage />} />
                         <Route path="audit-sync" element={<AuditSyncPage />} />
+                        <Route path="knowledge" element={<KnowledgeBasePage />} />
                         <Route
                             path="workspace-settings"
                             element={

@@ -19,7 +19,7 @@ test('báo sửa xong: thiếu nguyên nhân thì 400, đủ thì lưu vào sự
   const inc = await makeIncident(WS.A.id, U.memberA.id);
   const task = (await sql('UPDATE incidents SET asset_id = $1 WHERE incident_id = $2 RETURNING task_id', [asset, inc])).rows[0].task_id;
   await sql('UPDATE tasks SET workflow_id = $1, current_state_id = $2 WHERE task_id = $3', [wf, state.IN_PROGRESS, task]);
-  const done = (metadata) => api('POST', `/workflows/tasks/${task}/transition`, { as: U.managerA, body: { toStateId: state.RESOLVED, metadata } });
+  const done = (metadata) => api('POST', `/workflows/tasks/${task}/transition`, { as: U.managerA, body: { toStateId: state.WAITING_VERIFY, metadata: { evidence_urls: ['/uploads/sau-sua.webp'], ...metadata } } });
 
   const missing = await done({ root_cause: '   ', resolution: 'Thay vòng bi' });
   assert.equal(missing.status, 400, JSON.stringify(missing.body));

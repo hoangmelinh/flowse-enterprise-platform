@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Alert, Button, Form, Input } from 'antd';
-import { ArrowRight, ExternalLink, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ExternalLink, Lock, Mail } from 'lucide-react';
+import { FlowseLogo } from '@/components/FlowseLogo';
 import { useCmsAuth } from '@/context/CmsAuthContext';
 import { getApiErrorMessage } from '@/utils/error';
 
@@ -33,17 +34,17 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-4 font-['Plus_Jakarta_Sans','Inter',sans-serif]">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="flex min-h-screen items-center justify-center bg-[#F4F3EF] p-4">
+            <div className="w-full max-w-md rounded-2xl border border-[#E6E4DD] bg-white p-8 shadow-xs">
                 <div className="mb-6 flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0058be] text-white shadow-xs">
-                        <ShieldCheck size={22} />
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#F4F3EF]">
+                        <FlowseLogo size={32} />
                     </div>
                     <div>
-                        <h1 className="m-0 text-xl font-extrabold tracking-tight text-slate-900">
+                        <h1 className="m-0 text-xl font-bold tracking-tight text-[#1C1B18]">
                             Flowse CMS Quản trị
                         </h1>
-                        <p className="m-0 text-xs font-medium text-slate-500">
+                        <p className="m-0 text-[13px] font-normal text-[#575652]">
                             Cổng quản trị độc lập cho Admin & Trưởng bộ phận (:5174)
                         </p>
                     </div>
@@ -66,7 +67,7 @@ export default function LoginPage() {
                     >
                         <Input
                             size="large"
-                            prefix={<Mail size={15} className="text-slate-400" />}
+                            prefix={<Mail size={15} className="text-[#8A8A8F]" />}
                             placeholder="quantri@anphat.vn"
                             autoComplete="email"
                         />
@@ -79,7 +80,7 @@ export default function LoginPage() {
                     >
                         <Input.Password
                             size="large"
-                            prefix={<Lock size={15} className="text-slate-400" />}
+                            prefix={<Lock size={15} className="text-[#8A8A8F]" />}
                             placeholder="••••••••"
                             autoComplete="current-password"
                         />
@@ -99,11 +100,11 @@ export default function LoginPage() {
                     </Button>
                 </Form>
 
-                <div className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+                <div className="mt-6 border-t border-[#E6E5E1] pt-4 text-center text-xs text-[#66666B]">
                     <div>Tài khoản thành viên (Member / Công nhân / Kỹ thuật viên)?</div>
                     <a
                         href={WORKSPACE_URL}
-                        className="mt-1 inline-flex items-center gap-1 font-semibold text-[#0058be] no-underline hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 font-semibold text-[#0E7C74] no-underline hover:underline"
                     >
                         <span>Chuyển sang Không gian Tác nghiệp (:5173)</span>
                         <ExternalLink size={12} />

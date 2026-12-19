@@ -1,11 +1,9 @@
 // Flowse AI chế độ Work: AI đọc dữ liệu thật và đề xuất thao tác; người dùng áp dụng / huỷ.
 // AI không có công cụ ghi thẳng: mọi thay đổi đi qua ai_actions và chỉ chạy khi người dùng bấm Áp dụng.
-import Groq from "groq-sdk";
+import { llm as groq, LLM_MODEL as GROQ_MODEL } from "../services/llmClient.js";
 import { AppError } from "../middlewares/errorMiddleware.js";
 import { applyAction, cancelAction, listActions, membersForAi, proposeAction, searchTasksForAi, workspaceMapForAi } from "../models/AiAction.js";
 
-const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
 const MAX_STEPS = 5;
 
 const str = (description) => ({ type: ["string", "null"], description });
@@ -121,7 +119,7 @@ export const workWithAI = async (req, res, next) => {
         const { message, history } = req.body || {};
         if (typeof message !== "string" || !message.trim() || message.length > 2000)
             return res.status(400).json({ message: "Tin nhắn trống hoặc quá dài (tối đa 2000 ký tự)." });
-        if (!groq) return res.status(503).json({ message: "Flowse AI chưa được cấu hình (thiếu GROQ_API_KEY)." });
+        if (!groq) return res.status(503).json({ message: "Flowse AI chưa được cấu hình (thiếu NVIDIA_API_KEY hoặc GROQ_API_KEY)." });
         const safeHistory = (Array.isArray(history) ? history : []).filter((m) => typeof m?.content === "string").slice(-20);
         res.json({ data: await runWork(groq, req.user, message, safeHistory) });
     } catch (err) {

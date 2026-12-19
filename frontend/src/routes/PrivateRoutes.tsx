@@ -55,10 +55,10 @@ export default function PrivateRoute({ children }: { children: JSX.Element }) {
     if (!hasCheckedRefresh || isRefreshing) {
         return (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-                <div style={{ textAlign: 'center', color: '#5f6368' }}>
+                <div style={{ textAlign: 'center', color: '#66666B' }}>
                     <div style={{
-                        width: 32, height: 32, border: '3px solid #eef0f5',
-                        borderTop: '3px solid var(--color-primary)', borderRadius: '50%',
+                        width: 32, height: 32, border: '3px solid #E6E5E1',
+                        borderTop: '3px solid #0E7C74', borderRadius: '50%',
                         animation: 'spin 0.8s linear infinite', margin: '0 auto 12px'
                     }} />
                     <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>

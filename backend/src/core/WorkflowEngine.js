@@ -5,6 +5,10 @@ import Asset from "../models/Asset.js";
 import socketService from "../services/socketService.js";
 import { getDepartmentRoles, getWorkspaceRolesForTask } from "../models/Permission.js";
 import { AppError } from "../middlewares/errorMiddleware.js";
+import { indexIncident } from "../services/knowledgeService.js";
+
+// Trạng thái chờ người khác xác nhận (nghiệm thu sự cố, đánh giá việc thường)
+const REVIEW_STATES = ["WAITING_VERIFY", "REVIEW"];
 
 /**
  * Universal Workflow Engine for Flowse Enterprise Platform (Flowse 2.0)
@@ -254,7 +258,23 @@ class WorkflowEngine {
         );
       }
 
-      // 3a. Chống chồng chéo: mỗi người làm chỉ có một việc "Đang làm"; báo xong hoặc tạm dừng việc cũ rồi mới bắt đầu việc mới
+      // 3a. Nguyên tắc 4 mắt: người làm (được giao, hoặc đã gửi nghiệm thu/đánh giá) không tự chốt hoàn thành việc của mình
+      if (transition.is_terminal && REVIEW_STATES.includes(task.current_state_code) && !rolesArray.includes("admin")) {
+        const submitted = await client.query(
+          `SELECT 1 FROM activity_logs
+           WHERE task_id = $1 AND user_id = $2 AND action = 'WORKFLOW_TRANSITION' AND new_value->>'to_state' = $3 LIMIT 1`,
+          [taskId, user.user_id, task.current_state_code]
+        );
+        if (submitted.rowCount > 0 || contextualRoles.includes("assignee")) {
+          throw new AppError(
+            "Người làm không được tự nghiệm thu việc của mình. Cần một người khác (QA hoặc quản lý) xác nhận.",
+            403,
+            "SELF_VERIFY"
+          );
+        }
+      }
+
+      // 3b. Chống chồng chéo: mỗi người làm chỉ có một việc "Đang làm"; báo xong hoặc tạm dừng việc cũ rồi mới bắt đầu việc mới
       if (transition.to_state_code === "IN_PROGRESS") {
         const workers = (await client.query(
           `SELECT user_id FROM task_assigns WHERE task_id = $1 AND deleted_at IS NULL ORDER BY user_id`, [taskId]
@@ -279,7 +299,7 @@ class WorkflowEngine {
         }
       }
 
-      // 3b. Kiểm tra required_fields (nếu có yêu cầu)
+      // 3c. Kiểm tra required_fields (nếu có yêu cầu)
       if (transition.required_fields && transition.required_fields.length > 0) {
         for (const field of transition.required_fields) {
           // Mỗi trường phải có giá trị riêng; ghi chú chỉ thoả trường "note"
@@ -442,6 +462,11 @@ class WorkflowEngine {
       );
 
       await client.query("COMMIT");
+
+      // Nguyên nhân / cách sửa vừa ghi thành tri thức cho Flowse AI (chạy nền, lỗi chỉ ghi log). Test không nạp model
+      if (incId && (said(metadata?.root_cause) || said(metadata?.resolution)) && process.env.NODE_ENV !== "test") {
+        indexIncident(incId).catch((err) => console.error("[WorkflowEngine] Nạp sự cố vào kho tri thức lỗi:", err.message));
+      }
 
       // Chấm ảnh nghiệm thu ngoài transaction. Service không ném lỗi; lỗi lưu kết quả chỉ ghi log
       if (evidenceToCheck) {

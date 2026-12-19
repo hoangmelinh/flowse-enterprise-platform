@@ -150,7 +150,7 @@ export const updateInspectionTemplate = async (req, res, next) => {
 export const getInspectionRuns = async (req, res, next) => {
   try {
     const workspaceId = req.workspaceId;
-    const accessibleDeptIds = await Department.getAccessibleDepartmentIds(req.user.user_id, null, workspaceId);
+    const accessibleDeptIds = await Department.getAssetScopeDepartmentIds(req.user.user_id, null, workspaceId);
     const runs = await Inspection.getRuns(req.query.limit || 50, workspaceId, accessibleDeptIds);
     res.json({ success: true, data: runs });
   } catch (error) {

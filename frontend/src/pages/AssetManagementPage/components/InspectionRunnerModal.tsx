@@ -137,7 +137,7 @@ export const InspectionRunnerModal: React.FC<InspectionRunnerModalProps> = ({
       zIndex={2500}
       title={
         <div className="flex items-center gap-2">
-          <ClipboardCheck size={20} className="text-blue-600" />
+          <ClipboardCheck size={20} className="text-[#0E7C74]" />
           <span>Thực hiện kiểm tra định kỳ (Inspection Runner)</span>
         </div>
       }
@@ -208,7 +208,7 @@ export const InspectionRunnerModal: React.FC<InspectionRunnerModalProps> = ({
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <div className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                        <span className="text-blue-600 mr-1.5">#{idx + 1}.</span>
+                        <span className="text-[#0E7C74] mr-1.5">#{idx + 1}.</span>
                         {item.question}
                       </div>
                       <div className="flex gap-2 mt-1">

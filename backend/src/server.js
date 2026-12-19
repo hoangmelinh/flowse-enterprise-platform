@@ -31,6 +31,7 @@ import {
   syncRoutes,
   inspectionRoutes,
   workItemRoutes,
+  knowledgeRoutes,
 } from "./routes/index.js";
 import { protectedRoute } from "./middlewares/authMiddlewares.js";
 import { globalErrorHandler, notFoundHandler } from "./middlewares/errorMiddleware.js";
@@ -163,6 +164,7 @@ app.use('/api/v1/incidents', incidentRoutes);
 app.use('/api/v1/sync', syncRoutes);
 app.use('/api/v1/inspections', inspectionRoutes);
 app.use('/api/v1/work-items', workItemRoutes);
+app.use('/api/v1/knowledge', knowledgeRoutes);
 
 // ── 404 handler (đặt sau tất cả routes) ────────────────────────
 app.use(notFoundHandler);
@@ -172,6 +174,7 @@ app.use(globalErrorHandler);
 
 import SlaMonitorWorker from "./services/slaMonitorWorker.js";
 import socketService from "./services/socketService.js";
+import { warmUpEmbeddings } from "./services/embeddingService.js";
 
 const server = http.createServer(app);
 socketService.init(server, allowedOrigins);
@@ -182,6 +185,8 @@ if (process.env.NODE_ENV !== 'test') {
     console.log(`Server is running on ${HOST}:${PORT} (HTTP + Socket.IO)`);
     // Khởi động bộ quét giám sát SLA định kỳ
     SlaMonitorWorker.start(60000);
+    // Nạp sẵn model embedding cho Flowse AI (RAG); lỗi thì chỉ cảnh báo, server vẫn chạy
+    if (process.env.RAG_WARMUP !== 'false') warmUpEmbeddings();
   });
 }
 

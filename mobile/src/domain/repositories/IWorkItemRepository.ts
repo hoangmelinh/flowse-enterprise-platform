@@ -1,4 +1,4 @@
-import { WorkItem, WorkflowTransition, WorkItemType } from '../entities/workitem';
+import { SpaceTree, WorkActivity, WorkComment, WorkItem, WorkflowTransition, WorkItemType } from '../entities/workitem';
 
 export interface IWorkItemRepository {
   getMyWorkItems(filterType?: WorkItemType): Promise<WorkItem[]>;
@@ -19,4 +19,8 @@ export interface IWorkItemRepository {
     listId: number;
     priority?: string;
   }): Promise<WorkItem>;
+  getComments(workItemId: number): Promise<WorkComment[]>;
+  addComment(workItemId: number, content: string): Promise<WorkComment>;
+  getActivities(workItemId: number): Promise<WorkActivity[]>;
+  getSpaces(workspaceId: number): Promise<SpaceTree[]>;
 }

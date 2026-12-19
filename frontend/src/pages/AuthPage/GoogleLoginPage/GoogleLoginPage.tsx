@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { ArrowLeft } from 'lucide-react';
+import { FlowseLogo } from '@/components/FlowseLogo';
 import { signInWithGoogle } from '../../../api/auth';
 import { getWorkspaces } from '@/api/workspaces';
 import { setAccessToken } from '@/store/modules/auth';
@@ -13,22 +14,22 @@ const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | unde
 
 function GoogleBrandPanel() {
     return (
-        <section className="relative flex min-h-[40vh] w-full flex-col justify-between overflow-hidden bg-[var(--color-primary)] p-8 md:min-h-screen md:w-[52%] md:p-14">
-            <div className="pointer-events-none absolute -left-20 -top-20 h-100 w-100 rounded-full bg-[var(--color-surface-container-lowest)] opacity-5" />
-            <div className="pointer-events-none absolute -right-16 top-1/3 h-48 w-48 rotate-12 bg-[var(--color-surface-container-lowest)] opacity-[0.08]" />
-            <div className="relative z-10">
-                <Link to="/" className="inline-flex items-center gap-2 no-underline">
-                    <FlowseMark size={40} />
+        <section className="relative flex min-h-[40vh] w-full flex-col justify-between overflow-hidden bg-[var(--color-primary)] p-8 md:min-h-screen md:w-[52%] md:p-14 2xl:w-1/2 2xl:p-16">
+            <div className="relative z-10 mx-auto w-full max-w-md xl:max-w-lg 2xl:max-w-xl">
+                <Link to="/" className="inline-flex items-center gap-2.5 no-underline">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 shadow-xs">
+                        <FlowseLogo size={30} />
+                    </span>
                     <span className="text-3xl font-bold tracking-tight text-white">Flowse</span>
                 </Link>
                 <h1 className="mt-10 max-w-md text-3xl font-bold leading-tight tracking-tight text-white md:text-4xl">
-                    Sign in with Google
+                    Đăng nhập bằng Google
                 </h1>
                 <p className="mt-4 max-w-sm text-base leading-relaxed text-white/85">
-                    One secure sign-in. No extra password to remember for your Flowse workspace.
+                    Xác thực một bước để truy cập ngay vào Workspace vận hành và quản trị sự cố Flowse của doanh nghiệp bạn.
                 </p>
             </div>
-            <p className="relative z-10 text-sm font-medium uppercase tracking-widest text-white/50">© 2026 Flowse</p>
+            <p className="relative z-10 mx-auto w-full max-w-md xl:max-w-lg 2xl:max-w-xl text-sm font-medium uppercase tracking-widest text-white/50">© 2026 Flowse</p>
         </section>
     );
 }
@@ -71,10 +72,10 @@ function GoogleLoginContent() {
     };
 
     return (
-        <div className="flex min-h-screen flex-col bg-[var(--color-background)] md:flex-row">
+        <div className="flex min-h-screen flex-col bg-[#F4F3EF] md:flex-row">
             <GoogleBrandPanel />
-            <main className="flex w-full flex-1 flex-col justify-center px-5 py-10 md:w-[48%] md:px-12 md:py-8">
-                <div className="mx-auto w-full max-w-105">
+            <main className="flex w-full flex-1 flex-col justify-center px-5 py-10 md:w-[48%] 2xl:w-1/2 md:px-12 md:py-8">
+                <div className="mx-auto w-full max-w-105 xl:max-w-[468px] 2xl:max-w-[500px]">
                     <button
                         type="button"
                         onClick={() => navigate(loginPath)}
@@ -84,20 +85,20 @@ function GoogleLoginContent() {
                         Back to sign in
                     </button>
 
-                    <div className="rounded-2xl border border-[var(--color-border-light)] bg-[var(--color-surface-container-lowest)] px-8 py-9 shadow-[0_1px_2px_rgba(0,0,0,0.06)]">
+                    <div className="rounded-2xl border border-[#E6E5E1] bg-[var(--color-surface-container-lowest)] px-8 py-9 shadow-[0_1px_2px_rgba(20,20,20,0.04)]">
                         <div className="mb-6 flex justify-center">
                             <Link to="/" className="inline-flex items-center gap-2 no-underline">
-                                <FlowseMark size={28} />
+                                <FlowseLogo size={28} />
                                 <span className="text-2xl font-bold tracking-tight text-[var(--color-on-surface)]">Flowse</span>
                             </Link>
                         </div>
 
-                        <h1 className="text-center text-2xl font-normal text-[#202124]">Choose an account</h1>
+                        <h1 className="text-center text-2xl font-semibold text-[#141414]">Choose an account</h1>
                         <p className="mt-1 text-center text-[15px] text-[var(--color-text-secondary)]">
-                            to continue to <span className="font-medium text-[#202124]">Flowse</span>
+                            to continue to <span className="font-medium text-[#141414]">Flowse</span>
                         </p>
 
-                        <div className="mt-8 flex flex-col items-center border-t border-[#e8eaed] pt-8">
+                        <div className="mt-8 flex flex-col items-center border-t border-[#E6E5E1] pt-8">
                             <p className="mb-4 max-w-[320px] text-center text-sm leading-snug text-[var(--color-text-secondary)]">
                                 Use the button below. Google will open a secure window where you pick your account.
                             </p>
@@ -123,14 +124,14 @@ function GoogleLoginContent() {
                                 <p className="mt-4 text-center text-sm text-[var(--color-text-secondary)]">Signing you in…</p>
                             ) : null}
                             {error ? (
-                                <p className="mt-4 text-center text-sm font-medium text-[#d93025]">{error}</p>
+                                <p className="mt-4 text-center text-sm font-medium text-[var(--color-error)]">{error}</p>
                             ) : null}
                         </div>
 
-                        <p className="mt-8 border-t border-[#e8eaed] pt-6 text-center text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                        <p className="mt-8 border-t border-[var(--color-border-light)] pt-6 text-center text-xs leading-relaxed text-[var(--color-text-secondary)]">
                             To continue, Google will share your name, email address, language preference, and profile
                             picture with{' '}
-                            <span className="font-medium text-[#202124]">Flowse</span>. See our{' '}
+                            <span className="font-medium text-[var(--color-on-surface)]">Flowse</span>. See our{' '}
                             <a href="#" className="font-medium text-[var(--color-primary)] no-underline hover:underline">
                                 Privacy Policy
                             </a>{' '}
@@ -144,14 +145,14 @@ function GoogleLoginContent() {
 
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
                         <span>English (US)</span>
-                        <span className="text-[#dadce0]">·</span>
-                        <a href="#" className="text-[var(--color-text-secondary)] no-underline hover:text-[#202124]">
+                        <span className="text-[var(--color-border)]">·</span>
+                        <a href="#" className="text-[var(--color-text-secondary)] no-underline hover:text-[var(--color-on-surface)]">
                             Help
                         </a>
-                        <a href="#" className="text-[var(--color-text-secondary)] no-underline hover:text-[#202124]">
+                        <a href="#" className="text-[var(--color-text-secondary)] no-underline hover:text-[var(--color-on-surface)]">
                             Privacy
                         </a>
-                        <a href="#" className="text-[var(--color-text-secondary)] no-underline hover:text-[#202124]">
+                        <a href="#" className="text-[var(--color-text-secondary)] no-underline hover:text-[var(--color-on-surface)]">
                             Terms
                         </a>
                     </div>
@@ -163,21 +164,21 @@ function GoogleLoginContent() {
 
 function UnconfiguredPanel() {
     return (
-        <div className="flex min-h-screen flex-col bg-[#eceff3] md:flex-row">
+        <div className="flex min-h-screen flex-col bg-[#F4F3EF] md:flex-row">
             <GoogleBrandPanel />
             <main className="flex w-full flex-1 items-center justify-center px-5 py-10 md:w-[48%] md:px-12">
-                <div className="w-full max-w-md rounded-2xl border border-[#dadce0] bg-[var(--color-surface-container-lowest)] p-8 shadow-sm">
+                <div className="w-full max-w-md rounded-2xl border border-[#E6E5E1] bg-[var(--color-surface-container-lowest)] p-8 shadow-sm">
                     <h2 className="mb-2 text-lg font-bold text-[var(--color-on-surface)]">Google sign-in is not configured</h2>
                     <p className="mb-3 text-sm text-[var(--color-text-secondary)]">
                         Add your OAuth 2.0 Web Client ID to <code className="text-[var(--color-on-surface)]">frontend/.env</code>:
                     </p>
-                    <pre className="mb-3 rounded-lg bg-[#f5f7fa] p-3 text-left text-xs text-[var(--color-on-surface)]">
+                    <pre className="mb-3 rounded-lg bg-[#EFEFEC] p-3 text-left text-xs text-[var(--color-on-surface)]">
                         VITE_GOOGLE_CLIENT_ID=xxxxx.apps.googleusercontent.com
                     </pre>
                     <p className="mb-2 text-sm text-[var(--color-text-secondary)]">
                         And the same value in <code className="text-[var(--color-on-surface)]">backend/.env</code>:
                     </p>
-                    <pre className="mb-4 rounded-lg bg-[#f5f7fa] p-3 text-left text-xs text-[var(--color-on-surface)]">
+                    <pre className="mb-4 rounded-lg bg-[#EFEFEC] p-3 text-left text-xs text-[var(--color-on-surface)]">
                         GOOGLE_CLIENT_ID=xxxxx.apps.googleusercontent.com
                     </pre>
                     <p className="text-sm text-[var(--color-text-secondary)]">

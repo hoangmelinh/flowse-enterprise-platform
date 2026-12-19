@@ -75,64 +75,64 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
         {/* Bảng so sánh 2 cột */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Cột Trái: Dữ liệu của KTV lúc Offline */}
-          <div className="p-3.5 rounded-xl border border-blue-200 dark:border-blue-900/40 bg-blue-50/30 dark:bg-blue-950/20 space-y-2">
-            <div className="flex items-center justify-between text-blue-700 dark:text-blue-400 font-bold text-xs uppercase tracking-wider">
+          <div className="p-3.5 rounded-xl border border-[#B8DDD9] bg-[#E2F1EF]/40 space-y-2">
+            <div className="flex items-center justify-between text-[#0E7C74] font-bold text-xs uppercase tracking-wider">
               <span className="flex items-center gap-1.5">
                 <Smartphone size={14} /> Thao tác của bạn (Offline)
               </span>
-              <Tag color="blue" className="m-0 text-[10px]">
+              <Tag color="cyan" className="m-0 text-[10px]">
                 v{currentConflict.base_version || 1}
               </Tag>
             </div>
 
-            <div className="text-xs space-y-1.5 pt-1 text-gray-700 dark:text-gray-300">
+            <div className="text-xs space-y-1.5 pt-1 text-[#141414]">
               <div>
-                <span className="text-gray-400">Loại hành động:</span>{" "}
+                <span className="text-[#66666B]">Loại hành động:</span>{" "}
                 <strong>{currentConflict.action_type}</strong>
               </div>
               {currentConflict.payload?.to_state_id && (
                 <div>
-                  <span className="text-gray-400">Yêu cầu chuyển sang:</span>{" "}
-                  <Tag color="purple">State #{currentConflict.payload.to_state_id}</Tag>
+                  <span className="text-[#66666B]">Yêu cầu chuyển sang:</span>{" "}
+                  <Tag color="cyan">State #{currentConflict.payload.to_state_id}</Tag>
                 </div>
               )}
               {currentConflict.payload?.note && (
                 <div>
-                  <span className="text-gray-400">Ghi chú của bạn:</span>
-                  <p className="p-1.5 bg-white dark:bg-gray-900 rounded border border-blue-100 dark:border-blue-900/40 text-[11px] mt-0.5">
+                  <span className="text-[#66666B]">Ghi chú của bạn:</span>
+                  <p className="p-1.5 bg-white rounded border border-[#B8DDD9] text-[11px] mt-0.5">
                     {currentConflict.payload.note}
                   </p>
                 </div>
               )}
-              <div className="text-[11px] text-gray-400 pt-1">
+              <div className="text-[11px] text-[#8A8A8F] pt-1">
                 Thời điểm ghi nhận: {new Date(currentConflict.created_at).toLocaleTimeString("vi-VN")}
               </div>
             </div>
           </div>
 
           {/* Cột Phải: Dữ liệu hiện tại trên Máy chủ */}
-          <div className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/30 dark:bg-rose-950/20 space-y-2">
-            <div className="flex items-center justify-between text-rose-700 dark:text-rose-400 font-bold text-xs uppercase tracking-wider">
+          <div className="p-3.5 rounded-xl border border-[#F2C2BD] bg-[#FBEAE7]/50 space-y-2">
+            <div className="flex items-center justify-between text-[#BF3A2E] font-bold text-xs uppercase tracking-wider">
               <span className="flex items-center gap-1.5">
                 <Server size={14} /> Hiện tại trên Máy chủ
               </span>
-              <Tag color="rose" className="m-0 text-[10px]">
+              <Tag color="red" className="m-0 text-[10px]">
                 v{currentConflict.server_conflict_data?.version || 2}
               </Tag>
             </div>
 
-            <div className="text-xs space-y-1.5 pt-1 text-gray-700 dark:text-gray-300">
+            <div className="text-xs space-y-1.5 pt-1 text-[#141414]">
               <div>
-                <span className="text-gray-400">Trạng thái hiện tại:</span>{" "}
+                <span className="text-[#66666B]">Trạng thái hiện tại:</span>{" "}
                 <Tag color="green">
                   {currentConflict.server_conflict_data?.current_state_name || "Đã cập nhật"}
                 </Tag>
               </div>
               <div>
-                <span className="text-gray-400">Tiêu đề công việc:</span>{" "}
+                <span className="text-[#66666B]">Tiêu đề công việc:</span>{" "}
                 <strong>{currentConflict.server_conflict_data?.name || "N/A"}</strong>
               </div>
-              <div className="p-2 bg-white dark:bg-gray-900 rounded border border-rose-100 dark:border-rose-900/40 text-[11px] text-rose-600 mt-2">
+              <div className="p-2 bg-white rounded border border-[#F2C2BD] text-[11px] text-[#BF3A2E] mt-2">
                 {currentConflict.error_message || "Dữ liệu máy chủ đã thay đổi trước khi bạn kết nối lại."}
               </div>
             </div>
@@ -140,7 +140,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
         </div>
 
         {/* 2 Nút hành động */}
-        <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-end gap-2.5">
+        <div className="pt-3 border-t border-[#E6E5E1] flex items-center justify-end gap-2.5">
           <Button
             danger
             icon={<RotateCcw size={14} />}
@@ -152,7 +152,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
 
           <Button
             type="primary"
-            className="bg-blue-600 hover:bg-blue-700"
+            className="bg-[#0E7C74] hover:bg-[#0A5E58]"
             icon={<CheckCircle2 size={14} />}
             onClick={handleForceApply}
             loading={submitting}

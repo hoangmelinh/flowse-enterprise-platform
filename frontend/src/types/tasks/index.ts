@@ -28,6 +28,7 @@ export interface Task {
     assignees: Assignee[];
 
     // Extended fields from API (optional)
+    version?: number;
     space_name?: string;
     list_name?: string;
     space_color?: string | null;

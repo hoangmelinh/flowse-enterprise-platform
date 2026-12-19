@@ -74,6 +74,8 @@ async function main() {
   const dPack = await dept('AP_PACK', 'Xưởng đóng gói', id.dungtq);
   const dLineA2 = await dept('AP_LINE_A2', 'Dây chuyền A2', id.dungtq, dPack);
   const dMaint = await dept('AP_MAINT', 'Tổ bảo trì', id.huypq);
+  // Tổ bảo trì sửa máy của mọi dây chuyền nên được xem toàn bộ thiết bị, sự cố và lịch sử sửa chữa
+  await one(`UPDATE departments SET covers_all_assets = TRUE WHERE department_id = $1 RETURNING department_id`, [dMaint]);
   const dQa = await dept('AP_QA', 'QA/QC', id.ngoctt);
   // Phòng ban của nhân viên: quyết định trang chủ (Kỹ thuật / Văn phòng) và quyền sửa chữa, QA trên /users/contexts
   for (const [deptId, people] of [[dMaint, ['thanhld', 'namnh']], [dLineA2, ['khanhvv', 'tamlm']], [dPlan, ['hatt']], [dQa, ['ngoctt']]])

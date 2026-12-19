@@ -43,10 +43,10 @@ export const OfflineSyncBanner: React.FC = () => {
       <div
         className={`sticky top-0 z-[2000] px-4 py-2 flex items-center justify-between text-xs transition-colors shadow-sm ${
           !isOnline
-            ? "bg-amber-500 text-white font-medium"
+            ? "bg-[#A35A00] text-white font-medium"
             : conflicts.length > 0
-            ? "bg-rose-600 text-white font-medium"
-            : "bg-blue-600 text-white font-medium"
+            ? "bg-[#BF3A2E] text-white font-medium"
+            : "bg-[#0E7C74] text-white font-medium"
         }`}
       >
         <div className="flex items-center gap-2">
@@ -88,7 +88,7 @@ export const OfflineSyncBanner: React.FC = () => {
           {conflicts.length > 0 && (
             <Button
               size="small"
-              className="bg-white text-rose-600 border-none font-bold text-xs hover:bg-rose-50"
+              className="bg-white text-[#BF3A2E] border-none font-bold text-xs hover:bg-[#FBEAE7]"
               onClick={() => setConflictModalOpen(true)}
             >
               Xem &amp; Xử lý ({conflicts.length})
@@ -99,7 +99,7 @@ export const OfflineSyncBanner: React.FC = () => {
             <Button
               size="small"
               icon={<RefreshCw size={13} className={isSyncing ? "animate-spin" : ""} />}
-              className="bg-white text-blue-600 border-none font-bold text-xs hover:bg-blue-50"
+              className="bg-white text-[#0E7C74] border-none font-bold text-xs hover:bg-[#E2F1EF]"
               loading={isSyncing}
               onClick={syncNow}
             >
@@ -122,10 +122,10 @@ export const OfflineSyncBanner: React.FC = () => {
       <Drawer
         title={
           <div className="flex items-center justify-between pr-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-gray-100">
-              <Layers size={16} className="text-blue-600" />
+            <div className="flex items-center gap-2 text-sm font-bold text-[#141414]">
+              <Layers size={16} className="text-[#0E7C74]" />
               <span>Hàng đợi Ngoại tuyến (Offline Queue)</span>
-              <Tag color="blue">{queue.length} tác vụ</Tag>
+              <Tag color="cyan">{queue.length} tác vụ</Tag>
             </div>
             {queue.length > 0 && (
               <Popconfirm

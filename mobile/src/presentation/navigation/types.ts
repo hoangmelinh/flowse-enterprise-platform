@@ -38,9 +38,9 @@ export type RootStackParamList = {
   [Routes.LOGIN]: undefined;
   [Routes.CONTEXT_SELECT]: undefined;
   [Routes.WORK_ITEM_DETAIL]: { workItemId: number; title?: string };
-  [Routes.CREATE_WORK_ITEM]: { listName?: string } | undefined;
-  [Routes.ASSIGN_SHEET]: { title?: string } | undefined;
-  [Routes.COMMENTS]: { code: string };
+  [Routes.CREATE_WORK_ITEM]: { listName?: string; listId?: number } | undefined;
+  [Routes.ASSIGN_SHEET]: { title?: string; workItemId?: number } | undefined;
+  [Routes.COMMENTS]: { code: string; taskId?: number };
   [Routes.SPACES]: { projectsOnly?: boolean } | undefined;
   [Routes.SPACE_DETAIL]: { spaceId: number; name: string };
   // Quét tem: qrToken; nhập tay hoặc mở từ danh sách: assetCode

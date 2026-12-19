@@ -4,13 +4,17 @@ import apiClient from '../api/apiClient';
 
 export class IncidentRepositoryImpl implements IIncidentRepository {
   async getAllIncidents(): Promise<Incident[]> {
+    // backend trả { success, data: [...] }
     const res = await apiClient.get('/incidents');
-    return (res.data?.data || []).map((inc: any) => this.mapToIncident(inc));
+    const rows = res.data?.data;
+    if (!Array.isArray(rows)) throw new Error('Phản hồi danh sách sự cố không hợp lệ');
+    return rows.map((inc: any) => this.mapToIncident(inc));
   }
 
   async getIncidentById(id: number): Promise<Incident> {
     const res = await apiClient.get(`/incidents/${id}`);
-    return this.mapToIncident(res.data?.data);
+    if (!res.data?.data?.incident_id) throw new Error('Không đọc được sự cố');
+    return this.mapToIncident(res.data.data);
   }
 
   async reportIncident(params: ReportIncidentParams): Promise<Incident> {
@@ -23,18 +27,19 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       list_id: params.listId,
     };
     const res = await apiClient.post('/incidents', payload);
-    if (res.data?.success !== true || !Number.isInteger(res.data?.data?.incident_id)) {
-      throw new Error('Máy chủ chưa xác nhận báo cáo sự cố. Vui lòng thử lại.');
-    }
-    return this.mapToIncident(res.data?.data);
+    const inc = res.data?.data?.incident ?? res.data?.data ?? res.data?.incident;
+    // Chỉ coi là đã gửi khi server trả đúng mã sự cố
+    if (res.data?.success !== true || !Number.isInteger(inc?.incident_id)) throw new Error('Server chưa xác nhận sự cố');
+    return this.mapToIncident(inc);
   }
 
   async triageAndAssign(incidentId: number, assigneeId: number, priority?: string): Promise<Incident> {
     const res = await apiClient.post(`/incidents/${incidentId}/assign`, {
-      assignee_id: assigneeId,
+      technician_id: assigneeId,
       priority,
     });
-    return this.mapToIncident(res.data?.data);
+    if (res.data?.success !== true) throw new Error('Server chưa xác nhận phân công');
+    return this.mapToIncident(res.data.data);
   }
 
   async uploadEvidence(photoUri: string): Promise<string> {
@@ -55,9 +60,10 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       },
     });
 
-    const uploadedUrl = res.data?.file?.file_url;
-    if (!uploadedUrl) throw new Error('Máy chủ chưa xác nhận ảnh bằng chứng. Vui lòng thử lại.');
-    return uploadedUrl;
+    // backend trả { file: { file_url } }; không có thì báo lỗi, không lưu đường dẫn ảnh trên máy vào sự cố
+    const url = res.data?.file?.file_url;
+    if (typeof url !== 'string' || !url) throw new Error('Tải ảnh lên không thành công');
+    return url;
   }
 
   private mapToIncident(inc: any): Incident {
@@ -84,6 +90,8 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       verifierName: inc.verifier_name,
       verifiedAt: inc.verified_at,
       createdAt: inc.reported_at || inc.created_at,
+      stateColor: inc.state_color,
+      slaDeadlineAt: inc.sla_deadline_at ?? undefined,
     };
   }
 }

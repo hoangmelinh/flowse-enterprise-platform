@@ -4,9 +4,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
     Home, MessageSquare, Clock, Plus, Settings, Users, LogOut,
-    Sparkles, Grid3X3, ChevronDown, ChevronRight, RefreshCcw,
-    PanelLeftOpen, X, ShieldCheck, AlertTriangle, ExternalLink, Cpu, Activity
+    Sparkles, ChevronDown, ChevronRight, RefreshCcw,
+    PanelLeftOpen, X, ShieldCheck, AlertTriangle, ExternalLink
 } from 'lucide-react';
+import { FlowseLogo } from '@/components/FlowseLogo';
 import WorkspaceSwitcher from '../workspace/WorkspaceSwitcher';
 import { NotificationCenter } from '@/components/NotificationCenter';
 import { fetchSignOut } from '@/store/modules/auth';
@@ -95,7 +96,7 @@ export default function AppSidebar() {
     const sidebarContent = (
         <aside
             id="app-sidebar"
-            className={`flex w-65 shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-[var(--color-border-light)] bg-[var(--color-surface-container-lowest)] px-3 py-4 transition-all duration-300 print:hidden
+            className={`flex w-[256px] shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-[var(--color-border-light)] bg-[#FAF9F7] px-3 py-3 transition-all duration-300 print:hidden
                 lg:relative lg:translate-x-0
                 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:shadow-2xl
                 max-lg:transition-transform max-lg:duration-300 max-lg:ease-in-out
@@ -105,30 +106,44 @@ export default function AppSidebar() {
             {/* Mobile close button */}
             <button
                 type="button"
-                className="absolute right-3 top-3 hidden max-lg:flex items-center justify-center w-7 h-7 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                className="absolute right-3 top-3 hidden max-lg:flex items-center justify-center w-7 h-7 rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-on-surface)] transition-colors"
                 onClick={() => setIsMobileOpen(false)}
                 aria-label="Close sidebar"
             >
                 <X size={16} />
             </button>
 
-            <div className="flex items-center justify-between gap-2.5 rounded-lg px-2 pb-4 pt-1 text-body font-bold text-[var(--color-on-surface)]">
-                <span className="flex items-center gap-2 text-lg tracking-tight"><FlowseMark />{t('sidebar.brand')}</span>
+            {/* Brand Header — đồng bộ với Flowse Mobile & CMS (Minimal) */}
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border-light)] px-1 pb-3 pt-0.5">
+                <div
+                    className="flex min-w-0 cursor-pointer items-center gap-2.5"
+                    onClick={() => navigate('/home')}
+                >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface)]">
+                        <FlowseLogo size={24} />
+                    </div>
+                    <div className="min-w-0">
+                        <div className="truncate text-[14px] font-semibold tracking-tight text-[var(--color-on-surface)]">
+                            {t('sidebar.brand')}
+                        </div>
+                        <div className="truncate text-[11.5px] font-medium text-[var(--color-text-secondary)]">
+                            Workspace Tác nghiệp
+                        </div>
+                    </div>
+                </div>
                 <NotificationCenter />
             </div>
-            <div
-                className="mb-2 flex cursor-pointer items-center gap-2.5 rounded-lg px-2 pb-3 pt-1 border-b border-[var(--color-border-light)]"
-                onClick={() => navigate('/home')}
-            >
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary-alt)]">
-                    <Grid3X3 size={18} color="#fff" />
-                </div>
-                <div className="min-w-0 flex-1">
-                    <WorkspaceSwitcher onOpenCreate={() => tree.setIsWorkspaceDialogOpen(true)} />
-                    <div className="flex min-w-0 items-center gap-1.5 px-2 text-[11px] text-[var(--color-text-secondary)]">
-                        <span className="shrink-0 font-semibold">{currentRole}</span>
-                        {context?.user?.department_name && <span className="truncate">· {context.user.department_name}</span>}
-                    </div>
+
+            {/* Workspace Context Card — chống tràn ngang hoàn toàn */}
+            <div className="my-2.5 rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-subtle)] px-2.5 py-2 transition-colors hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-bg)]/60">
+                <WorkspaceSwitcher onOpenCreate={() => tree.setIsWorkspaceDialogOpen(true)} />
+                <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-[var(--color-text-secondary)]">
+                    <span className="shrink-0 rounded bg-[var(--color-surface-container)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--color-on-surface)]">
+                        {currentRole}
+                    </span>
+                    {context?.user?.department_name && (
+                        <span className="truncate">· {context.user.department_name}</span>
+                    )}
                 </div>
             </div>
 
@@ -148,9 +163,9 @@ export default function AppSidebar() {
                 <button
                     type="button"
                     id="sidebar-ai"
-                    className={`flex w-full cursor-pointer select-none items-center gap-3 rounded-xl border-0 px-3 py-2.5 text-left text-body-sm font-medium transition-colors ${location.pathname === '/ai'
-                        ? 'bg-[var(--color-primary-bg)] text-[var(--color-primary)] font-semibold'
-                        : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-hover)]'
+                    className={`flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium transition-all ${location.pathname === '/ai'
+                        ? 'bg-[var(--color-primary)] text-white font-semibold shadow-xs'
+                        : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-subtle)]'
                         }`}
                     onClick={() => navigate('/ai')}
                     aria-current={location.pathname === '/ai' ? 'page' : undefined}
@@ -164,7 +179,7 @@ export default function AppSidebar() {
                 <div className="flex items-center justify-between px-2.5 py-1.5">
                     <button
                         type="button"
-                        className="flex cursor-pointer items-center gap-1 border-none bg-transparent p-0 text-overline font-extrabold tracking-[0.06em] uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-on-surface)] transition-colors"
+                        className="flex cursor-pointer items-center gap-1 border-none bg-transparent p-0 text-[11.5px] font-semibold tracking-[0.04em] uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-on-surface)] transition-colors"
                         onClick={() => setSpacesCollapsed(!spacesCollapsed)}
                     >
                         {spacesCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
@@ -199,7 +214,7 @@ export default function AppSidebar() {
                         href={currentWorkspaceId ? `${CMS_URL}/?workspaceId=${currentWorkspaceId}` : CMS_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mb-1 flex cursor-pointer select-none items-center gap-2.5 rounded-xl bg-[var(--color-primary-bg)] px-3 py-2.5 text-body-sm font-semibold text-[var(--color-primary)] no-underline transition-colors hover:bg-[var(--color-primary-fixed-dim)]"
+                        className="flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-semibold text-[var(--color-primary)] bg-[var(--color-primary-bg)] hover:bg-[var(--color-primary-fixed)] transition-all no-underline mb-1"
                     >
                         <ExternalLink size={16} strokeWidth={2} />
                         <span className="flex-1">Mở CMS Quản trị</span>
@@ -223,7 +238,7 @@ export default function AppSidebar() {
                     <span>{t('sidebar.settings')}</span>
                 </div>
                 <div
-                    className="flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium text-[var(--color-error)] transition-all hover:bg-[#fef2f2]"
+                    className="flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium text-[var(--color-error)] transition-all hover:bg-[var(--color-error-bg)]"
                     onClick={handleLogout}
                 >
                     <LogOut size={18} strokeWidth={1.8} />

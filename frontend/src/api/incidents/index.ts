@@ -82,7 +82,7 @@ export const deleteIncident = async (
 export interface AIEvidenceAnalysis {
   isValid: boolean;
   status: "VERIFIED" | "WARNING";
-  score: number;
+  score: number | null;
   tags: string[];
   feedback: string;
 }

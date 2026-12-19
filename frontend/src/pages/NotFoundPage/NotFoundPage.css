@@ -8,9 +8,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(145deg, #0d1321 0%, #141b2b 40%, #1a1f3a 100%);
+    background: linear-gradient(145deg, #111111 0%, #171717 50%, #1a1f1e 100%);
     overflow: hidden;
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
 }
 
 /* ── Animated Background Shapes ── */
@@ -31,7 +31,7 @@
 .notfound-shape--1 {
     width: 400px;
     height: 400px;
-    background: radial-gradient(circle, #0058be 0%, transparent 70%);
+    background: radial-gradient(circle, #0e7c74 0%, transparent 70%);
     top: -10%;
     right: -5%;
     animation: float1 8s ease-in-out infinite;
@@ -40,7 +40,7 @@
 .notfound-shape--2 {
     width: 300px;
     height: 300px;
-    background: radial-gradient(circle, #7c5cfc 0%, transparent 70%);
+    background: radial-gradient(circle, #3dbfb2 0%, transparent 70%);
     bottom: -5%;
     left: -3%;
     animation: float2 10s ease-in-out infinite;
@@ -105,7 +105,7 @@
     font-size: clamp(80px, 16vw, 140px);
     font-weight: 900;
     line-height: 1;
-    background: linear-gradient(135deg, #adc6ff 0%, #0058be 30%, #7c5cfc 60%, #e84393 100%);
+    background: linear-gradient(135deg, #3dbfb2 0%, #0e7c74 35%, #2f5fd0 70%, #e8a23c 100%);
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -125,9 +125,9 @@
     width: clamp(60px, 12vw, 100px);
     height: clamp(60px, 12vw, 100px);
     border-radius: 50%;
-    background: linear-gradient(135deg, #0058be 0%, #7c5cfc 60%, #adc6ff 100%);
+    background: linear-gradient(135deg, #0e7c74 0%, #2f5fd0 60%, #3dbfb2 100%);
     box-shadow:
-        0 0 40px rgba(0, 88, 190, 0.4),
+        0 0 40px rgba(14, 124, 116, 0.4),
         inset -10px -10px 20px rgba(0, 0, 0, 0.3);
     animation: planetBob 4s ease-in-out infinite;
 }
@@ -138,7 +138,7 @@
     left: 50%;
     width: 150%;
     height: 30%;
-    border: 3px solid rgba(173, 198, 255, 0.4);
+    border: 3px solid rgba(61, 191, 178, 0.4);
     border-radius: 50%;
     transform: translate(-50%, -50%) rotateX(70deg) rotateZ(-15deg);
     animation: ringRotate 6s linear infinite;
@@ -158,7 +158,7 @@
 .notfound-title {
     font-size: clamp(1.5rem, 4vw, 2rem);
     font-weight: 800;
-    color: #f0f4ff;
+    color: #f2f2f0;
     margin: 0 0 12px;
     letter-spacing: -0.02em;
 }
@@ -196,26 +196,26 @@
 }
 
 .notfound-btn--primary {
-    background: linear-gradient(135deg, #0058be 0%, #1a73e8 100%);
+    background: linear-gradient(135deg, #0e7c74 0%, #0a5e58 100%);
     color: #fff;
-    box-shadow: 0 4px 16px rgba(0, 88, 190, 0.35);
+    box-shadow: 0 4px 16px rgba(14, 124, 116, 0.35);
 }
 
 .notfound-btn--primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 88, 190, 0.45);
+    box-shadow: 0 8px 24px rgba(14, 124, 116, 0.45);
 }
 
 .notfound-btn--secondary {
     background: rgba(255, 255, 255, 0.08);
-    color: #adc6ff;
-    border: 1px solid rgba(173, 198, 255, 0.2);
+    color: #3dbfb2;
+    border: 1px solid rgba(61, 191, 178, 0.25);
     backdrop-filter: blur(8px);
 }
 
 .notfound-btn--secondary:hover {
     background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(173, 198, 255, 0.35);
+    border-color: rgba(61, 191, 178, 0.45);
     transform: translateY(-2px);
 }
 

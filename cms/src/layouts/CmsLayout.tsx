@@ -14,11 +14,12 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     Settings,
-    ShieldCheck,
     Users,
     Wrench,
     X,
+    BookOpen,
 } from 'lucide-react';
+import { FlowseLogo } from '@/components/FlowseLogo';
 import { useCmsAuth } from '@/context/CmsAuthContext';
 import { StatusBadge } from '@/components/ui';
 
@@ -39,6 +40,7 @@ const NAV_ITEMS: NavItem[] = [
     { path: '/assets', group: 'Tài sản & Chất lượng', label: 'Thiết bị & Tem QR', icon: <Wrench size={16} aria-hidden="true" /> },
     { path: '/inspections', group: 'Tài sản & Chất lượng', label: 'Mẫu Kiểm tra & Lịch sử', icon: <ClipboardCheck size={16} aria-hidden="true" /> },
     { path: '/workflows-sla', group: 'Quy trình & Giám sát', label: 'Workflow & Chính sách SLA', icon: <GitBranch size={16} aria-hidden="true" /> },
+    { path: '/knowledge', group: 'Tài sản & Chất lượng', label: 'Kho tri thức Flowse AI', icon: <BookOpen size={16} aria-hidden="true" /> },
     { path: '/audit-sync', group: 'Quy trình & Giám sát', label: 'Nhật ký & Đồng bộ Mobile', icon: <Activity size={16} aria-hidden="true" /> },
     { path: '/workspace-settings', group: 'Quy trình & Giám sát', label: 'Cài đặt Workspace', icon: <Settings size={16} aria-hidden="true" />, adminOnly: true },
 ];
@@ -88,8 +90,8 @@ export const CmsLayout: React.FC = () => {
                 {/* Brand Header */}
                 <div className={`flex h-13 items-center border-b border-[var(--border-subtle)] px-3.5 ${isCompact ? 'justify-center' : 'justify-between'}`}>
                     <Link to="/" className="flex items-center gap-2.5 no-underline">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--brand-primary)] text-white">
-                            <ShieldCheck size={17} aria-hidden="true" />
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)]">
+                            <FlowseLogo size={24} />
                         </div>
                         {!isCompact && (
                             <div className="min-w-0">
@@ -229,7 +231,7 @@ export const CmsLayout: React.FC = () => {
                     <button
                         type="button"
                         aria-label="Đóng menu"
-                        className="flex flex-1 items-start justify-end border-none bg-slate-900/40 p-3"
+                        className="flex flex-1 items-start justify-end border-none bg-[#141414]/40 p-3"
                         onClick={() => setMobileMenuOpen(false)}
                     >
                         <X className="text-white" size={20} />
@@ -298,8 +300,8 @@ export const CmsLayout: React.FC = () => {
                     </div>
                 </header>
 
-                <main id="cms-main-content" className="flex-1 overflow-y-auto p-4 lg:p-6">
-                    <div className="mx-auto max-w-[1360px]">
+                <main id="cms-main-content" className="flex-1 overflow-y-auto p-4 lg:p-6 2xl:p-8">
+                    <div className="mx-auto w-full max-w-[1680px]">
                         <Outlet />
                     </div>
                 </main>

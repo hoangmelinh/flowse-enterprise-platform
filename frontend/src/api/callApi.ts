@@ -155,7 +155,9 @@ function createAxiosInstance(baseURL: string): AxiosInstance {
                 toast.error(STATUS_TOAST_MAP[401], { id: 'unauthorized' });
                 redirectToLogin();
             } else {
-                const toastMessage = STATUS_TOAST_MAP[status] ?? payload.message;
+                // 403/409 có lý do cụ thể từ server (vượt quy trình, người khác vừa sửa) thì hiện lý do đó
+                const specific = (status === 403 || status === 409) && payload.message && !/^forbidden/i.test(payload.message);
+                const toastMessage = specific ? payload.message : STATUS_TOAST_MAP[status] ?? payload.message;
                 toast.error(toastMessage, { id: `err-${status}` });
             }
 

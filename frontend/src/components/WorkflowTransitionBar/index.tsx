@@ -67,6 +67,8 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
   const [rootCause, setRootCause] = useState("");
   const [resolution, setResolution] = useState("");
   const needsRepairNote = (t?: WorkflowTransition | null) => !!t?.required_fields?.includes("root_cause");
+  // Gửi nghiệm thu phải có ảnh sau sửa (server cũng chặn)
+  const needsPhoto = (t?: WorkflowTransition | null) => !!t?.required_fields?.includes("evidence_url");
 
   // State chuyên biệt cho Bằng chứng nghiệm thu & AI Copilot (Giai đoạn 3)
   const [evidenceUrls, setEvidenceUrls] = useState<string[]>([]);
@@ -134,7 +136,7 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
         if (aiRes?.data) {
           setAiAnalysis(aiRes.data);
           if (aiRes.data.status === "VERIFIED") {
-            message.success(`AI Copilot: Đã nhận diện máy móc hợp lệ (${aiRes.data.score}%)`);
+            message.success(`AI Copilot: ${aiRes.data.feedback || "Ảnh khớp sự cố"}`);
           } else {
             message.warning(`AI Copilot: ${aiRes.data.feedback || "Phát hiện cảnh báo về hình ảnh hiện trường!"}`);
           }
@@ -275,16 +277,16 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
   const getButtonVariant = (code: string) => {
     switch (code) {
       case "ASSIGNED":
-        return { type: "primary" as const, className: "bg-blue-600 hover:bg-blue-700 text-white font-medium" };
+        return { type: "primary" as const, className: "bg-[#0E7C74] hover:bg-[#0A5E58] text-white font-medium" };
       case "IN_PROGRESS":
-        return { type: "primary" as const, className: "bg-indigo-600 hover:bg-indigo-700 text-white font-medium" };
+        return { type: "primary" as const, className: "bg-[#2F5FD0] hover:bg-[#2249A6] text-white font-medium" };
       case "ON_HOLD_PENDING_PARTS":
-        return { type: "default" as const, className: "border-amber-400 text-amber-700 hover:border-amber-500 hover:text-amber-800 bg-amber-50/50" };
+        return { type: "default" as const, className: "border-[#F0D3A8] text-[#A35A00] hover:border-[#A35A00] hover:text-[#824700] bg-[#FCF0DE]/60" };
       case "RESOLVED":
       case "DONE":
-        return { type: "primary" as const, className: "bg-emerald-600 hover:bg-emerald-700 text-white font-medium" };
+        return { type: "primary" as const, className: "bg-[#1F7A3E] hover:bg-[#176130] text-white font-medium" };
       case "CANCELLED":
-        return { type: "default" as const, danger: true, className: "border-red-300 text-red-600 hover:border-red-400" };
+        return { type: "default" as const, danger: true, className: "border-[#F2C2BD] text-[#BF3A2E] hover:border-[#BF3A2E]" };
       default:
         return { type: "default" as const, className: "" };
     }
@@ -330,9 +332,9 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
         title={
           <div className="flex items-center gap-2">
             {activeTransition?.to_state_code === "ON_HOLD_PENDING_PARTS" ? (
-              <Wrench size={18} className="text-amber-600" />
+              <Wrench size={18} className="text-[#A35A00]" />
             ) : (
-              <AlertCircle size={18} className="text-blue-600" />
+              <AlertCircle size={18} className="text-[#0E7C74]" />
             )}
             <span className="font-semibold text-gray-900 dark:text-gray-100">
               {activeTransition?.to_state_code === "ON_HOLD_PENDING_PARTS"
@@ -361,6 +363,10 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
             message.warning("Vui lòng ghi nguyên nhân hỏng và cách đã sửa!");
             return;
           }
+          if (needsPhoto(activeTransition) && evidenceUrls.length === 0) {
+            message.warning("Vui lòng chụp ảnh máy sau khi sửa để người nghiệm thu đối chiếu!");
+            return;
+          }
           if (activeTransition?.to_state_code === "REPORTED" && !note.trim()) {
             message.warning("Vui lòng nhập lý do từ chối tiếp nhận!");
             return;
@@ -374,7 +380,9 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
         okText={
           activeTransition?.to_state_code === "ON_HOLD_PENDING_PARTS"
             ? "Gửi đề xuất & Tạm dừng SLA"
-            : activeTransition?.to_state_code === "RESOLVED" || activeTransition?.to_state_code === "WAITING_VERIFY"
+            : activeTransition?.to_state_code === "WAITING_VERIFY"
+            ? "Gửi nghiệm thu"
+            : activeTransition?.to_state_code === "RESOLVED"
             ? "Xác nhận & Hoàn tất"
             : "Xác nhận chuyển"
         }
@@ -382,10 +390,10 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
         okButtonProps={{
           className:
             activeTransition?.to_state_code === "ON_HOLD_PENDING_PARTS"
-              ? "bg-amber-600 hover:bg-amber-700"
+              ? "bg-[#A35A00] hover:bg-[#824700]"
               : activeTransition?.to_state_code === "RESOLVED"
-              ? "bg-emerald-600 hover:bg-emerald-700"
-              : "bg-blue-600 hover:bg-blue-700",
+              ? "bg-[#1F7A3E] hover:bg-[#176130]"
+              : "bg-[#0E7C74] hover:bg-[#0A5E58]",
         }}
       >
         <p className="text-sm text-gray-600 mb-3">
@@ -467,20 +475,21 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
         {(activeTransition?.to_state_code === "RESOLVED" ||
           activeTransition?.to_state_code === "WAITING_VERIFY" ||
           activeTransition?.is_terminal) && (
-          <div className="space-y-3 mb-4 bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="space-y-3 mb-4 bg-[#EFEFEC]/70 p-3.5 rounded-xl border border-[#E6E5E1]">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
-                <Camera size={14} className="text-blue-600" />
+              <label className="text-xs font-semibold text-[#141414] flex items-center gap-1.5">
+                <Camera size={14} className="text-[#0E7C74]" />
                 Ảnh bằng chứng nghiệm thu hiện trường:
+                {needsPhoto(activeTransition) && <span className="text-red-500">*</span>}
               </label>
-              <span className="text-[11px] text-gray-500 font-medium">
+              <span className="text-[11px] text-[#66666B] font-medium">
                 (Được thẩm định bởi AI Copilot)
               </span>
             </div>
 
             {/* Khung tải ảnh */}
             {evidenceUrls.length === 0 ? (
-              <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-blue-500 rounded-xl cursor-pointer bg-white dark:bg-gray-800/50 hover:bg-blue-50/50 transition-all group">
+              <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-[#D2D0CA] hover:border-[#0E7C74] rounded-xl cursor-pointer bg-white hover:bg-[#E2F1EF]/40 transition-all group">
                 <input
                   type="file"
                   accept="image/*"
@@ -488,7 +497,7 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
                   onChange={handleImageUpload}
                   disabled={uploadingImage}
                 />
-                <UploadCloud size={24} className="text-gray-400 group-hover:text-blue-600 mb-1.5 transition-colors" />
+                <UploadCloud size={24} className="text-[#8A8A8F] group-hover:text-[#0E7C74] mb-1.5 transition-colors" />
                 <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
                   {uploadingImage ? "Đang tải ảnh lên máy chủ..." : "Bấm để chọn ảnh chụp hiện trường máy móc"}
                 </span>
@@ -519,8 +528,8 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
 
                 {/* Khối hiển thị kết quả AI Copilot */}
                 {analyzingAi && (
-                  <div className="p-2.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 text-xs flex items-center gap-2 animate-pulse">
-                    <Sparkles size={14} className="text-blue-600 animate-spin" />
+                  <div className="p-2.5 rounded-lg bg-[#E2F1EF] text-[#0E7C74] text-xs flex items-center gap-2 animate-pulse">
+                    <Sparkles size={14} className="text-[#0E7C74] animate-spin" />
                     <span>AI Copilot đang phân tích cấu trúc chi tiết máy móc...</span>
                   </div>
                 )}
@@ -542,9 +551,8 @@ export const WorkflowTransitionBar: React.FC<WorkflowTransitionBarProps> = ({
                       <div className="space-y-1 w-full">
                         <div className="font-semibold flex items-center justify-between">
                           <span>
-                            {aiAnalysis.status === "VERIFIED"
-                              ? `AI Verified (Độ tin cậy: ${aiAnalysis.score}%)`
-                              : `Cảnh báo AI Copilot (Độ tin cậy: ${aiAnalysis.score}%)`}
+                            {aiAnalysis.status === "VERIFIED" ? "AI Verified" : "Cảnh báo AI Copilot"}
+                            {typeof aiAnalysis.score === "number" ? ` (Độ tin cậy: ${aiAnalysis.score}%)` : ""}
                           </span>
                         </div>
                         <div className="text-[11px] leading-relaxed opacity-90">{aiAnalysis.feedback}</div>

@@ -217,7 +217,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
     };
 
     return (
-        <div className="w-full p-6 max-w-7xl mx-auto space-y-6 print:p-0 print:max-w-none print:space-y-4 print:text-black">
+        <div className="w-full p-6 2xl:px-8 max-w-[1680px] mx-auto space-y-6 print:p-0 print:max-w-none print:space-y-4 print:text-black">
             {/* Dedicated Print Only Header (Chỉ xuất hiện khi in hoặc xuất PDF) */}
             <div className="hidden print:block border-b-2 border-gray-900 pb-4 mb-5">
                 <div className="flex justify-between items-start">
@@ -422,7 +422,7 @@ export const CMMSAnalyticsPage: React.FC = () => {
                 {/* 1. Key Findings */}
                 <div className="p-5 rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-xs print:p-3.5 print:rounded-xl print:border-gray-300 print:bg-white">
                     <div className="flex items-center gap-2 mb-3">
-                        <TrendingUp size={16} className="text-blue-500" />
+                        <TrendingUp size={16} className="text-[#0E7C74]" />
                         <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-gray-100">
                             Phát hiện cốt lõi (Key Findings)
                         </h3>

@@ -69,6 +69,20 @@ export const requireTaskMember = (getTaskId) => async (req, res, next) => {
     }
 };
 
+/** Chỉ người có vai trò theo ngữ cảnh của việc (được giao, người báo, quản lý phòng ban...) mới đi tiếp. */
+export const requireTaskRoles = (getTaskId, roles, message) => async (req, res, next) => {
+    try {
+        const taskId = await getTaskId(req);
+        if (!taskId) return res.status(404).json({ message: 'Không tìm thấy dữ liệu.' });
+        const mine = await WorkflowEngine.getUserRolesForTask(req.user.user_id, taskId);
+        if (mine.some((r) => r === 'admin' || roles.includes(r))) return next();
+        return res.status(403).json({ message: mine.length ? message : 'Forbidden: Dữ liệu không thuộc nơi làm việc của bạn.' });
+    } catch (error) {
+        console.error('[requireTaskRoles] Error:', error);
+        return res.status(500).json({ message: 'Lỗi server khi kiểm tra quyền truy cập.' });
+    }
+};
+
 /** task_id của phiếu duyệt / sự cố trên route, dùng với requireTaskManager / requireTaskMember */
 export const taskOfApproval = async (req) =>
     (await pool.query('SELECT task_id FROM approvals WHERE approval_id = $1', [req.params.approvalId])).rows[0]?.task_id;

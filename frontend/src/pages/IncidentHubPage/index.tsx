@@ -10,6 +10,7 @@ import { RequestPartsModal } from "./components/RequestPartsModal";
 import { AIAnalyticsModal } from "./components/AIAnalyticsModal";
 import { getFileUrl } from "@/utils/imageUrl";
 import { useRealtimeEvents } from "@/hooks/useRealtimeEvents";
+import { getSocket } from "@/services/socket";
 import { useCapabilities } from "@/hooks/useCapabilities";
 
 const CMS_URL = import.meta.env.VITE_CMS_URL || "http://localhost:5174";
@@ -29,10 +30,27 @@ const IncidentHubPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [period, setPeriod] = useState<string>("month");
   const [form] = Form.useForm();
+  // Sự cố vừa đến qua realtime: tô sáng vài giây để quản lý nhìn thấy ngay
+  const [freshIds, setFreshIds] = useState<number[]>([]);
+  const [live, setLive] = useState(() => getSocket().connected);
 
-  const fetchData = async (targetPeriod: string = period) => {
+  useEffect(() => {
+    const socket = getSocket();
+    const on = () => setLive(true);
+    const off = () => setLive(false);
+    socket.on("connect", on);
+    socket.on("disconnect", off);
+    setLive(socket.connected);
+    return () => {
+      socket.off("connect", on);
+      socket.off("disconnect", off);
+    };
+  }, []);
+
+  // quiet: tải lại khi có sự kiện realtime, không nháy loading cả bảng
+  const fetchData = async (targetPeriod: string = period, quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
       const [incRes, assetRes, statsRes] = await Promise.all([
         getIncidents(),
         getAssets(),
@@ -86,14 +104,18 @@ const IncidentHubPage: React.FC = () => {
       });
 
       // 2. Phát thông báo Toast nổi bật
+      const where = newInc.asset_code ? ` · ${newInc.asset_code}${newInc.asset_name ? ` ${newInc.asset_name}` : ""}` : "";
+      const who = newInc.reporter_name ? ` (${newInc.reporter_name} báo)` : "";
       if (newInc.severity === "CRITICAL" || newInc.severity === "HIGH") {
-        message.error(`🚨 [${newInc.severity}] Sự cố mới: ${newInc.task_name} trên máy ${newInc.asset_name || "N/A"}`);
+        message.error(`🚨 [${newInc.severity}] Sự cố mới: ${newInc.task_name}${where}${who}`);
       } else {
-        message.warning(`⚡ Sự cố mới phát sinh: ${newInc.task_name}`);
+        message.warning(`⚡ Sự cố mới: ${newInc.task_name}${where}${who}`);
       }
+      setFreshIds((ids) => [...ids, newInc.incident_id]);
+      setTimeout(() => setFreshIds((ids) => ids.filter((id) => id !== newInc.incident_id)), 8000);
 
-      // Kéo lại số liệu downtime ngầm
-      fetchData(period);
+      // Kéo lại bảng (đủ cột) và số liệu KPI ngầm
+      fetchData(period, true);
     },
 
     onWorkflowTransitioned: (transition: any) => {
@@ -121,6 +143,9 @@ const IncidentHubPage: React.FC = () => {
         }
         return cur;
       });
+
+      // KPI (downtime, tỉ lệ đạt SLA) đổi theo trạng thái nên tải lại ngầm
+      fetchData(period, true);
 
       message.info(
         `🔄 Sự cố #${transition.incident_id || transition.task_id} đã chuyển sang [${transition.current_state_name || transition.current_state}] bởi ${transition.actor_name || "Kỹ thuật viên"}`
@@ -152,12 +177,13 @@ const IncidentHubPage: React.FC = () => {
     {
       title: "Mã & Tên sự cố",
       key: "name",
+      fixed: "left" as const,
       width: 240,
       render: (_: any, record: IncidentItem) => (
         <div>
-          <div className="font-semibold text-slate-900">{record.task_name}</div>
-          <div className="text-xs text-slate-500 line-clamp-1">{record.symptom}</div>
-          <div className="mt-1 text-xs text-slate-400">
+          <div className="text-[14px] font-semibold text-[#1C1B18]">{record.task_name}</div>
+          <div className="mt-0.5 text-[13px] text-[#575652] line-clamp-1">{record.symptom}</div>
+          <div className="mt-1 text-[12.5px] text-[#73716C]">
             {record.asset_name ? `Thiết bị: ${record.asset_code} (${record.asset_name})` : "Sự cố chung"}
           </div>
         </div>
@@ -183,7 +209,7 @@ const IncidentHubPage: React.FC = () => {
     {
       title: "Trạng thái",
       key: "state",
-      width: 135,
+      width: 160,
       render: (_: any, record: IncidentItem) => (
         <Tag color={record.state_color || "default"}>
           {record.state_name || record.state_code || "REPORTED"}
@@ -193,7 +219,7 @@ const IncidentHubPage: React.FC = () => {
     {
       title: "Cam kết SLA",
       key: "sla",
-      width: 130,
+      width: 180,
       render: (_: any, record: IncidentItem) => (
         <SLABadge
           status={record.sla_status || "IN_SLA"}
@@ -209,14 +235,14 @@ const IncidentHubPage: React.FC = () => {
       width: 165,
       render: (_: any, record: IncidentItem) => (
         <div>
-          <div className="text-sm font-medium text-slate-800">{record.reporter_name || "N/A"}</div>
-          <div className="flex items-center gap-1 text-xs text-slate-400">
-            <Clock className="h-3 w-3" />
+          <div className="text-[13.5px] font-medium text-[#1C1B18]">{record.reporter_name || "N/A"}</div>
+          <div className="flex items-center gap-1 text-[12.5px] text-[#575652] tabular-nums">
+            <Clock className="h-3 w-3 text-[#73716C]" />
             {new Date(record.reported_at).toLocaleString("vi-VN")}
           </div>
           {record.assignee_name && (
-            <div className="mt-1.5 inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-[#0058be]">
-              <UserCheck size={11} className="text-[#0058be]" />
+            <div className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-[#C2DFDC] bg-[#E8F3F1] px-2 py-0.5 text-[12px] font-medium text-[#0E7C74]">
+              <UserCheck size={12} className="text-[#0E7C74]" />
               <span>KTV: {record.assignee_name}</span>
             </div>
           )}
@@ -237,7 +263,7 @@ const IncidentHubPage: React.FC = () => {
               <Tag color="volcano" className="font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                 <Timer size={12} /> {label}
               </Tag>
-              <div className="text-[10px] text-gray-400 mt-1">
+              <div className="text-[12px] text-[#73716C] mt-1 tabular-nums">
                 Phục hồi: {new Date(record.resolved_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
               </div>
             </div>
@@ -261,7 +287,7 @@ const IncidentHubPage: React.FC = () => {
         const hasEvidence = record.resolved_evidence_urls && record.resolved_evidence_urls.length > 0;
         if (!hasEvidence) {
           return (
-            <span className="text-xs text-gray-400 italic">
+            <span className="text-[12.5px] text-[#73716C] italic">
               {record.state_code === "RESOLVED" || record.state_code === "CLOSED" ? "Chưa có ảnh" : "-"}
             </span>
           );
@@ -291,7 +317,7 @@ const IncidentHubPage: React.FC = () => {
             {isVerified && (
               <Tooltip title={record.ai_evidence_feedback || "AI nhận diện chi tiết máy móc hợp lệ"}>
                 <Tag color="success" className="text-[10px] px-1.5 py-0.5 rounded-full inline-flex items-center gap-1 cursor-help">
-                  <Sparkles size={10} className="text-emerald-500" /> AI Đạt ({record.ai_evidence_score || 90}%)
+                  <Sparkles size={10} className="text-emerald-500" /> AI Đạt{typeof record.ai_evidence_score === "number" ? ` (${record.ai_evidence_score}%)` : ""}
                 </Tag>
               </Tooltip>
             )}
@@ -310,6 +336,7 @@ const IncidentHubPage: React.FC = () => {
     {
       title: "Quy trình FSM & Thao tác",
       key: "actions",
+      fixed: "right" as const,
       width: 320,
       render: (_: any, record: IncidentItem) => {
         const canRequestParts = record.state_code === "IN_PROGRESS" && capabilities.can_execute_repair;
@@ -328,8 +355,8 @@ const IncidentHubPage: React.FC = () => {
               <div>
                 <Button
                   size="small"
-                  className="inline-flex items-center text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-300 text-xs font-medium"
-                  icon={<PackagePlus size={13} className="mr-1 text-amber-600" />}
+                  className="inline-flex items-center text-[#8F5710] bg-[#FBF5EA] hover:bg-[#F5E9D3] border-[#EADAC0] text-[12px] font-medium"
+                  icon={<PackagePlus size={13} className="mr-1 text-[#8F5710]" />}
                   onClick={() => {
                     setSelectedIncidentForParts(record);
                     setPartsModalOpen(true);
@@ -346,19 +373,26 @@ const IncidentHubPage: React.FC = () => {
   ];
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#f4f6f9] font-['Plus_Jakarta_Sans','Inter',sans-serif]">
-      {/* Top Header Bar — đồng bộ với Trang chủ & CMS */}
-      <header className="shrink-0 border-b border-slate-200 bg-white px-6 py-4">
-        <div className="mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-between gap-4">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#F4F3EF]">
+      {/* Top Header Bar — đồng bộ Flowse 2.0 Warm Minimal */}
+      <header className="shrink-0 border-b border-[#E6E4DD] bg-[#FAF9F7] px-6 py-4 2xl:px-8">
+        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#ECC8C4] bg-[#FDF0EE] text-[#B53D33]">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="m-0 text-xl font-extrabold tracking-tight text-slate-900">
+              <h1 className="m-0 flex items-center gap-2 text-xl font-bold tracking-tight text-[#1C1B18]">
                 Quản lý Sự cố Hiện trường
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${live ? "bg-[#E8F5EC] text-[#1E7A3C]" : "bg-[#F1F0EC] text-[#77756F]"}`}
+                  title={live ? "Đang nhận sự cố mới theo thời gian thực" : "Mất kết nối realtime, đang thử kết nối lại"}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-[#22A04B] animate-pulse" : "bg-[#A8A69F]"}`} />
+                  {live ? "Trực tiếp" : "Ngoại tuyến"}
+                </span>
               </h1>
-              <p className="mt-0.5 mb-0 text-xs font-medium text-slate-500">
+              <p className="mt-0.5 mb-0 text-[13px] font-normal text-[#575652]">
                 Tiếp nhận, phân loại và điều phối xử lý sự cố thiết bị nhà xưởng kết nối SLA thời gian thực.
               </p>
             </div>
@@ -376,7 +410,7 @@ const IncidentHubPage: React.FC = () => {
                     "noopener,noreferrer"
                   )
                 }
-                className="border-blue-200 bg-[#eff6ff] font-medium text-[#0058be] hover:bg-blue-100"
+                className="border-[#B8DDD9] bg-[#E2F1EF] font-medium text-[#0E7C74] hover:bg-[#CCE6E3]"
               >
                 Phân tích CMMS (CMS)
               </Button>
@@ -399,12 +433,12 @@ const IncidentHubPage: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto px-6 py-5">
-        <div className="mx-auto w-full max-w-[1360px] space-y-5">
+      <main className="flex-1 overflow-y-auto px-6 py-5 2xl:px-8">
+        <div className="mx-auto w-full max-w-[1680px] space-y-5">
           {/* Thanh Điều hướng Chu kỳ Thời gian */}
-          <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-[#E6E4DD] bg-white px-4 py-3 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <span className="text-[12.5px] font-semibold uppercase tracking-wider text-[#575652]">
                 Chu kỳ thống kê:
               </span>
               <Segmented
@@ -423,17 +457,17 @@ const IncidentHubPage: React.FC = () => {
           {/* KPI Stats Cards (Downtime, MTTR & Hiệu suất FSM) */}
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {/* Thẻ 1: Tổng thời gian dừng máy */}
-            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
-              <div className="rounded-xl bg-rose-50 p-3 text-rose-600">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#E6E4DD] bg-white p-4">
+              <div className="rounded-xl border border-[#ECC8C4] bg-[#FDF0EE] p-3 text-[#B53D33]">
                 <Timer className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <div className="truncate text-xl font-extrabold text-slate-900">
+                <div className="truncate text-xl font-bold text-[#1C1B18] tabular-nums">
                   {downtimeStats?.formattedTotalDowntime || "0 phút"}
                 </div>
-                <div className="text-xs font-medium text-slate-500">Tổng Downtime phân xưởng</div>
+                <div className="text-[13px] font-medium text-[#575652]">Tổng Downtime phân xưởng</div>
                 {downtimeStats?.topDowntimeAssets?.[0] && (
-                  <div className="mt-0.5 truncate text-[11px] text-rose-600">
+                  <div className="mt-0.5 truncate text-[12px] text-[#B53D33]">
                     Top: {downtimeStats.topDowntimeAssets[0].asset_code} ({downtimeStats.topDowntimeAssets[0].total_downtime_minutes}p)
                   </div>
                 )}
@@ -441,50 +475,50 @@ const IncidentHubPage: React.FC = () => {
             </div>
 
             {/* Thẻ 2: Chỉ số MTTR */}
-            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
-              <div className="rounded-xl bg-amber-50 p-3 text-amber-600">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#E6E4DD] bg-white p-4">
+              <div className="rounded-xl border border-[#EADAC0] bg-[#FBF5EA] p-3 text-[#8F5710]">
                 <Gauge className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <div className="text-xl font-extrabold text-slate-900">
-                  {downtimeStats?.mttrMinutes || 0} <span className="text-xs font-normal text-slate-500">phút/sự cố</span>
+                <div className="text-xl font-bold text-[#1C1B18] tabular-nums">
+                  {downtimeStats?.mttrMinutes || 0} <span className="text-[13px] font-normal text-[#575652]">phút/sự cố</span>
                 </div>
-                <div className="text-xs font-medium text-slate-500">MTTR (Khắc phục TB)</div>
-                <div className="mt-0.5 text-[11px] text-slate-400">
+                <div className="text-[13px] font-medium text-[#575652]">MTTR (Khắc phục TB)</div>
+                <div className="mt-0.5 text-[12px] text-[#73716C]">
                   Dựa trên {downtimeStats?.resolvedIncidents || 0} sự cố đã đóng
                 </div>
               </div>
             </div>
 
             {/* Thẻ 3: Sự cố đang mở & khẩn cấp */}
-            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
-              <div className="rounded-xl bg-blue-50 p-3 text-[#0058be]">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#E6E4DD] bg-white p-4">
+              <div className="rounded-xl border border-[#C2DFDC] bg-[#E8F3F1] p-3 text-[#0E7C74]">
                 <Wrench className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <div className="text-xl font-extrabold text-slate-900">
+                <div className="text-xl font-bold text-[#1C1B18] tabular-nums">
                   {downtimeStats?.openIncidents ?? incidents.filter((i) => i.state_code !== "RESOLVED" && i.state_code !== "CLOSED").length}
                 </div>
-                <div className="text-xs font-medium text-slate-500">Đang xử lý / Khắc phục</div>
-                <div className="mt-0.5 text-[11px] font-medium text-rose-600">
+                <div className="text-[13px] font-medium text-[#575652]">Đang xử lý / Khắc phục</div>
+                <div className="mt-0.5 text-[12px] font-medium text-[#B53D33]">
                   {incidents.filter((i) => (i.severity === "CRITICAL" || i.severity === "HIGH") && i.state_code !== "RESOLVED").length} sự cố nguy cấp
                 </div>
               </div>
             </div>
 
             {/* Thẻ 4: Tỉ lệ đạt SLA */}
-            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
-              <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
+            <div className="flex items-center gap-3.5 rounded-xl border border-[#E6E4DD] bg-white p-4">
+              <div className="rounded-xl border border-[#C5DFCF] bg-[#EAF4EE] p-3 text-[#1D6F42]">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <div className="text-xl font-extrabold text-slate-900">
+                <div className="text-xl font-bold text-[#1C1B18] tabular-nums">
                   {downtimeStats && (downtimeStats.slaMetCount + downtimeStats.slaBreachedCount > 0)
                     ? `${Math.round((downtimeStats.slaMetCount / (downtimeStats.slaMetCount + downtimeStats.slaBreachedCount)) * 100)}%`
                     : "100%"}
                 </div>
-                <div className="text-xs font-medium text-slate-500">Tỉ lệ đạt hạn SLA</div>
-                <div className="mt-0.5 text-[11px] text-emerald-600">
+                <div className="text-[13px] font-medium text-[#575652]">Tỉ lệ đạt hạn SLA</div>
+                <div className="mt-0.5 text-[12px] text-[#1D6F42]">
                   {downtimeStats?.slaMetCount || 0} đúng hạn / {downtimeStats?.slaBreachedCount || 0} trễ
                 </div>
               </div>
@@ -493,7 +527,7 @@ const IncidentHubPage: React.FC = () => {
 
           {/* Table */}
           {(severityFilter || slaFilter) && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2 text-xs text-[#0058be]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C2DFDC] bg-[#E8F3F1] px-4 py-2 text-[13px] text-[#0E7C74]">
               <span>
                 Đang lọc danh sách sự cố:
                 {severityFilter ? <strong> Mức độ = {severityFilter}</strong> : null}
@@ -513,13 +547,14 @@ const IncidentHubPage: React.FC = () => {
               </Button>
             </div>
           )}
-          <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="w-full overflow-hidden rounded-xl border border-[#E6E4DD] bg-white">
             <Table
               dataSource={filteredIncidents}
               columns={columns}
               rowKey="incident_id"
+              rowClassName={(record) => (freshIds.includes(record.incident_id) ? "incident-row-fresh" : "")}
               loading={loading}
-              scroll={{ x: 1120 }}
+              scroll={{ x: columns.reduce((sum, c) => sum + (c.width || 0), 0) }}
               pagination={{ pageSize: 10 }}
               locale={{ emptyText: "Không có sự cố nào thuộc phạm vi phân xưởng của bạn." }}
               onRow={(record) => ({
@@ -527,7 +562,7 @@ const IncidentHubPage: React.FC = () => {
                   setFocusedIncident(record);
                   setSearchParams({ incidentId: String(record.incident_id) });
                 },
-                className: "cursor-pointer hover:bg-blue-50/40 transition-colors",
+                className: "cursor-pointer",
               })}
             />
           </div>
@@ -602,7 +637,7 @@ const IncidentHubPage: React.FC = () => {
           )
         }
         placement="right"
-        width={580}
+        size={580}
         zIndex={1000}
         open={!!focusedIncident}
         onClose={() => {
@@ -613,17 +648,17 @@ const IncidentHubPage: React.FC = () => {
         {focusedIncident && (
           <div className="space-y-5">
             {/* 1. Trạng thái & SLA Header */}
-            <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/60 flex items-center justify-between">
+            <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E6E4DD] flex items-center justify-between">
               <div>
-                <div className="text-xs text-gray-400 font-medium">Trạng thái quy trình</div>
+                <div className="text-[12.5px] text-[#575652] font-medium">Trạng thái quy trình</div>
                 <div className="mt-1">
-                  <Tag color={focusedIncident.state_color || "blue"} className="font-semibold px-2.5 py-0.5 text-xs">
+                  <Tag color={focusedIncident.state_color || "default"} className="font-semibold px-2.5 py-0.5 text-[12px]">
                     {focusedIncident.state_name || focusedIncident.state_code}
                   </Tag>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-xs text-gray-400 font-medium">Cam kết SLA</div>
+                <div className="text-[12.5px] text-[#575652] font-medium">Cam kết SLA</div>
                 <div className="mt-1">
                   <SLABadge
                     status={focusedIncident.sla_status || "IN_SLA"}
@@ -636,35 +671,35 @@ const IncidentHubPage: React.FC = () => {
             </div>
 
             {/* 2. Thiết bị liên kết */}
-            <div className="p-4 rounded-xl border border-indigo-100 dark:border-indigo-950/40 bg-indigo-50/30 dark:bg-indigo-950/20">
-              <div className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-1.5 flex items-center gap-1.5">
+            <div className="p-4 rounded-xl border border-[#C2DFDC] bg-[#E8F3F1]/60">
+              <div className="text-[12px] font-semibold uppercase tracking-wider text-[#0E7C74] mb-1.5 flex items-center gap-1.5">
                 <Wrench size={14} /> Thiết bị liên quan
               </div>
-              <div className="font-bold text-gray-900 dark:text-gray-100 text-sm">
+              <div className="font-semibold text-[#1C1B18] text-[14.5px]">
                 {focusedIncident.asset_name ? `${focusedIncident.asset_name} (${focusedIncident.asset_code})` : "Sự cố vận hành chung"}
               </div>
-              <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
+              <div className="text-[13px] text-[#575652] mt-0.5 flex items-center gap-2">
                 <span>Phòng ban: {(focusedIncident as any).department_name || "Phân xưởng sản xuất"}</span>
               </div>
             </div>
 
             {/* 3. Triệu chứng & Người báo */}
-            <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 space-y-2">
-              <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div className="p-4 rounded-xl border border-[#E6E4DD] space-y-2 bg-white">
+              <div className="text-[12px] font-semibold text-[#575652] uppercase tracking-wider">
                 Mô tả hiện tượng / Triệu chứng
               </div>
-              <p className="text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-800/40 p-3 rounded-lg border border-gray-100 dark:border-gray-700 whitespace-pre-wrap">
+              <p className="text-[14px] text-[#1C1B18] bg-[#FAF9F6] p-3 rounded-lg border border-[#EFECE6] whitespace-pre-wrap">
                 {focusedIncident.symptom || "Chưa có mô tả chi tiết."}
               </p>
-              <div className="pt-2 flex items-center justify-between text-xs text-gray-400 border-t border-gray-100 dark:border-gray-800">
-                <span>Người báo: <strong className="text-gray-700 dark:text-gray-300">{focusedIncident.reporter_name || "N/A"}</strong></span>
-                <span>Thời gian: {new Date(focusedIncident.reported_at).toLocaleString("vi-VN")}</span>
+              <div className="pt-2 flex items-center justify-between text-[12.5px] text-[#575652] border-t border-[#EFECE6]">
+                <span>Người báo: <strong className="text-[#1C1B18]">{focusedIncident.reporter_name || "N/A"}</strong></span>
+                <span className="tabular-nums">Thời gian: {new Date(focusedIncident.reported_at).toLocaleString("vi-VN")}</span>
               </div>
             </div>
 
             {/* 4. Thao tác Quy trình FSM */}
-            <div className="p-4 rounded-xl border border-purple-200 dark:border-purple-900/40 bg-purple-50/20 dark:bg-purple-950/10 space-y-3">
-              <div className="text-xs font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider">
+            <div className="p-4 rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] space-y-3">
+              <div className="text-[12px] font-semibold text-[#575652] uppercase tracking-wider">
                 Chuyển trạng thái xử lý sự cố (FSM)
               </div>
               <WorkflowTransitionBar
@@ -684,10 +719,10 @@ const IncidentHubPage: React.FC = () => {
                 }}
               />
               {focusedIncident.state_code === "IN_PROGRESS" && capabilities.can_execute_repair && (
-                <div className="pt-2 border-t border-purple-100 dark:border-purple-900/30">
+                <div className="pt-2 border-t border-[#E6E4DD]">
                   <Button
-                    className="w-full text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-300 font-semibold"
-                    icon={<PackagePlus size={14} className="mr-1 text-amber-600" />}
+                    className="w-full text-[#8F5710] bg-[#FBF5EA] hover:bg-[#F5E9D3] border-[#EADAC0] font-semibold"
+                    icon={<PackagePlus size={14} className="mr-1 text-[#8F5710]" />}
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedIncidentForParts(focusedIncident);

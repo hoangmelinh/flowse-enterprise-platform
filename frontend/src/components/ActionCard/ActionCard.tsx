@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Tag, Button, message, Tooltip, notification } from 'antd';
+import { Tag, Button, message, notification } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { 
     Sparkles, 
@@ -37,27 +37,27 @@ export const ActionCard: React.FC<ActionCardProps> = ({
 
     const severityConfig = {
         CRITICAL: {
-            bg: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
+            bg: 'bg-[#FBEAE7] text-[#BF3A2E] border-[#F2C2BD]',
             badge: 'P1 - NGUY CẤP',
             icon: Flame,
         },
         HIGH: {
-            bg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
+            bg: 'bg-[#FCF0DE] text-[#A35A00] border-[#F0D3A8]',
             badge: 'P2 - CAO',
             icon: AlertTriangle,
         },
         MEDIUM: {
-            bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30',
+            bg: 'bg-[#E8EEFB] text-[#2F5FD0] border-[#C5D5F7]',
             badge: 'P3 - TRUNG BÌNH',
             icon: Clock,
         },
         LOW: {
-            bg: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30',
+            bg: 'bg-[#EFEFEC] text-[#66666B] border-[#E6E5E1]',
             badge: 'P4 - THẤP',
             icon: CheckCircle2,
         },
         NORMAL: {
-            bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30',
+            bg: 'bg-[#E2F1EF] text-[#0E7C74] border-[#B8DDD9]',
             badge: 'TIÊU CHUẨN',
             icon: Clock,
         }
@@ -104,7 +104,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
                             type="primary" 
                             size="small" 
                             onClick={() => navigate('/incidents')}
-                            className="bg-indigo-600 hover:bg-indigo-500 font-semibold text-xs"
+                            className="bg-[#0E7C74] hover:bg-[#0A5E58] font-semibold text-xs"
                         >
                             Xem tại Sự cố (Field) →
                         </Button>
@@ -144,7 +144,7 @@ export const ActionCard: React.FC<ActionCardProps> = ({
                             type="primary" 
                             size="small" 
                             onClick={() => navigate('/home')}
-                            className="bg-purple-600 hover:bg-purple-500 font-semibold text-xs"
+                            className="bg-[#0E7C74] hover:bg-[#0A5E58] font-semibold text-xs"
                         >
                             Xem tại Trang chủ →
                         </Button>
@@ -219,11 +219,12 @@ export const ActionCard: React.FC<ActionCardProps> = ({
                     <span className="text-xs font-bold text-purple-700 dark:text-purple-300 tracking-tight">
                         Enterprise Action Card
                     </span>
-                    <Tooltip title="Độ tin cậy trích xuất thực thể theo mô hình Llama 3.3">
+                    {/* Chỉ hiện khi server thật sự trả độ tin cậy; không bịa số */}
+                    {typeof card.confidence === 'number' ? (
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 font-medium">
-                            {card.confidence ? `${Math.round(card.confidence * 100)}%` : '95%'} tin cậy
+                            {Math.round(card.confidence * 100)}% tin cậy
                         </span>
-                    </Tooltip>
+                    ) : null}
                 </div>
 
                 <div className="flex items-center gap-1.5">

@@ -7,10 +7,10 @@ import {
 import type { SprintData } from '@/store/modules/sprints';
 
 const STATUS_CONFIG: Record<string, { color: string; icon: React.ReactNode; label: string }> = {
-    planning: { color: '#9aa0a6', icon: <Clock size={10} />, label: 'Planning' },
-    active: { color: '#4caf50', icon: <Play size={10} />, label: 'Active' },
-    completed: { color: '#0e7c74', icon: <CheckCircle2 size={10} />, label: 'Done' },
-    cancelled: { color: '#e74c3c', icon: <XCircle size={10} />, label: 'Cancelled' },
+    planning: { color: '#8A8A8F', icon: <Clock size={10} />, label: 'Planning' },
+    active: { color: '#1F7A3E', icon: <Play size={10} />, label: 'Active' },
+    completed: { color: '#0E7C74', icon: <CheckCircle2 size={10} />, label: 'Done' },
+    cancelled: { color: '#BF3A2E', icon: <XCircle size={10} />, label: 'Cancelled' },
 };
 
 interface SprintNodeProps {
@@ -31,7 +31,7 @@ export const SprintNode = ({ sprint, spaceId, onDelete }: SprintNodeProps) => {
     return (
         <div className="group relative mb-0.5">
             <div
-                className="flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-all hover:bg-[#f3f4f8]"
+                className="flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-all hover:bg-[var(--color-surface-subtle)]"
                 onClick={() => navigate(`/space/${spaceId}/sprint/${sprint.sprint_id}`)}
             >
                 <span

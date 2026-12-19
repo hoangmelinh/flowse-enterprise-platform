@@ -195,7 +195,7 @@ export const spacesSlice = createSlice({
                     spaceId: raw.space_id,
                     name: raw.name,
                     description: raw.description,
-                    color: raw.color || '#0058be',
+                    color: raw.color || '#0E7C74',
                     icon: null,
                     isPrivate: raw.is_private,
                     folders: [],

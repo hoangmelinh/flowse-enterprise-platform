@@ -26,6 +26,8 @@ export interface Incident {
   verifierName?: string;
   verifiedAt?: string;
   createdAt: string;
+  stateColor?: string;
+  slaDeadlineAt?: string;
 }
 
 export interface ReportIncidentParams {

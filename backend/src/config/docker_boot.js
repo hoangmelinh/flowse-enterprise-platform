@@ -52,6 +52,10 @@ async function boot() {
     const seedPath = path.resolve(here, 'seed_anphat.js');
     await execFileAsync('node', [seedPath], { env: process.env });
     console.log('[DockerBoot] Nạp dữ liệu demo hoàn tất.');
+    // Kho tri thức mẫu cho Flowse AI (lần đầu tải model embedding ~120MB); lỗi thì chỉ cảnh báo, không chặn khởi động
+    await execFileAsync('node', [path.resolve(here, 'seed_knowledge.js')], { env: process.env })
+      .then(() => console.log('[DockerBoot] Đã nạp kho tri thức mẫu.'))
+      .catch((err) => console.warn('[DockerBoot] Chưa nạp được kho tri thức mẫu:', err.message));
   }
 }
 

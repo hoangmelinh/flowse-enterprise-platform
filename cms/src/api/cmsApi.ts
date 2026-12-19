@@ -568,3 +568,49 @@ export const getAnalyticsSummary = (
     signal?: AbortSignal
 ): Promise<{ success: boolean; data: AnalyticsSummaryData }> =>
     cmsHttp.post('/ai/analytics-summary', { period, ...(workspaceId ? { workspaceId } : {}) }, { signal });
+
+// Kho tri thức nội bộ cho Flowse AI (RAG)
+export interface CmsKnowledgeDoc {
+    doc_id: number;
+    title: string;
+    source_type: 'UPLOAD' | 'INCIDENT';
+    source_ref?: number | null;
+    file_name?: string | null;
+    status: 'PROCESSING' | 'READY' | 'FAILED';
+    error?: string | null;
+    chunk_count: number;
+    department_name?: string | null;
+    asset_code?: string | null;
+    created_by_name?: string | null;
+    updated_at: string;
+}
+
+export interface CmsKnowledgeSource {
+    id: string;
+    title: string;
+    heading?: string | null;
+    page?: number | null;
+    sourceType: 'UPLOAD' | 'INCIDENT';
+    content: string;
+    similarity?: number | null;
+    coverage?: number | null;
+}
+
+export const getKnowledgeDocs = (): Promise<{ success: boolean; data: CmsKnowledgeDoc[] }> => cmsHttp.get('/knowledge/documents');
+
+export const uploadKnowledgeDoc = (payload: { file: File; title?: string; department_id?: number | null; asset_id?: number | null }) => {
+    const form = new FormData();
+    form.append('file', payload.file);
+    if (payload.title) form.append('title', payload.title);
+    if (payload.department_id) form.append('department_id', String(payload.department_id));
+    if (payload.asset_id) form.append('asset_id', String(payload.asset_id));
+    return cmsHttp.post('/knowledge/documents', form, { headers: { 'Content-Type': 'multipart/form-data' } }) as Promise<{ success: boolean; data: CmsKnowledgeDoc }>;
+};
+
+export const deleteKnowledgeDoc = (id: number): Promise<{ success: boolean }> => cmsHttp.delete(`/knowledge/documents/${id}`);
+
+export const syncKnowledgeIncidents = (): Promise<{ success: boolean; data: { indexed: number; pending: number } }> =>
+    cmsHttp.post('/knowledge/sync-incidents');
+
+export const searchKnowledge = (query: string): Promise<{ success: boolean; data: { sources: CmsKnowledgeSource[]; confident: boolean } }> =>
+    cmsHttp.post('/knowledge/search', { query });

@@ -406,7 +406,7 @@ export default function DashboardAnalyticsPage() {
                     key: 'open_tasks',
                     align: 'right',
                     sorter: (a, b) => a.open_tasks - b.open_tasks,
-                    render: (v: number) => <span className="tabular-nums font-semibold text-[#0058BE]">{v}</span>,
+                    render: (v: number) => <span className="tabular-nums font-semibold text-[#0E7C74]">{v}</span>,
                 },
                 {
                     title: 'Đề xuất đang mở',
@@ -509,7 +509,7 @@ export default function DashboardAnalyticsPage() {
                 const pct = total > 0 ? Math.min(100, Math.round((record.total_elapsed_minutes / total) * 100)) : 0;
                 return (
                     <div className="flex items-center gap-2">
-                        <Progress percent={pct} size="small" showInfo={false} strokeColor="#0058BE" />
+                        <Progress percent={pct} size="small" showInfo={false} strokeColor="#0E7C74" />
                         <span className="tabular-nums text-xs text-[var(--text-secondary)]">{pct}%</span>
                     </div>
                 );
@@ -653,7 +653,7 @@ export default function DashboardAnalyticsPage() {
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <span
                                                     className={`h-2 w-2 shrink-0 rounded-full ${
-                                                        item.severity === 'danger' ? 'bg-[#DC2626]' : 'bg-[#D97706]'
+                                                        item.severity === 'danger' ? 'bg-[#BF3A2E]' : 'bg-[#A35A00]'
                                                     }`}
                                                     aria-hidden="true"
                                                 />

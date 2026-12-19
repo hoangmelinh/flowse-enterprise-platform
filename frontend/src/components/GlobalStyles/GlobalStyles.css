@@ -1,72 +1,91 @@
 /* ═══════════════════════════════════════════════
-   Design Token Palette — Single Source of Truth
+   Design Token Palette — Flowse 2.0 · Minimal
+   Unified across Mobile (Figma), Workspace Web & CMS
    ═══════════════════════════════════════════════ */
 
 :root {
-    /* ─── Surface & Background ─── */
-    --color-surface-bright: #f6f6f4;
-    --color-surface: #f6f6f4;
-    --color-surface-container-lowest: #ffffff;
-    --color-surface-container-low: #f6f6f4;
-    --color-surface-container: #efefec;
-    --color-surface-container-high: #eaeae6;
-    --color-surface-container-highest: #e6e5e1;
-    --color-surface-variant: #efefec;
-    --color-surface-subtle: #f6f6f4;
-    --color-surface-hover: #efefec;
-    --color-background: #f6f6f4;
+    /* ─── Surface & Background (Warm Stone Eye-Care Minimal) ─── */
+    --color-surface-bright: #F4F3EF;
+    --color-surface: #F4F3EF;
+    --color-surface-container-lowest: #FFFFFF;
+    --color-surface-container-low: #F3F2EE;
+    --color-surface-container: #E6E4DD;
+    --color-surface-container-high: #E6E4DD;
+    --color-surface-container-highest: #D4D1C9;
+    --color-surface-variant: #E6E4DD;
+    --color-surface-subtle: #EFECE6;
+    --color-surface-hover: #EAE8E1;
+    --color-background: #F4F3EF;
 
-    /* ─── Text ─── */
-    --color-on-surface: #141414;
-    --color-on-surface-variant: #3b3b3d;
-    --color-text-secondary: #66666b;
-    --color-text-tertiary: #77777b;
-    --color-on-primary: #ffffff;
+    /* ─── Text (Warm Ink, AA Contrast) ─── */
+    --color-on-surface: #1C1B18;
+    --color-on-surface-variant: #575652;
+    --color-text-secondary: #575652;
+    --color-text-tertiary: #73716C;
+    --color-on-primary: #FFFFFF;
 
-    /* ─── Primary ─── */
-    --color-primary: #0e7c74;
-    --color-primary-hover: #0a5e58;
-    --color-primary-alt: #0e7c74;
-    --color-primary-container: #0e7c74;
-    --color-primary-bg: #e2f1ef;
-    --color-primary-fixed: #e2f1ef;
-    --color-primary-fixed-dim: #b5ded9;
-    --color-action: #141414;
-    --color-action-hover: #303030;
+    /* ─── Primary / Brand Accent (Flowse Minimal Teal) ─── */
+    --color-primary: #0E7C74;
+    --color-primary-hover: #0A625B;
+    --color-primary-alt: #0E7C74;
+    --color-primary-container: #0E7C74;
+    --color-primary-bg: #E8F3F1;
+    --color-primary-fixed: #D4EAE7;
+    --color-primary-fixed-dim: #C2DFDC;
 
-    /* ─── Secondary ─── */
-    --color-secondary: #1f7a3e;
-    --color-secondary-container: #e4f3e9;
-    --color-secondary-fixed: #e4f3e9;
-    --color-secondary-fixed-dim: #bfe2ca;
+    /* ─── Secondary (Calm Sage Green) ─── */
+    --color-secondary: #1D6F42;
+    --color-secondary-container: #EAF4EE;
+    --color-secondary-fixed: #C5DFCF;
+    --color-secondary-fixed-dim: #9AC8AD;
 
-    /* ─── Tertiary ─── */
-    --color-tertiary: #a35a00;
-    --color-tertiary-container: #fcf0de;
-    --color-tertiary-fixed: #fcf0de;
-    --color-tertiary-fixed-dim: #f1d7ad;
-    --color-tertiary-bg: #fcf0de;
+    /* ─── Tertiary (Calm Warm Ochre) ─── */
+    --color-tertiary: #8F5710;
+    --color-tertiary-container: #74460C;
+    --color-tertiary-fixed: #FBF5EA;
+    --color-tertiary-fixed-dim: #EADAC0;
 
-    /* ─── Progress / Info ─── */
-    --color-accent: #2f5fd0;
-    --color-accent-hover: #2249a6;
+    /* ─── Accent & Info/Progress (Muted Slate) ─── */
+    --color-accent: #0E7C74;
+    --color-accent-hover: #0A625B;
+    --color-info: #345275;
+    --color-info-bg: #EFF3F8;
+    --color-info-border: #D2DCE8;
 
-    /* ─── Error / Danger ─── */
-    --color-error: #bf3a2e;
-    --color-success: #1f7a3e;
-    --color-success-bg: #e4f3e9;
-    --color-warning: #a35a00;
-    --color-warning-bg: #fcf0de;
+    /* ─── Semantic Status (Muted, Low Glare) ─── */
+    --color-error: #B53D33;
+    --color-error-bg: #FDF0EE;
+    --color-error-border: #ECC8C4;
+    --color-success: #1D6F42;
+    --color-success-bg: #EAF4EE;
+    --color-success-border: #C5DFCF;
+    --color-warning: #8F5710;
+    --color-warning-bg: #FBF5EA;
+    --color-warning-border: #EADAC0;
 
     /* ─── Border / Outline ─── */
-    --color-border: #d5d4cf;
-    --color-border-light: #e6e5e1;
-    --color-primary-border: #b5ded9;
-    --color-outline: #77777b;
-    --color-outline-variant: #e6e5e1;
+    --color-border: #DAD7CF;
+    --color-border-light: #E6E4DD;
+    --color-primary-border: #C2DFDC;
+    --color-outline: #575652;
+    --color-outline-variant: #DAD7CF;
 
-    /* ─── Misc ─── */
-    --color-inverse-surface: #242424;
+    /* ─── Inverse / Dark Tokens (Figma Section M) ─── */
+    --color-inverse-surface: #141414;
+    --color-dark-bg: #111111;
+    --color-dark-surface: #1A1A1A;
+    --color-dark-subtle: #242424;
+    --color-dark-line: #2E2E2E;
+    --color-dark-ink: #F2F2F0;
+    --color-dark-muted: #A3A3A8;
+    --color-dark-accent: #3DBFB2;
+
+    /* ─── Radius & Shadow ─── */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --shadow-xs: 0 1px 2px rgba(20, 20, 20, 0.04);
 
     /* ═══════════════════════════════════════════════
        Typography Scale — Standardized

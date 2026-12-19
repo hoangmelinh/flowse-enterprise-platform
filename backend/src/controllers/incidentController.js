@@ -97,7 +97,7 @@ export const getDowntimeStats = async (req, res, next) => {
     const { period = "month" } = req.query;
     const workspaceId = req.workspaceId || null;
     const accessibleDeptIds = workspaceId
-      ? await Department.getAccessibleDepartmentIds(req.user.user_id, null, workspaceId)
+      ? await Department.getAssetScopeDepartmentIds(req.user.user_id, null, workspaceId)
       : null;
     const stats = await Incident.getDowntimeAndMTTRStats(period, {
       workspaceId,

@@ -28,10 +28,11 @@ const antdLocaleMap: Record<string, typeof viVN> = {
     en: enUS,
 };
 
-/* ─── Design tokens (Light only) ─── */
+/* ─── Design tokens (Flowse 2.0 · Warm Eye-Care Minimal — Light) ─── */
 const baseTokens = {
-    borderRadius: 12,
-    fontFamily: "'Be Vietnam Pro', sans-serif",
+    borderRadius: 8,
+    borderRadiusLG: 12,
+    fontFamily: "'Inter', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif",
     boxShadow: 'none',
     boxShadowSecondary: 'none',
     boxShadowTertiary: 'none',
@@ -56,18 +57,23 @@ const baseTokens = {
 
 const lightTokens = {
     ...baseTokens,
-    colorPrimary: '#0e7c74',
-    colorError: '#bf3a2e',
-    colorSuccess: '#1f7a3e',
-    colorWarning: '#a35a00',
-    colorText: '#141414',
-    colorTextSecondary: '#66666b',
-    colorTextTertiary: '#77777b',
-    colorBorder: '#d5d4cf',
-    colorBorderSecondary: '#e6e5e1',
-    colorBgContainer: '#ffffff',
-    colorBgElevated: '#ffffff',
-    colorBgLayout: '#f6f6f4',
+    colorPrimary: '#0E7C74',
+    colorInfo: '#345275',
+    colorSuccess: '#1D6F42',
+    colorWarning: '#8F5710',
+    colorError: '#B53D33',
+    colorLink: '#0E7C74',
+    colorLinkHover: '#0A625B',
+    colorLinkActive: '#0A625B',
+    colorText: '#1C1B18',
+    colorTextBase: '#1C1B18',
+    colorTextSecondary: '#575652',
+    colorTextTertiary: '#73716C',
+    colorBorder: '#DAD7CF',
+    colorBorderSecondary: '#E6E4DD',
+    colorBgContainer: '#FFFFFF',
+    colorBgElevated: '#FFFFFF',
+    colorBgLayout: '#F4F3EF',
 };
 
 function ThemedApp() {
@@ -98,6 +104,16 @@ function ThemedApp() {
                     },
                     Dropdown: {
                         borderRadiusLG: 12,
+                    },
+                    Table: {
+                        headerBg: '#F3F2EE',
+                        headerColor: '#575652',
+                        borderColor: '#E6E4DD',
+                        rowHoverBg: '#FAF9F6',
+                    },
+                    Tag: {
+                        defaultBg: '#EFECE6',
+                        defaultColor: '#4A4945',
                     },
                 },
             }}

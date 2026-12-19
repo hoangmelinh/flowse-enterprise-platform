@@ -1,53 +1,73 @@
-import { Globe, Users, Share2 } from 'lucide-react';
-
-const footerLinks = {
-    'Sản phẩm': ['Tính năng', 'Kanban', 'Sprints', 'Dashboard'],
-    'Tài nguyên': ['Hướng dẫn', 'Blog', 'Changelog'],
-    'Về chúng tôi': ['Đội ngũ', 'Liên hệ', 'Bảo mật'],
-};
+import { Link } from 'react-router-dom';
+import { FlowseLogo } from '@/components/FlowseLogo';
 
 export default function Footer() {
     return (
-        <footer className="w-full pt-16 pb-10 bg-[#0f172a]">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-10 px-10 max-w-7xl mx-auto">
-                {/* Brand */}
-                <div className="col-span-2 md:col-span-1">
-                    <div className="text-xl font-extrabold text-white mb-4">Flowse</div>
-                    <p className="text-slate-400 text-sm leading-relaxed">
-                        Nền tảng điều phối công việc văn phòng và vận hành hiện trường cho doanh nghiệp sản xuất.
-                    </p>
+        <footer className="footer closing footer--dark ground-inverse" id="lien-he" aria-labelledby="close-h">
+            <div className="wrap">
+                <div className="closing__cta close--type">
+                    <div className="section-head">
+                        <h2 id="close-h">Đưa xưởng và văn phòng vào một quy trình</h2>
+                        <p>Thiết lập workspace, gắn tem QR thiết bị và phân quyền phê duyệt ngay trên trình duyệt.</p>
+                    </div>
+                    <Link className="btn btn--primary btn--xl btn--wide" to="/register">
+                        Bắt đầu sử dụng
+                        <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                            <path className="m-arrow__stem" d="M1 6h8" />
+                            <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+                        </svg>
+                    </Link>
                 </div>
 
-                {/* Link sections */}
-                {Object.entries(footerLinks).map(([title, links]) => (
-                    <div key={title}>
-                        <h5 className="text-white font-bold mb-5 text-sm">{title}</h5>
-                        <ul className="space-y-3 list-none p-0 m-0">
-                            {links.map((link) => (
-                                <li key={link}>
-                                    <a href="#" className="text-slate-400 hover:text-white transition-colors text-sm no-underline">
-                                        {link}
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                ))}
-            </div>
+                <div className="closing__links">
+                    <div className="grid">
+                        <div className="span-4 stack-4">
+                            <a className="nav__logo" href="#top">
+                                <FlowseLogo size={32} />
+                                <span>Flowse</span>
+                            </a>
+                            <p className="footer__lede">Điều phối dự án và hiện trường sản xuất.</p>
+                        </div>
 
-            {/* Bottom bar */}
-            <div className="max-w-7xl mx-auto px-10 mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-                <div className="text-slate-500 text-sm">© 2026 Flowse Enterprise Platform</div>
-                <div className="flex gap-5">
-                    <a href="#" className="text-slate-500 hover:text-white transition-colors">
-                        <Globe size={18} strokeWidth={2} />
-                    </a>
-                    <a href="#" className="text-slate-500 hover:text-white transition-colors">
-                        <Users size={18} strokeWidth={2} />
-                    </a>
-                    <a href="#" className="text-slate-500 hover:text-white transition-colors">
-                        <Share2 size={18} strokeWidth={2} />
-                    </a>
+                        <div className="span-2 footer__col">
+                            <h3>Sản phẩm</h3>
+                            <ul>
+                                <li><a href="#giao-dien">Bảng điều phối</a></li>
+                                <li><a href="#tinh-nang">Nhắc hạn xử lý</a></li>
+                            </ul>
+                        </div>
+
+                        <div className="span-2 footer__col">
+                            <h3>Hiện trường</h3>
+                            <ul>
+                                <li><a href="#quy-trinh">Quét mã QR</a></li>
+                                <li><a href="#quy-trinh">Kiểm tra thiết bị</a></li>
+                            </ul>
+                        </div>
+
+                        <div className="span-2 footer__col">
+                            <h3>Quy trình</h3>
+                            <ul>
+                                <li><a href="#tam-nhin">Vòng đời việc</a></li>
+                                <li><a href="#faq">Đồng bộ offline</a></li>
+                            </ul>
+                        </div>
+
+                        <div className="span-2 footer__col">
+                            <h3>Tài khoản</h3>
+                            <ul>
+                                <li><Link to="/login">Đăng nhập</Link></li>
+                                <li><Link to="/register">Bắt đầu sử dụng</Link></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div className="footer__legal">
+                        <span>
+                            &copy; 2026 Flowse &nbsp; <Link to="/login">Đăng nhập</Link>
+                        </span>
+                        <div className="socials" />
+                    </div>
                 </div>
             </div>
         </footer>

@@ -49,7 +49,7 @@ export const SLABadge: React.FC<SLABadgeProps> = ({
       <Tooltip title="Đồng hồ SLA được tạm dừng khi chờ kho cấp phát linh kiện">
         <Tag
           icon={<PauseCircle size={13} className="mr-1 inline animate-pulse" />}
-          className={`border-amber-400 bg-amber-50 text-amber-800 font-medium px-2 py-0.5 rounded-full ${className}`}
+          className={`border-[#EADAC0] bg-[#FBF5EA] text-[#8F5710] font-medium px-2 py-0.5 rounded-md text-[12px] ${className}`}
         >
           PAUSED (Chờ vật tư)
         </Tag>
@@ -62,7 +62,7 @@ export const SLABadge: React.FC<SLABadgeProps> = ({
       <Tooltip title="Đã vượt quá hạn mức xử lý cam kết trong thỏa ước dịch vụ">
         <Tag
           icon={<Flame size={13} className="mr-1 inline" />}
-          className={`border-red-500 bg-red-50 text-red-700 font-semibold px-2 py-0.5 rounded-full ${className}`}
+          className={`border-[#ECC8C4] bg-[#FDF0EE] text-[#B53D33] font-medium px-2 py-0.5 rounded-md text-[12px] ${className}`}
         >
           BREACHED (Trễ hạn)
         </Tag>
@@ -75,7 +75,7 @@ export const SLABadge: React.FC<SLABadgeProps> = ({
       <Tooltip title="Thời gian còn lại dưới 20% thời hạn quy định">
         <Tag
           icon={<AlertTriangle size={13} className="mr-1 inline animate-pulse" />}
-          className={`border-orange-400 bg-orange-50 text-orange-700 font-medium px-2 py-0.5 rounded-full ${className}`}
+          className={`border-[#EADAC0] bg-[#FBF5EA] text-[#8F5710] font-medium px-2 py-0.5 rounded-md text-[12px] ${className}`}
         >
           AT RISK {timeLeftStr ? `(${timeLeftStr})` : ""}
         </Tag>
@@ -87,7 +87,7 @@ export const SLABadge: React.FC<SLABadgeProps> = ({
     return (
       <Tag
         icon={<CheckCircle2 size={13} className="mr-1 inline" />}
-        className={`border-emerald-300 bg-emerald-50 text-emerald-700 font-medium px-2 py-0.5 rounded-full ${className}`}
+        className={`border-[#C5DFCF] bg-[#EAF4EE] text-[#1D6F42] font-medium px-2 py-0.5 rounded-md text-[12px] ${className}`}
       >
         Đạt SLA
       </Tag>
@@ -97,8 +97,8 @@ export const SLABadge: React.FC<SLABadgeProps> = ({
   return (
     <Tooltip title={deadlineAt ? `Hạn chót: ${new Date(deadlineAt).toLocaleTimeString()}` : "Trong hạn mức cam kết"}>
       <Tag
-        icon={<Clock size={13} className="mr-1 inline text-blue-500" />}
-        className={`border-blue-200 bg-blue-50 text-blue-700 font-medium px-2 py-0.5 rounded-full ${className}`}
+        icon={<Clock size={13} className="mr-1 inline text-[#0E7C74]" />}
+        className={`border-[#C2DFDC] bg-[#E8F3F1] text-[#0E7C74] font-medium px-2 py-0.5 rounded-md text-[12px] ${className}`}
       >
         IN SLA {timeLeftStr ? `(${timeLeftStr})` : ""}
       </Tag>

@@ -10,5 +10,6 @@ export const toPlainText = (md: string): string =>
     })
     .join('\n')
     .replace(/\*\*|__|`/g, '')
+    .replace(/(^|[\s("'])\*([^*\n]+)\*(?=$|[\s.,!?;:)"'])/g, '$1$2')
     .replace(/\n{3,}/g, '\n\n')
     .trim();

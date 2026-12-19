@@ -261,7 +261,7 @@ export const AIAnalyticsModal: React.FC<AIAnalyticsModalProps> = ({
                             {/* Key Findings */}
                             <div className="p-4 rounded-2xl bg-gray-50/80 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-800">
                                 <div className="flex items-center gap-2 mb-2.5">
-                                    <TrendingUp size={15} className="text-blue-500" />
+                                    <TrendingUp size={15} className="text-[#0E7C74]" />
                                     <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-gray-100">
                                         Phát hiện cốt lõi (Key Findings)
                                     </h4>

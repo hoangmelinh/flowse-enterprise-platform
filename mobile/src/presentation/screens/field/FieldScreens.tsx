@@ -22,6 +22,7 @@ import { AssetRepositoryImpl } from '../../../data/repositories/AssetRepositoryI
 import { IncidentRepositoryImpl } from '../../../data/repositories/IncidentRepositoryImpl';
 import { useAuthStore } from '../../state/authStore';
 import { aiErrorText } from '../../../data/repositories/AiRepositoryImpl';
+import { LiveIncidentDetailScreen, LiveIncidentTriageSheet, LiveIncidentsScreen, LiveReportIncidentScreen } from './LiveIncidentScreens';
 
 const assetRepo = new AssetRepositoryImpl();
 const incidentRepo = new IncidentRepositoryImpl();
@@ -305,7 +306,10 @@ const DemoAssetDetail: React.FC<ScreenProps<typeof Routes.ASSET_DETAIL>> = ({ ro
 };
 
 /** E03 / E04 — Báo sự cố (≤ 1 phút): chọn hiện tượng, mức ảnh hưởng, ảnh, mô tả ngắn. */
-export const ReportIncidentScreen: React.FC<ScreenProps<typeof Routes.REPORT_INCIDENT>> = ({ route, navigation }) => {
+export const ReportIncidentScreen: React.FC<ScreenProps<typeof Routes.REPORT_INCIDENT>> = (props) =>
+  config.demo ? <DemoReportIncident {...props} /> : <LiveReportIncidentScreen {...props} />;
+
+const DemoReportIncident: React.FC<ScreenProps<typeof Routes.REPORT_INCIDENT>> = ({ route, navigation }) => {
   const s = useStyles();
   const c = useColors();
   const queryClient = useQueryClient();
@@ -414,59 +418,9 @@ export const ReportIncidentScreen: React.FC<ScreenProps<typeof Routes.REPORT_INC
 };
 
 /** E06 — Sự cố theo SLA (tab hiện trường). */
-export const IncidentsScreen: React.FC = () =>
-  config.demo ? <DemoIncidentsScreen /> : <LiveIncidentsScreen />;
+export const IncidentsScreen: React.FC = () => (config.demo ? <DemoIncidents /> : <LiveIncidentsScreen />);
 
-const LiveIncidentsScreen: React.FC = () => {
-  const s = useStyles();
-  const c = useColors();
-  const nav = useNavigation<any>();
-  const scope = useRoleScope();
-  const userId = useAuthStore((state) => state.user?.id);
-  const query = useQuery({ queryKey: ['incidents'], queryFn: () => incidentRepo.getAllIncidents() });
-  const [filter, setFilter] = useState(0);
-  useFocusEffect(useCallback(() => { void query.refetch(); }, [query.refetch]));
-
-  const visible = (query.data || []).filter((item) => !scope.mine || item.assigneeId === userId);
-  const list = visible.filter((item) =>
-    filter === 2 ? item.stateCode === 'RESOLVED' :
-    filter === 1 ? item.stateCode === 'WAITING_VERIFY' :
-    item.stateCode !== 'RESOLVED' && item.stateCode !== 'WAITING_VERIFY'
-  );
-
-  return (
-    <Screen>
-      <ScreenHeader
-        title={scope.mine ? 'Sự cố của tôi' : 'Sự cố'}
-        caption={`${scope.unit} · ${scope.title}`}
-        right={<View style={{ flexDirection: 'row' }}>
-          <IconButton icon={Search} label="Tìm sự cố" onPress={() => nav.navigate(Routes.SEARCH)} />
-          <IconButton icon={Plus} label="Báo sự cố" onPress={() => nav.navigate(Routes.REPORT_INCIDENT)} />
-        </View>}
-      />
-      <ScrollView
-        contentContainerStyle={{ gap: space.lg, paddingHorizontal: space.xl, paddingBottom: 40 }}
-        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => { void query.refetch(); }} tintColor={c.accent} />}
-      >
-        <Segmented items={['Mở', 'Chờ xác minh', 'Đã đóng']} value={filter} onChange={setFilter} />
-        {query.isError ? <EmptyState icon={TriangleAlert} title="Không tải được sự cố" body={aiErrorText(query.error)} actionTitle="Thử lại" onAction={() => { void query.refetch(); }} /> :
-          query.isLoading ? <AppText tone="muted">Đang tải sự cố…</AppText> :
-          list.length ? <Group>{list.map((item) => (
-            <PressableScale key={item.id} accessibilityRole="button" scaleTo={0.99} pressedBackground={c.subtle} style={s.incident} onPress={() => nav.navigate(Routes.INCIDENT_DETAIL, { incidentId: item.id })}>
-              <View style={s.incidentTop}>
-                <AppText variant="caption" tone="muted" style={{ flex: 1 }}>{`SC-${item.id} · ${item.assetCode || 'Chưa gắn thiết bị'}`}</AppText>
-                <Tag label={item.stateName || 'Mới báo cáo'} tone={item.stateCode === 'RESOLVED' ? 'success' : 'progress'} />
-              </View>
-              <AppText variant="bodyMedium">{item.title || item.symptom}</AppText>
-              <AppText variant="caption" tone="muted">{item.assigneeName || item.reporterName || 'Chưa phân công'}</AppText>
-            </PressableScale>
-          ))}</Group> : <EmptyState icon={CircleCheck} title="Không có sự cố" body="Chưa có sự cố nào trong nhóm này." />}
-      </ScrollView>
-    </Screen>
-  );
-};
-
-const DemoIncidentsScreen: React.FC = () => {
+const DemoIncidents: React.FC = () => {
   const s = useStyles();
   const c = useColors();
   const nav = useNavigation<any>();
@@ -515,46 +469,9 @@ const DemoIncidentsScreen: React.FC = () => {
 
 /** E07 — Chi tiết sự cố + dòng thời gian. */
 export const IncidentDetailScreen: React.FC<ScreenProps<typeof Routes.INCIDENT_DETAIL>> = (props) =>
-  config.demo ? <DemoIncidentDetailScreen {...props} /> : <LiveIncidentDetailScreen {...props} />;
+  config.demo ? <DemoIncidentDetail {...props} /> : <LiveIncidentDetailScreen {...props} />;
 
-const LiveIncidentDetailScreen: React.FC<ScreenProps<typeof Routes.INCIDENT_DETAIL>> = ({ route, navigation }) => {
-  const query = useQuery({
-    queryKey: ['incident', route.params.incidentId],
-    queryFn: () => incidentRepo.getIncidentById(route.params.incidentId),
-  });
-  useFocusEffect(useCallback(() => { void query.refetch(); }, [query.refetch]));
-  const item = query.data;
-
-  return (
-    <ScrollPage
-      title="Sự cố"
-      caption={`SC-${route.params.incidentId}`}
-      onBack={navigation.goBack}
-      footer={item?.taskId ? <BottomBar>
-        <Button title="Xem công việc liên quan" onPress={() => navigation.navigate(Routes.WORK_ITEM_DETAIL, { workItemId: item.taskId })} />
-      </BottomBar> : undefined}
-    >
-      {query.isError ? <EmptyState icon={TriangleAlert} title="Không tải được sự cố" body={aiErrorText(query.error)} actionTitle="Thử lại" onAction={() => { void query.refetch(); }} /> :
-        !item ? <AppText tone="muted">Đang tải sự cố…</AppText> : <>
-          <View style={{ gap: space.sm }}>
-            <Tag label={item.stateName || 'Mới báo cáo'} tone={item.stateCode === 'RESOLVED' ? 'success' : 'progress'} />
-            <AppText variant="title" style={{ fontSize: 24, lineHeight: 30 }}>{item.title || item.symptom}</AppText>
-          </View>
-          <Group>
-            <KV label="Thiết bị" value={item.assetName || item.assetCode || 'Chưa gắn thiết bị'} />
-            <KV label="Mức độ" value={item.severity} />
-            <KV label="Người báo" value={item.reporterName || 'Chưa rõ'} />
-            <KV label="Người xử lý" value={item.assigneeName || 'Chưa phân công'} />
-          </Group>
-          <SectionHeader title="Mô tả" />
-          <AppText>{item.symptom}</AppText>
-          <AppText variant="caption" tone="muted">{item.createdAt ? new Date(item.createdAt).toLocaleString('vi-VN') : ''}</AppText>
-        </>}
-    </ScrollPage>
-  );
-};
-
-const DemoIncidentDetailScreen: React.FC<ScreenProps<typeof Routes.INCIDENT_DETAIL>> = ({ route, navigation }) => {
+const DemoIncidentDetail: React.FC<ScreenProps<typeof Routes.INCIDENT_DETAIL>> = ({ route, navigation }) => {
   const s = useStyles();
   const i = incidents.find((x) => x.id === route.params.incidentId) ?? incidents[0];
   return (
@@ -603,7 +520,10 @@ const DemoIncidentDetailScreen: React.FC<ScreenProps<typeof Routes.INCIDENT_DETA
 };
 
 /** E08 / E08b — Sheet phân công nhanh (có trạng thái không ai rảnh). */
-export const IncidentTriageSheet: React.FC<ScreenProps<typeof Routes.INCIDENT_TRIAGE>> = ({ route, navigation }) => {
+export const IncidentTriageSheet: React.FC<ScreenProps<typeof Routes.INCIDENT_TRIAGE>> = (props) =>
+  config.demo ? <DemoIncidentTriage {...props} /> : <LiveIncidentTriageSheet {...props} />;
+
+const DemoIncidentTriage: React.FC<ScreenProps<typeof Routes.INCIDENT_TRIAGE>> = ({ route, navigation }) => {
   const s = useStyles();
   const c = useColors();
   // E08b: sự cố quá SLA (SC-2610-019) mô phỏng lúc cả tổ đều bận

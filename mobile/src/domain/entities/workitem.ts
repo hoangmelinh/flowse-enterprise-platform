@@ -59,4 +59,35 @@ export interface WorkItem {
   version: number;
   createdAt: string;
   updatedAt: string;
+  listName?: string;
+  spaceName?: string;
+  assigneeNames?: string;
+}
+
+export interface WorkComment {
+  id: number;
+  userId: number;
+  userName: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface WorkActivity {
+  id: number;
+  userName: string;
+  label: string;
+  createdAt: string;
+}
+
+export interface SpaceList {
+  id: number;
+  name: string;
+  folderName?: string;
+}
+
+export interface SpaceTree {
+  id: number;
+  name: string;
+  description?: string;
+  lists: SpaceList[];
 }

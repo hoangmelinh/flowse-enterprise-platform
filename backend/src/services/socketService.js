@@ -1,6 +1,7 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import pool from "../config/connect.js";
+import Department from "../models/Department.js";
 
 /** workspace_id chứa việc (task → list → space). */
 const workspaceOfTask = async (taskId) =>
@@ -130,7 +131,55 @@ class SocketService {
    * Phát thông báo khi có Sự cố mới (INCIDENT_CREATED)
    */
   emitIncidentCreated(incidentData) {
-    this.emitForTask("INCIDENT_CREATED", incidentData);
+    if (!this.io) return;
+    this.incidentAudience(incidentData.incident_id)
+      .then(({ row, userIds }) => {
+        const payload = {
+          ...incidentData,
+          asset_code: row.asset_code,
+          asset_name: row.asset_name,
+          reporter_name: row.reporter_name || incidentData.reporter_name,
+          sla_status: row.sla_status,
+          sla_deadline_at: row.sla_deadline_at,
+          emitted_at: new Date().toISOString(),
+        };
+        userIds.forEach((uid) => this.emitToUser(uid, "INCIDENT_CREATED", payload));
+      })
+      .catch((err) => console.error("[Socket.IO] INCIDENT_CREATED:", err.message));
+  }
+
+  /**
+   * Người được thấy sự cố mới: cùng quy tắc với danh sách sự cố (Incident.getAllIncidents) — admin, người báo,
+   * phòng ban được giao quản lý máy, phòng ban phụ trách mọi thiết bị (tổ bảo trì), hoặc máy chưa gắn phòng ban. Phát cả workspace thì lộ sự cố sang phòng ban khác.
+   */
+  async incidentAudience(incidentId) {
+    const row = (
+      await pool.query(
+        `SELECT sp.workspace_id, inc.reported_by, a.asset_code, a.name AS asset_name, a.department_id,
+                u.name AS reporter_name, si.status AS sla_status, si.deadline_at AS sla_deadline_at
+         FROM incidents inc
+         JOIN tasks t ON t.task_id = inc.task_id
+         JOIN lists l ON l.list_id = t.list_id
+         JOIN spaces sp ON sp.space_id = l.space_id
+         LEFT JOIN assets a ON a.asset_id = inc.asset_id
+         LEFT JOIN users u ON u.user_id = inc.reported_by
+         LEFT JOIN sla_instances si ON si.task_id = t.task_id
+         WHERE inc.incident_id = $1`,
+        [incidentId]
+      )
+    ).rows[0];
+    if (!row) return { row: {}, userIds: [] };
+    const members = (
+      await pool.query("SELECT user_id FROM workspace_members WHERE workspace_id = $1 AND deleted_at IS NULL", [row.workspace_id])
+    ).rows.map((r) => r.user_id);
+    if (row.department_id == null) return { row, userIds: members };
+    const userIds = [];
+    for (const uid of members) {
+      if (uid === row.reported_by) { userIds.push(uid); continue; }
+      const depts = await Department.getAssetScopeDepartmentIds(uid, null, row.workspace_id);
+      if (depts === null || depts.includes(row.department_id)) userIds.push(uid);
+    }
+    return { row, userIds };
   }
 
   /**

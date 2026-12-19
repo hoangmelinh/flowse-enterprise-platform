@@ -1,5 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
+@source not "../.taste-skill";
+@source not "../public";
 @plugin "tailwindcss-animate";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -25,15 +26,18 @@
   html {
     font-size: 16px;
     color-scheme: light;
-  }
-
-  body {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-size: var(--text-body);
+    line-height: 1.55;
     background-color: var(--color-background);
     color: var(--color-on-surface);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  :where(h1, h2, h3):not(.fl-landing, .fl-landing *) {
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   body {
@@ -52,13 +56,85 @@
 }
 
 @layer components {
-  /* ─── Override Antd shadows globally ─── */
+  /* ─── Override Antd shadows & eye-care Warm Minimal defaults ─── */
   .ant-btn {
     box-shadow: none !important;
   }
 
-  .ant-card, .ant-modal-content, .ant-popover-inner {
-    border: 1px solid var(--color-border-light);
+  .ant-table-wrapper .ant-table {
+    font-size: 13.5px;
+    color: var(--color-on-surface);
+    background: var(--color-surface-container-lowest);
+  }
+
+  .ant-table-wrapper .ant-table-thead > tr > th {
+    background: var(--color-surface-container-low) !important;
+    color: var(--color-text-secondary) !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    border-bottom: 1px solid var(--color-border-light) !important;
+    padding: 12px 16px !important;
+  }
+
+  .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+    padding: 14px 16px !important;
+    border-bottom: 1px solid var(--color-surface-subtle) !important;
+    color: var(--color-on-surface);
+    vertical-align: middle;
+  }
+
+  .ant-table-wrapper .ant-table-tbody > tr:hover > td {
+    background: #FAF9F6 !important;
+  }
+
+  /* ─── Calm AntD Tag palette (no harsh neon saturation) ─── */
+  .ant-tag {
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    padding: 2px 8px;
+    background: var(--color-surface-subtle);
+    border-color: var(--color-border-light);
+    color: #4A4945;
+  }
+
+  .ant-tag-blue,
+  .ant-tag-geekblue,
+  .ant-tag-processing {
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+    color: var(--color-info);
+  }
+
+  .ant-tag-cyan {
+    background: var(--color-primary-bg);
+    border-color: var(--color-primary-border);
+    color: var(--color-primary-hover);
+  }
+
+  .ant-tag-green,
+  .ant-tag-success {
+    background: var(--color-success-bg);
+    border-color: var(--color-success-border);
+    color: var(--color-success);
+  }
+
+  .ant-tag-amber,
+  .ant-tag-gold,
+  .ant-tag-orange,
+  .ant-tag-warning {
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
+    color: var(--color-warning);
+  }
+
+  .ant-tag-red,
+  .ant-tag-volcano,
+  .ant-tag-error {
+    background: var(--color-error-bg);
+    border-color: var(--color-error-border);
+    color: var(--color-error);
   }
 
   .ant-message {
@@ -116,7 +192,8 @@
   /* ─── Poster Card ─── */
   .poster-card {
     background-color: var(--color-surface-container-lowest);
-    border: 2px solid var(--color-surface-container);
+    border: 1px solid var(--color-border-light);
+    box-shadow: var(--shadow-xs);
     transition: border-color var(--transition-fast);
   }
   .poster-card:hover {
@@ -162,7 +239,7 @@
     border-radius: 4px;
     padding: 0.1em 0.4em;
     font-size: 0.875em;
-    font-family: 'Fira Code', 'Courier New', monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .markdown-content pre {
     background: var(--color-surface-container-high);
@@ -312,4 +389,16 @@
     border-bottom: 1px solid #e5e7eb !important;
     color: #1f2937 !important;
   }
+}
+
+/* Sự cố vừa đến qua realtime (Incident Hub): nền đỏ nhạt rồi tắt dần */
+@keyframes incident-fresh {
+  from { background-color: #fde4e1; }
+  to { background-color: transparent; }
+}
+.incident-row-fresh > td {
+  animation: incident-fresh 8s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .incident-row-fresh > td { animation: none; background-color: #fdf0ee; }
 }

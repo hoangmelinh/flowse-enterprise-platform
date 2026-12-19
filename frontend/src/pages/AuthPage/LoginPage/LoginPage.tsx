@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Button, Input, Checkbox } from 'antd';
+import { Button, Input, Checkbox, Modal } from 'antd';
 import { toast } from 'sonner';
 import { ArrowRight, Mail, Lock, User, CheckCircle, Users, BarChart3, Blocks, GitBranch, Code } from 'lucide-react';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import './auth.css';
+import { FlowseLogo } from '@/components/FlowseLogo';
 import { useDispatch } from 'react-redux';
 import type { AppDispatch } from '@/store/configureStore';
 import { fetchSignIn, fetchSignUp } from '@/store/modules/auth';
@@ -38,6 +39,7 @@ export default function AuthPage() {
     const [isLoggingIn, setIsLoggingIn] = useState(false);
     const [isRegistering, setIsRegistering] = useState(false);
     const [urlEmail, setUrlEmail] = useState('');
+    const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
 
     useEffect(() => {
         if (!inviteToken) return;
@@ -123,19 +125,17 @@ export default function AuthPage() {
     };
 
     return (
-        <div className="auth-page flex flex-col md:flex-row overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Be_Vietnam_Pro',sans-serif]">
-            {/* ═══════ LEFT PANEL: Brand Visual (55%) ═══════ */}
-            <section className="auth-brand-panel relative flex w-full flex-col justify-between overflow-hidden bg-[var(--color-primary)] p-10 md:w-[55%] md:p-14">
-                {/* Decorative Geometric Shapes */}
-                <div className="pointer-events-none absolute -left-20 -top-20 h-100 w-100 rounded-full bg-[var(--color-surface-container-lowest)] opacity-5" />
-                <div className="pointer-events-none absolute -right-20 top-1/2 h-62.5 w-62.5 rotate-15 bg-[var(--color-surface-container-lowest)] opacity-[0.08]" />
-                <div className="pointer-events-none absolute bottom-20 left-1/4 h-30 w-30 rounded-full bg-[var(--color-surface-container-lowest)] opacity-10" />
+        <div className="auth-page flex flex-col md:flex-row overflow-x-hidden bg-[var(--color-surface-container-lowest)]">
+            {/* ═══════ LEFT PANEL: Brand Visual (55% -> 50% on 2xl) ═══════ */}
+            <section className="auth-brand-panel relative flex w-full flex-col justify-between overflow-hidden bg-[var(--color-primary)] p-10 md:w-[55%] md:p-14 2xl:w-1/2 2xl:p-16">
 
                 {/* Logo */}
-                <div className="relative z-10">
+                <div className="relative z-10 mx-auto w-full max-w-md xl:max-w-lg 2xl:max-w-xl">
                     <div className="flex items-center gap-1 mb-8">
-                        <Link to="/" className="inline-flex items-center gap-2 no-underline">
-                            <FlowseMark size={40} />
+                        <Link to="/" className="inline-flex items-center gap-2.5 no-underline">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 shadow-xs">
+                                <FlowseLogo size={30} />
+                            </span>
                             <span className="text-3xl font-bold tracking-tight text-white">Flowse</span>
                         </Link>
                     </div>
@@ -148,31 +148,31 @@ export default function AuthPage() {
                         <div
                             className={`slide-panel-content ${!isRegister ? 'slide-active' : 'slide-exit-up'}`}
                         >
-                            <div className="max-w-md">
-                                <h1 className="text-display font-bold text-[var(--color-on-primary)] leading-[1.1] tracking-tight mb-4">
+                            <div className="mx-auto w-full max-w-md xl:max-w-lg 2xl:max-w-xl">
+                                <h1 className="text-3xl md:text-4xl font-bold text-[var(--color-on-primary)] leading-[1.12] tracking-tight mb-4">
                                     {t('marketing.login.title')}
                                 </h1>
-                                <p className="text-h4 text-[var(--color-on-primary)] opacity-80 mb-8">
+                                <p className="text-base text-[var(--color-on-primary)] opacity-85 leading-relaxed mb-8">
                                     {t('marketing.login.subtitle')}
                                 </p>
-                                <div className="space-y-5">
-                                    <div className="flex items-center gap-3">
-                                        <div className="h-10 w-10 bg-[var(--color-surface-container-lowest)]/15 rounded-lg flex items-center justify-center">
-                                            <CheckCircle size={20} className="text-[var(--color-on-primary)]" strokeWidth={2.5} />
+                                <div className="divide-y divide-white/15 border-y border-white/15">
+                                    <div className="flex items-center gap-3.5 py-4">
+                                        <div className="h-9 w-9 shrink-0 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center">
+                                            <CheckCircle size={18} className="text-[var(--color-on-primary)]" strokeWidth={2.2} />
                                         </div>
-                                        <span className="text-[var(--color-on-primary)] font-semibold text-body">{t('marketing.login.feature1')}</span>
+                                        <span className="text-[var(--color-on-primary)] font-medium text-sm">{t('marketing.login.feature1')}</span>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="h-10 w-10 bg-[var(--color-surface-container-lowest)]/15 rounded-lg flex items-center justify-center">
-                                            <Users size={20} className="text-[var(--color-on-primary)]" strokeWidth={2.5} />
+                                    <div className="flex items-center gap-3.5 py-4">
+                                        <div className="h-9 w-9 shrink-0 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center">
+                                            <Users size={18} className="text-[var(--color-on-primary)]" strokeWidth={2.2} />
                                         </div>
-                                        <span className="text-[var(--color-on-primary)] font-semibold text-body">{t('marketing.login.feature2')}</span>
+                                        <span className="text-[var(--color-on-primary)] font-medium text-sm">{t('marketing.login.feature2')}</span>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="h-10 w-10 bg-[var(--color-surface-container-lowest)]/15 rounded-lg flex items-center justify-center">
-                                            <BarChart3 size={20} className="text-[var(--color-on-primary)]" strokeWidth={2.5} />
+                                    <div className="flex items-center gap-3.5 py-4">
+                                        <div className="h-9 w-9 shrink-0 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center">
+                                            <BarChart3 size={18} className="text-[var(--color-on-primary)]" strokeWidth={2.2} />
                                         </div>
-                                        <span className="text-[var(--color-on-primary)] font-semibold text-body">{t('marketing.login.feature3')}</span>
+                                        <span className="text-[var(--color-on-primary)] font-medium text-sm">{t('marketing.login.feature3')}</span>
                                     </div>
                                 </div>
                             </div>
@@ -182,36 +182,36 @@ export default function AuthPage() {
                         <div
                             className={`slide-panel-content ${isRegister ? 'slide-active' : 'slide-exit-down'}`}
                         >
-                            <div className="max-w-md">
-                                <h1 className="text-display font-bold text-[var(--color-on-primary)] leading-[1.1] tracking-tight mb-5">
+                            <div className="mx-auto w-full max-w-md xl:max-w-lg 2xl:max-w-xl">
+                                <h1 className="text-3xl md:text-4xl font-bold text-[var(--color-on-primary)] leading-[1.12] tracking-tight mb-5">
                                     {t('marketing.register.title')}
                                 </h1>
-                                <div className="space-y-6">
-                                    <div className="flex items-start gap-4">
-                                        <div className="bg-[var(--color-primary-container)] p-3 rounded-lg flex items-center justify-center">
-                                            <Blocks size={22} className="text-[var(--color-on-primary)]" strokeWidth={2.5} />
+                                <div className="divide-y divide-white/15 border-y border-white/15">
+                                    <div className="flex items-start gap-4 py-4">
+                                        <div className="border border-white/20 bg-white/10 p-2.5 rounded-lg flex items-center justify-center shrink-0">
+                                            <Blocks size={20} className="text-[var(--color-on-primary)]" strokeWidth={2.2} />
                                         </div>
                                         <div>
-                                            <h3 className="text-h2 font-bold text-[var(--color-on-primary)] mb-2">{t('marketing.register.f1Title')}</h3>
-                                            <p className="text-[var(--color-on-primary)] opacity-80 leading-relaxed text-body">{t('marketing.register.f1Desc')}</p>
+                                            <h3 className="text-base font-bold text-[var(--color-on-primary)] mb-1">{t('marketing.register.f1Title')}</h3>
+                                            <p className="text-[var(--color-on-primary)] opacity-85 leading-relaxed text-sm">{t('marketing.register.f1Desc')}</p>
                                         </div>
                                     </div>
-                                    <div className="flex items-start gap-4">
-                                        <div className="bg-[var(--color-primary-container)] p-3 rounded-lg flex items-center justify-center">
-                                            <GitBranch size={22} className="text-[var(--color-on-primary)]" strokeWidth={2.5} />
+                                    <div className="flex items-start gap-4 py-4">
+                                        <div className="border border-white/20 bg-white/10 p-2.5 rounded-lg flex items-center justify-center shrink-0">
+                                            <GitBranch size={20} className="text-[var(--color-on-primary)]" strokeWidth={2.2} />
                                         </div>
                                         <div>
-                                            <h3 className="text-h2 font-bold text-[var(--color-on-primary)] mb-2">{t('marketing.register.f2Title')}</h3>
-                                            <p className="text-[var(--color-on-primary)] opacity-80 leading-relaxed text-body">{t('marketing.register.f2Desc')}</p>
+                                            <h3 className="text-base font-bold text-[var(--color-on-primary)] mb-1">{t('marketing.register.f2Title')}</h3>
+                                            <p className="text-[var(--color-on-primary)] opacity-85 leading-relaxed text-sm">{t('marketing.register.f2Desc')}</p>
                                         </div>
                                     </div>
-                                    <div className="flex items-start gap-4">
-                                        <div className="bg-[var(--color-primary-container)] p-3 rounded-lg flex items-center justify-center">
-                                            <Code size={22} className="text-[var(--color-on-primary)]" strokeWidth={2.5} />
+                                    <div className="flex items-start gap-4 py-4">
+                                        <div className="border border-white/20 bg-white/10 p-2.5 rounded-lg flex items-center justify-center shrink-0">
+                                            <Code size={20} className="text-[var(--color-on-primary)]" strokeWidth={2.2} />
                                         </div>
                                         <div>
-                                            <h3 className="text-h2 font-bold text-[var(--color-on-primary)] mb-2">{t('marketing.register.f3Title')}</h3>
-                                            <p className="text-[var(--color-on-primary)] opacity-80 leading-relaxed text-body">{t('marketing.register.f3Desc')}</p>
+                                            <h3 className="text-base font-bold text-[var(--color-on-primary)] mb-1">{t('marketing.register.f3Title')}</h3>
+                                            <p className="text-[var(--color-on-primary)] opacity-85 leading-relaxed text-sm">{t('marketing.register.f3Desc')}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -221,13 +221,13 @@ export default function AuthPage() {
                 </div>
 
                 {/* Footer copyright */}
-                <div className="auth-brand-footer relative z-10">
+                <div className="auth-brand-footer relative z-10 mx-auto w-full max-w-md xl:max-w-lg 2xl:max-w-xl">
                     <p className="text-[var(--color-on-primary)] opacity-50 text-body-sm font-medium uppercase tracking-widest">© 2026 Flowse</p>
                 </div>
             </section>
 
-            {/* ═══════ RIGHT PANEL: Form (45%) ═══════ */}
-            <main className="auth-form-panel w-full md:w-[45%] bg-[var(--color-surface-container-lowest)] flex flex-col p-6 md:p-10 overflow-hidden">
+            {/* ═══════ RIGHT PANEL: Form (45% -> 50% on 2xl) ═══════ */}
+            <main className="auth-form-panel w-full md:w-[45%] 2xl:w-1/2 bg-[var(--color-surface-container-lowest)] flex flex-col p-6 md:p-10 2xl:p-14 overflow-y-auto overflow-x-hidden">
                 {/* Header Actions */}
                 <div className="flex justify-end mb-4">
                     {!isRegister ? (
@@ -254,27 +254,33 @@ export default function AuthPage() {
                 </div>
 
                 {/* Form Container */}
-                <div className="auth-form-shell mx-auto flex w-full max-w-md grow flex-col justify-center">
+                <div className="auth-form-shell mx-auto flex w-full max-w-md xl:max-w-[468px] 2xl:max-w-[500px] grow flex-col justify-center">
                     <div className={`slide-form-wrapper ${isRegister ? 'slide-form-wrapper-register' : ''}`}>
                         {/* ── LOGIN FORM ── */}
                         <div
                             className={`slide-form-content ${!isRegister ? 'slide-active' : 'slide-exit-left'}`}
                         >
                             <header className="mb-6">
-                                <h2 className="text-h1 font-extrabold text-[var(--color-on-surface)] tracking-tighter mb-1">
+                                <h2 className="text-h1 font-bold text-[var(--color-on-surface)] tracking-tight mb-1">
                                     {t('login.title')}
                                 </h2>
-                                <p className="text-[var(--color-text-secondary)] opacity-50 text-body">
+                                <p className="text-[var(--color-text-secondary)] text-body">
                                     {t('login.welcomeBack')}
                                 </p>
                             </header>
 
                             <form className="space-y-4" onSubmit={handleLogin}>
                                 <div className="space-y-2">
-                                    <label className="block text-caption font-bold text-[var(--color-on-surface)] uppercase tracking-wider">
+                                    <label
+                                        htmlFor="login-email"
+                                        className="block text-caption font-bold text-[var(--color-on-surface)] uppercase tracking-wider"
+                                    >
                                         {t('login.email')}
                                     </label>
                                     <Input
+                                        id="login-email"
+                                        name="email"
+                                        autoComplete="email"
                                         size="large"
                                         prefix={<Mail size={18} className="text-[var(--color-text-secondary)] opacity-40" />}
                                         placeholder="name@company.com"
@@ -288,14 +294,24 @@ export default function AuthPage() {
 
                                 <div className="space-y-2">
                                     <div className="flex justify-between items-center">
-                                        <label className="block text-caption font-bold text-[var(--color-on-surface)] uppercase tracking-wider">
+                                        <label
+                                            htmlFor="login-password"
+                                            className="block text-caption font-bold text-[var(--color-on-surface)] uppercase tracking-wider"
+                                        >
                                             {t('login.password')}
                                         </label>
-                                        <a href="#" className="text-caption font-bold text-[var(--color-primary)] hover:underline no-underline">
+                                        <button
+                                            type="button"
+                                            onClick={() => setForgotPasswordOpen(true)}
+                                            className="bg-transparent border-0 p-0 cursor-pointer text-caption font-bold text-[var(--color-primary)] hover:underline"
+                                        >
                                             {t('login.forgotPassword')}
-                                        </a>
+                                        </button>
                                     </div>
                                     <Input.Password
+                                        id="login-password"
+                                        name="password"
+                                        autoComplete="current-password"
                                         size="large"
                                         prefix={<Lock size={18} className="text-[var(--color-text-secondary)] opacity-40" />}
                                         placeholder="••••••••"
@@ -355,7 +371,7 @@ export default function AuthPage() {
                             className={`auth-register-form slide-form-content ${isRegister ? 'slide-active' : 'slide-exit-right'}`}
                         >
                             <header className="auth-register-header mb-3">
-                                <h2 className="text-h1 font-extrabold text-[var(--color-on-surface)] tracking-tight mb-1">
+                                <h2 className="text-h1 font-bold text-[var(--color-on-surface)] tracking-tight mb-1">
                                     {t('register.title')}
                                 </h2>
                                 <p className="text-[var(--color-text-secondary)] text-body-sm">
@@ -365,13 +381,19 @@ export default function AuthPage() {
 
                             <form className="auth-register-fields space-y-3" onSubmit={handleRegister}>
                                 <div className="space-y-1">
-                                    <label className="block text-caption font-bold text-[var(--color-text-secondary)] uppercase tracking-widest">
+                                    <label
+                                        htmlFor="reg-name"
+                                        className="block text-caption font-bold text-[var(--color-text-secondary)] uppercase tracking-widest"
+                                    >
                                         {t('register.name')}
                                     </label>
                                     <Input
+                                        id="reg-name"
+                                        name="name"
+                                        autoComplete="name"
                                         size="large"
                                         prefix={<User size={16} className="text-[var(--color-outline)]" />}
-                                        placeholder="John Doe"
+                                        placeholder="Nguyễn Minh Anh"
                                         value={regName}
                                         onChange={(e) => setRegName(e.target.value)}
                                         className="h-10! bg-[var(--color-surface-container-lowest)]! rounded-lg! border-2! border-[var(--color-border)]! focus-within:border-[var(--color-primary)]! transition-colors!"
@@ -379,10 +401,16 @@ export default function AuthPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="block text-caption font-bold text-[var(--color-text-secondary)] uppercase tracking-widest">
+                                    <label
+                                        htmlFor="reg-email"
+                                        className="block text-caption font-bold text-[var(--color-text-secondary)] uppercase tracking-widest"
+                                    >
                                         {t('register.email')}
                                     </label>
                                     <Input
+                                        id="reg-email"
+                                        name="reg-email"
+                                        autoComplete="email"
                                         size="large"
                                         prefix={<Mail size={16} className="text-[var(--color-outline)]" />}
                                         placeholder="name@company.com"
@@ -395,10 +423,16 @@ export default function AuthPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="block text-caption font-bold text-[var(--color-text-secondary)] uppercase tracking-widest">
+                                    <label
+                                        htmlFor="reg-password"
+                                        className="block text-caption font-bold text-[var(--color-text-secondary)] uppercase tracking-widest"
+                                    >
                                         {t('register.password')}
                                     </label>
                                     <Input.Password
+                                        id="reg-password"
+                                        name="new-password"
+                                        autoComplete="new-password"
                                         size="large"
                                         prefix={<Lock size={16} className="text-[var(--color-outline)]" />}
                                         placeholder="••••••••"
@@ -409,10 +443,16 @@ export default function AuthPage() {
                                     <p className="text-caption text-[var(--color-text-secondary)]">{t('register.passwordHint')}</p>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="block text-caption font-bold text-[var(--color-text-secondary)] uppercase tracking-widest">
+                                    <label
+                                        htmlFor="reg-confirm"
+                                        className="block text-caption font-bold text-[var(--color-text-secondary)] uppercase tracking-widest"
+                                    >
                                         {t('register.confirmPassword')}
                                     </label>
                                     <Input.Password
+                                        id="reg-confirm"
+                                        name="confirm-password"
+                                        autoComplete="new-password"
                                         size="large"
                                         prefix={<Lock size={16} className="text-[var(--color-outline)]" />}
                                         placeholder="••••••••"
@@ -429,7 +469,7 @@ export default function AuthPage() {
                                         onChange={(e) => setAgreed(e.target.checked)}
                                         className="text-body-sm! text-[var(--color-text-secondary)]!"
                                     >
-                                        {t('register.agreeTerms')} <a href="#" className="text-[var(--color-primary)] hover:underline">{t('register.termsOfService')}</a> {t('register.and')} <a href="#" className="text-[var(--color-primary)] hover:underline">{t('register.privacyPolicy')}</a>.
+                                        {t('register.agreeTerms')} <span className="font-semibold text-[var(--color-primary)]">{t('register.termsOfService')}</span> {t('register.and')} <span className="font-semibold text-[var(--color-primary)]">{t('register.privacyPolicy')}</span>.
                                     </Checkbox>
                                 </div>
 
@@ -467,6 +507,23 @@ export default function AuthPage() {
                     </div>
                 </div>
             </main>
+
+            <Modal
+                title="Cấp lại mật khẩu"
+                open={forgotPasswordOpen}
+                onCancel={() => setForgotPasswordOpen(false)}
+                centered
+                width={420}
+                footer={
+                    <Button type="primary" onClick={() => setForgotPasswordOpen(false)}>
+                        Đã hiểu
+                    </Button>
+                }
+            >
+                <p className="text-body-sm text-[var(--color-text-secondary)] m-0 pt-1">
+                    Vui lòng liên hệ Quản trị viên CMS của workspace để đặt lại mật khẩu tài khoản.
+                </p>
+            </Modal>
         </div>
     );
 }

@@ -251,34 +251,34 @@ export const NotificationCenter: React.FC = () => {
   const renderIcon = (n: NotificationData) => {
     if (n.priority === "URGENT" || n.type === "SLA_BREACHED") {
       return (
-        <div className="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] flex items-center justify-center shrink-0">
           <AlertTriangle size={16} />
         </div>
       );
     }
     if (n.priority === "HIGH" || n.type === "SLA_AT_RISK") {
       return (
-        <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-[var(--color-warning-bg)] text-[var(--color-warning)] flex items-center justify-center shrink-0">
           <Clock size={16} />
         </div>
       );
     }
     if (n.type === "PARTS_REQUESTED") {
       return (
-        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-[var(--color-info-bg)] text-[var(--color-info)] flex items-center justify-center shrink-0">
           <Package size={16} />
         </div>
       );
     }
     if (n.type === "PARTS_APPROVED") {
       return (
-        <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success)] flex items-center justify-center shrink-0">
           <CheckCircle2 size={16} />
         </div>
       );
     }
     return (
-      <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+      <div className="w-8 h-8 rounded-full bg-[var(--color-primary-bg)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
         <Bell size={16} />
       </div>
     );
@@ -298,11 +298,11 @@ export const NotificationCenter: React.FC = () => {
   };
 
   const popoverContent = (
-    <div className="w-[380px] sm:w-[420px] max-w-[90vw] -m-3 overflow-hidden rounded-lg bg-white text-slate-900">
+    <div className="w-[380px] sm:w-[420px] max-w-[90vw] -m-3 overflow-hidden rounded-lg bg-[var(--color-surface-container-lowest)] text-[var(--color-on-surface)]">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-[var(--color-border-light)] bg-[var(--color-surface-subtle)] px-4 py-3">
         <div className="flex items-center gap-2">
-          <h3 className="m-0 text-sm font-bold text-slate-900">
+          <h3 className="m-0 text-sm font-bold text-[var(--color-on-surface)]">
             Trung Tâm Thông Báo
           </h3>
           {unreadCount > 0 && (
@@ -317,7 +317,7 @@ export const NotificationCenter: React.FC = () => {
               <Button
                 type="text"
                 size="small"
-                icon={<CheckCheck size={14} className="text-slate-500 hover:text-[#0058be]" />}
+                icon={<CheckCheck size={14} className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)]" />}
                 onClick={handleMarkAllRead}
               />
             </Tooltip>
@@ -326,7 +326,7 @@ export const NotificationCenter: React.FC = () => {
             <Button
               type="text"
               size="small"
-              icon={<Mail size={14} className="text-slate-500 hover:text-emerald-600" />}
+              icon={<Mail size={14} className="text-[var(--color-text-secondary)] hover:text-[var(--color-success)]" />}
               onClick={() => setTestEmailModal(true)}
             />
           </Tooltip>
@@ -334,7 +334,7 @@ export const NotificationCenter: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 bg-white px-3 pt-1">
+      <div className="border-b border-[var(--color-border-light)] bg-[var(--color-surface-container-lowest)] px-3 pt-1">
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -345,7 +345,7 @@ export const NotificationCenter: React.FC = () => {
             {
               key: "sla",
               label: (
-                <span className="flex items-center gap-1 text-rose-600">
+                <span className="flex items-center gap-1 text-[var(--color-error)]">
                   <ShieldAlert size={12} /> Báo động SLA
                 </span>
               ),
@@ -355,12 +355,12 @@ export const NotificationCenter: React.FC = () => {
       </div>
 
       {/* List */}
-      <div className="max-h-[380px] divide-y divide-slate-100 overflow-y-auto bg-white">
+      <div className="max-h-[380px] divide-y divide-[var(--color-border-light)] overflow-y-auto bg-[var(--color-surface-container-lowest)]">
         {loading ? (
-          <div className="py-8 text-center text-xs text-slate-400">Đang tải thông báo...</div>
+          <div className="py-8 text-center text-xs text-[var(--color-text-tertiary)]">Đang tải thông báo...</div>
         ) : filteredNotifications.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-10 text-center text-xs text-slate-400">
-            <Bell size={24} className="text-slate-300" />
+          <div className="flex flex-col items-center gap-2 py-10 text-center text-xs text-[var(--color-text-tertiary)]">
+            <Bell size={24} className="text-[var(--color-border)]" />
             <span>Không có thông báo nào trong mục này</span>
           </div>
         ) : (
@@ -368,8 +368,8 @@ export const NotificationCenter: React.FC = () => {
             <div
               key={item.notification_id}
               onClick={() => handleClickItem(item)}
-              className={`flex cursor-pointer items-start gap-3 p-3.5 transition-colors hover:bg-slate-50 ${
-                !item.is_read ? "bg-blue-50/50" : "bg-white"
+              className={`flex cursor-pointer items-start gap-3 p-3.5 transition-colors hover:bg-[var(--color-surface-subtle)] ${
+                !item.is_read ? "bg-[var(--color-primary-bg)]/50" : "bg-[var(--color-surface-container-lowest)]"
               }`}
             >
               {renderIcon(item)}
@@ -386,7 +386,7 @@ export const NotificationCenter: React.FC = () => {
                         ƯU TIÊN CAO
                       </Tag>
                     )}
-                    <span className="font-mono text-[11px] text-slate-400">
+                    <span className="font-mono text-[11px] text-[var(--color-text-tertiary)]">
                       {formatTime(item.created_at)}
                     </span>
                   </div>
@@ -395,9 +395,9 @@ export const NotificationCenter: React.FC = () => {
                       <button
                         type="button"
                         onClick={(e) => handleMarkAsRead(e, item.notification_id)}
-                        className="cursor-pointer rounded border-0 bg-transparent p-1 text-slate-400 hover:text-[#0058be]"
+                        className="cursor-pointer rounded border-0 bg-transparent p-1 text-[var(--color-text-tertiary)] hover:text-[var(--color-primary)]"
                       >
-                        <div className="h-2 w-2 rounded-full bg-[#0058be]" />
+                        <div className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />
                       </button>
                     </Tooltip>
                   )}
@@ -405,8 +405,8 @@ export const NotificationCenter: React.FC = () => {
                 <div
                   className={`line-clamp-2 text-xs leading-relaxed ${
                     !item.is_read
-                      ? "font-semibold text-slate-900"
-                      : "text-slate-600"
+                      ? "font-semibold text-[var(--color-on-surface)]"
+                      : "text-[var(--color-text-secondary)]"
                   }`}
                 >
                   {item.content}
@@ -418,11 +418,11 @@ export const NotificationCenter: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-slate-200 bg-slate-50 p-2 text-center">
+      <div className="border-t border-[var(--color-border-light)] bg-[var(--color-surface-subtle)] p-2 text-center">
         <Button
           type="link"
           size="small"
-          className="text-xs font-semibold text-[#0058be]"
+          className="text-xs font-semibold text-[var(--color-primary)]"
           onClick={() => {
             setOpen(false);
             navigate("/home");
@@ -448,8 +448,8 @@ export const NotificationCenter: React.FC = () => {
           type="button"
           className={`relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
             open
-              ? "border-blue-200 bg-blue-50 text-[#0058be]"
-              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#0058be]"
+              ? "border-[var(--color-primary-border)] bg-[var(--color-primary-bg)] text-[var(--color-primary)]"
+              : "border-[var(--color-border-light)] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-bg)] hover:text-[var(--color-primary)]"
           }`}
           title="Thông báo hệ thống"
         >

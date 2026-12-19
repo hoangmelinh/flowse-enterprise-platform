@@ -11,7 +11,9 @@ const canReadAssetInScope = async (req, asset) => {
     return false;
   }
   if (!asset.department_id) return true;
-  return await Department.isDepartmentInScope(req.user.user_id, asset.department_id, null, asset.workspace_id);
+  // Phạm vi thiết bị: tổ bảo trì (covers_all_assets) đọc được máy của mọi phòng ban
+  const ids = await Department.getAssetScopeDepartmentIds(req.user.user_id, null, asset.workspace_id);
+  return ids === null || ids.includes(Number(asset.department_id));
 };
 
 /**

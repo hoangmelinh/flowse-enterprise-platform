@@ -96,7 +96,9 @@ export default function SprintViewPage() {
         if (updates.position !== undefined) apiPayload.position = updates.position;
 
         if (Object.keys(apiPayload).length > 0) {
-            dispatch(fetchUpdateTask({ task_id: taskId, updates: apiPayload, frontendUpdates: updates }));
+            // Server từ chối (403 vượt quy trình, 409 người khác vừa sửa): tải lại để thẻ về đúng chỗ
+            dispatch(fetchUpdateTask({ task_id: taskId, updates: apiPayload, frontendUpdates: updates }))
+                .unwrap().catch(() => dispatch(fetchTasksForSprint({ spaceId: Number(spaceId), sprintId: Number(sprintId) })));
         }
     }, [dispatch, groups]);
 
@@ -219,7 +221,7 @@ export default function SprintViewPage() {
 
     return (
         <TaskViewContext.Provider value={contextValue}>
-            <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)]" style={{ fontFamily: "'Be Vietnam Pro', 'Inter', sans-serif" }}>
+            <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface-container-lowest)]" style={{ fontFamily: "'Be Vietnam Pro', system-ui, sans-serif" }}>
 
                 <PageHeader
                     parentSpace={parentSpace}

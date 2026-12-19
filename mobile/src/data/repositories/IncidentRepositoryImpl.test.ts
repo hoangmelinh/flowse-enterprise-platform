@@ -3,49 +3,50 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { loadModule } from '../../../test/loadModule.cjs';
 
-const calls: Array<[string, string, unknown?]> = [];
-const replies: Record<string, unknown> = {
-  'GET /incidents': { success: true, data: [{ incident_id: 31, task_id: 71, task_name: 'Máy rung', state_code: 'REPORTED', severity: 'HIGH', reported_at: '2026-12-14T01:00:00Z' }] },
-  'GET /incidents/31': { success: true, data: { incident_id: 31, task_id: 71, task_name: 'Máy rung', symptom: 'Rung mạnh', asset_code: 'BT-07' } },
-  'POST /upload': { file: { file_url: '/uploads/evidence.webp' } },
-  'POST /incidents': { success: true, data: { incident_id: 32, task_id: 72, severity: 'CRITICAL', evidence_urls: ['/uploads/evidence.webp'] } },
-};
-
+let reply: any = {};
+let sent: any[] = [];
 const api = {
-  get: async (url: string) => { calls.push(['GET', url]); return { data: replies[`GET ${url}`] }; },
-  post: async (url: string, payload: unknown) => { calls.push(['POST', url, payload]); return { data: replies[`POST ${url}`] }; },
+  get: async (...args: any[]) => { sent = args; return { data: reply }; },
+  post: async (...args: any[]) => { sent = args; return { data: reply }; },
 };
 const { IncidentRepositoryImpl } = loadModule(fileURLToPath(new URL('./IncidentRepositoryImpl.ts', import.meta.url)), {
   '../api/apiClient': { __esModule: true, default: api },
 });
+const repo = new IncidentRepositoryImpl();
 
-test('sự cố từ API thật đọc đúng envelope và gửi đúng ảnh đã upload', async () => {
-  const repo = new IncidentRepositoryImpl();
-  const list = await repo.getAllIncidents();
-  assert.equal(list[0].id, 31);
-  assert.equal(list[0].title, 'Máy rung');
-  assert.equal(list[0].stateCode, 'REPORTED');
-  assert.equal((await repo.getIncidentById(31)).assetCode, 'BT-07');
-
-  const photo = await repo.uploadEvidence('file:///camera/evidence.jpg');
-  assert.equal(photo, '/uploads/evidence.webp');
-  const created = await repo.reportIncident({
-    title: 'Máy dừng', symptom: 'Không chạy', assetId: 7, severity: 'CRITICAL', evidencePhotos: [photo],
-  });
-  assert.equal(created.id, 32);
-  assert.deepEqual(calls.at(-1), ['POST', '/incidents', {
-    title: 'Máy dừng', symptom: 'Không chạy', asset_id: 7, severity: 'CRITICAL', evidence_urls: ['/uploads/evidence.webp'], list_id: undefined,
-  }]);
+test('danh sách đọc từ { success, data } và ánh xạ trạng thái, người xử lý', async () => {
+  reply = { success: true, data: [{ incident_id: 5, task_id: 9, task_name: 'Rung · BT-07', state_code: 'ASSIGNED', state_name: 'Đã giao', assignee_id: 3, assignee_name: 'Thành', severity: 'HIGH', symptom: 'rung', evidence_urls: ['/uploads/a.webp'] }] };
+  const [i] = await repo.getAllIncidents();
+  assert.equal(i.id, 5);
+  assert.equal(i.title, 'Rung · BT-07');
+  assert.equal(i.stateCode, 'ASSIGNED');
+  assert.equal(i.assigneeId, 3);
+  assert.deepEqual(i.evidenceUrls, ['/uploads/a.webp']);
 });
 
-test('upload chưa có URL từ máy chủ không được dùng URI trên máy làm bằng chứng', async () => {
-  replies['POST /upload'] = { file: {} };
-  const repo = new IncidentRepositoryImpl();
-  await assert.rejects(() => repo.uploadEvidence('file:///camera/evidence.jpg'), /chưa xác nhận ảnh/);
+test('phản hồi danh sách sai dạng thì báo lỗi, không trả rỗng giả', async () => {
+  reply = [{ incident_id: 1 }];
+  await assert.rejects(() => repo.getAllIncidents());
 });
 
-test('không hiện thành công khi API chưa trả mã sự cố', async () => {
-  replies['POST /incidents'] = { success: true, data: {} };
-  const repo = new IncidentRepositoryImpl();
-  await assert.rejects(() => repo.reportIncident({ title: 'Máy dừng', symptom: 'Không chạy', severity: 'HIGH', evidencePhotos: [] }), /chưa xác nhận báo cáo/);
+test('tải ảnh: lấy file.file_url; thiếu thì lỗi chứ không lưu đường dẫn trên máy', async () => {
+  reply = { file: { file_url: '/uploads/x.webp' } };
+  assert.equal(await repo.uploadEvidence('file:///tmp/p.jpg'), '/uploads/x.webp');
+  reply = { message: 'ok' };
+  await assert.rejects(() => repo.uploadEvidence('file:///tmp/p.jpg'));
+});
+
+test('báo sự cố chỉ thành công khi server trả mã sự cố', async () => {
+  reply = { success: true, data: { incident_id: 42, task_id: 7, severity: 'HIGH', symptom: 's' } };
+  const inc = await repo.reportIncident({ title: 't', symptom: 's', assetId: 2, severity: 'HIGH', evidencePhotos: ['/uploads/x.webp'] });
+  assert.equal(inc.id, 42);
+  assert.equal(sent[1].asset_id, 2);
+  reply = { success: true, data: {} };
+  await assert.rejects(() => repo.reportIncident({ title: 't', symptom: 's', assetId: 2, severity: 'HIGH', evidencePhotos: [] }));
+});
+
+test('phân công gửi technician_id như backend đọc', async () => {
+  reply = { success: true, data: {} };
+  await repo.triageAndAssign(5, 8);
+  assert.deepEqual(sent, ['/incidents/5/assign', { technician_id: 8, priority: undefined }]);
 });
