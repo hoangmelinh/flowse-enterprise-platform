@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, FlatList, SectionList, ScrollView, ActivityIndicator, Alert, Pressable, StyleSheet, Platform, Image } from 'react-native';
+import { View, FlatList, SectionList, ScrollView, ActivityIndicator, Alert, Pressable, StyleSheet, Platform, Image, KeyboardAvoidingView } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
@@ -184,6 +184,9 @@ export const WorkItemDetailScreen: React.FC<ScreenProps<typeof Routes.WORK_ITEM_
     t.requiredFields.some((f) => REQUIRED_LABELS[f] || f === 'evidence_url') ? setPending(t) : move.mutate({ toStateId: t.toStateId, values: {} });
   const w = item.data;
   const v = w ? taskView(w) : undefined;
+  const user = useAuthStore((st) => st.user);
+  // Giao việc và duyệt review là việc của quản lý (backend chặn member ở cả hai); member không thấy hai mục này
+  const canManage = useAuthStore((st) => st.capabilities.canAssignWork);
   const c = useColors();
   const where = w ? [w.spaceName, w.listName].filter(Boolean).join(' / ') : '';
   const events = activity.data ?? [];
@@ -192,8 +195,8 @@ export const WorkItemDetailScreen: React.FC<ScreenProps<typeof Routes.WORK_ITEM_
     w &&
     Alert.alert(w.title, undefined, [
       { text: 'Trao đổi', onPress: () => navigation.navigate(Routes.COMMENTS, { code: `VP-${w.id}`, taskId: w.id }) },
-      { text: 'Giao / chuyển việc', onPress: () => navigation.navigate(Routes.ASSIGN_SHEET, { title: w.title, workItemId: w.id }) },
-      ...(w.statusName === 'Chờ review' ? [{ text: 'Review kết quả', onPress: () => navigation.navigate(Routes.REVIEW) }] : []),
+      ...(canManage ? [{ text: 'Giao / chuyển việc', onPress: () => navigation.navigate(Routes.ASSIGN_SHEET, { title: w.title, workItemId: w.id }) }] : []),
+      ...(canManage && w.statusName === 'Chờ review' ? [{ text: 'Review kết quả', onPress: () => navigation.navigate(Routes.REVIEW) }] : []),
       { text: 'Đóng', style: 'cancel' as const },
     ]);
 
@@ -293,6 +296,7 @@ export const CreateWorkItemScreen: React.FC<ScreenProps<typeof Routes.CREATE_WOR
   config.demo ? <DemoCreateWorkItem {...props} /> : <LiveCreateWorkItemScreen {...props} />;
 
 const DemoCreateWorkItem: React.FC<ScreenProps<typeof Routes.CREATE_WORK_ITEM>> = ({ navigation }) => {
+  const canAssign = useAuthStore((st) => st.capabilities.canAssignWork);
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   // K07: hỏi trước khi rời form đang nhập; bấm Tạo (REPLACE sang màn hoàn tất) thì cho qua
@@ -305,32 +309,40 @@ const DemoCreateWorkItem: React.FC<ScreenProps<typeof Routes.CREATE_WORK_ITEM>> 
     ]);
   });
   return (
-    <ScrollPage
-      title="Công việc mới"
-      caption="Kế hoạch sản xuất"
-      onBack={navigation.goBack}
-      footer={
-        <BottomBar>
-          <Button
-            title="Tạo và giao việc"
-            disabled={!title.trim()}
-            onPress={() => navigation.replace(Routes.SUCCESS, { title: 'Đã tạo công việc', body: `"${title.trim()}" đã được giao.`, kind: 'Công việc', code: 'VP-2610-052' })}
-          />
-        </BottomBar>
-      }
-    >
-      <Field label="Tên công việc" value={title} onChangeText={setTitle} placeholder="Ví dụ: Xác nhận định mức chỉ may lô 2" />
-      <Field label="Mô tả" value={desc} onChangeText={setDesc} placeholder="Thêm chi tiết (không bắt buộc)" multiline />
-      <Group>
-        <Row icon={Folder} title="Danh sách" subtitle="Đơn hàng AP-1126" onPress={() => navigation.navigate(Routes.PICK_PROJECT)} />
-        <Row icon={UserPlus} title="Người làm" subtitle="Chưa chọn" onPress={() => navigation.navigate(Routes.ASSIGN_SHEET)} />
-        <Row icon={Calendar} title="Hạn" subtitle="31/10 · 12:00" />
-        <Row icon={Flag} title="Ưu tiên" subtitle="Cao" />
-      </Group>
-      <AppText variant="caption" tone="muted">
-        Chỉ người trong không gian Kế hoạch sản xuất được chọn làm người nhận.
-      </AppText>
-    </ScrollPage>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollPage
+        title="Công việc mới"
+        caption="Kế hoạch sản xuất"
+        onBack={navigation.goBack}
+        footer={
+          <BottomBar>
+            {/* shortcut: API tạo việc cần listId thật; nối khi có màn chọn Danh sách từ backend */}
+            <Button
+              title={canAssign ? 'Tạo và giao việc' : 'Tạo việc'}
+              disabled={!title.trim()}
+              onPress={() => navigation.replace(Routes.SUCCESS, { title: 'Đã tạo công việc', body: canAssign ? `"${title.trim()}" đã được giao.` : `"${title.trim()}" đã được tạo, bạn là người làm.`, kind: 'Công việc', code: 'VP-2610-052' })}
+            />
+          </BottomBar>
+        }
+      >
+        <Field label="Tên công việc" value={title} onChangeText={setTitle} placeholder="Ví dụ: Xác nhận định mức chỉ may lô 2" />
+        <Field label="Mô tả" value={desc} onChangeText={setDesc} placeholder="Thêm chi tiết (không bắt buộc)" multiline />
+        <Group>
+          <Row icon={Folder} title="Danh sách" subtitle="Đơn hàng AP-1126" onPress={() => navigation.navigate(Routes.PICK_PROJECT)} />
+          {/* Member chỉ tự nhận việc mình tạo; chọn người khác là giao việc (quản lý) */}
+          {canAssign ? (
+            <Row icon={UserPlus} title="Người làm" subtitle="Chưa chọn" onPress={() => navigation.navigate(Routes.ASSIGN_SHEET)} />
+          ) : (
+            <Row icon={UserPlus} title="Người làm" subtitle="Bạn (tự nhận việc)" />
+          )}
+          <Row icon={Calendar} title="Hạn" subtitle="31/10 · 12:00" />
+          <Row icon={Flag} title="Ưu tiên" subtitle="Cao" />
+        </Group>
+        <AppText variant="caption" tone="muted">
+          Chỉ người trong không gian Kế hoạch sản xuất được chọn làm người nhận.
+        </AppText>
+      </ScrollPage>
+    </KeyboardAvoidingView>
   );
 };
 

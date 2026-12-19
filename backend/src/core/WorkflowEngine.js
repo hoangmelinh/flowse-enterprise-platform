@@ -3,7 +3,7 @@ import NotificationService from "../services/notificationService.js";
 import AIVisionService from "../services/aiVisionService.js";
 import Asset from "../models/Asset.js";
 import socketService from "../services/socketService.js";
-import { getWorkspaceRolesForTask } from "../models/Permission.js";
+import { getDepartmentRoles, getWorkspaceRolesForTask } from "../models/Permission.js";
 import { AppError } from "../middlewares/errorMiddleware.js";
 import { indexIncident } from "../services/knowledgeService.js";
 
@@ -74,6 +74,12 @@ class WorkflowEngine {
    * - Contextual roles: 'technician' / 'assignee' nếu được giao việc; 'reporter' / 'creator' nếu là người tạo
    * - Department roles: 'manager' nếu là quản đốc phân xưởng / phòng ban của task; 'qa' nếu thuộc bộ phận QA
    */
+  /** Member chỉ sửa / làm việc mình tạo hoặc được giao; admin, manager (kể cả trưởng phòng ban của việc) làm mọi việc. */
+  static async canWorkOnTask(userId, taskId) {
+    const roles = await this.getUserRolesForTask(userId, taskId);
+    return ["admin", "manager", "assignee", "creator"].some((r) => roles.includes(r));
+  }
+
   static async getUserRolesForTask(userId, taskId) {
     const roles = new Set();
 
@@ -125,17 +131,12 @@ class WorkflowEngine {
       }
     }
 
-    // 4. Phòng ban chức năng đặc thù (QA / QC)
-    const userDeptRes = await con.query(
-      `SELECT d.code FROM users u JOIN departments d ON u.department_id = d.department_id WHERE u.user_id = $1`,
-      [userId]
-    );
-    if (userDeptRes.rows.length > 0) {
-      const code = (userDeptRes.rows[0].code || "").toUpperCase();
-      if (code === "QA" || code === "QA_QC") {
-        roles.add("qa");
-      }
-    }
+    // 4. Phòng ban chức năng (QA được nghiệm thu): cùng luật với /users/contexts, trong công ty của việc
+    const ws = (await con.query(
+      `SELECT s.workspace_id FROM tasks t JOIN lists l ON l.list_id = t.list_id JOIN spaces s ON s.space_id = l.space_id WHERE t.task_id = $1`,
+      [taskId]
+    )).rows[0]?.workspace_id;
+    if (ws && (await getDepartmentRoles(userId, ws)).qa) roles.add("qa");
 
     // Không tự gán "member": người ngoài workspace phải không có vai trò nào (thành viên đã có "member" từ bước 1)
     return Array.from(roles);
@@ -273,7 +274,32 @@ class WorkflowEngine {
         }
       }
 
-      // 3b. Kiểm tra required_fields (nếu có yêu cầu)
+      // 3b. Chống chồng chéo: mỗi người làm chỉ có một việc "Đang làm"; báo xong hoặc tạm dừng việc cũ rồi mới bắt đầu việc mới
+      if (transition.to_state_code === "IN_PROGRESS") {
+        const workers = (await client.query(
+          `SELECT user_id FROM task_assigns WHERE task_id = $1 AND deleted_at IS NULL ORDER BY user_id`, [taskId]
+        )).rows.map((r) => r.user_id);
+        for (const w of workers.length ? workers : [user.user_id]) {
+          // Khoá theo người: hai lần bấm "Bắt đầu" hai việc khác nhau sát nhau vẫn chỉ một lần qua
+          await client.query("SELECT pg_advisory_xact_lock(hashtext('busy:' || $1::text))", [w]);
+          const busy = (await client.query(
+            `SELECT t.task_id, t.name, u.name AS worker FROM tasks t
+             JOIN task_assigns ta ON ta.task_id = t.task_id AND ta.user_id = $1 AND ta.deleted_at IS NULL
+             JOIN workflow_states ws ON ws.state_id = t.current_state_id AND ws.code = 'IN_PROGRESS'
+             JOIN users u ON u.user_id = $1
+             WHERE t.task_id <> $2 AND t.deleted_at IS NULL LIMIT 1`,
+            [w, taskId]
+          )).rows[0];
+          if (busy) {
+            throw new AppError(
+              `${busy.worker} đang làm dở việc "${busy.name}" (#${busy.task_id}). Báo xong hoặc tạm dừng việc đó trước khi bắt đầu việc mới.`,
+              409, "WORKER_BUSY", { busy_task_id: busy.task_id }
+            );
+          }
+        }
+      }
+
+      // 3c. Kiểm tra required_fields (nếu có yêu cầu)
       if (transition.required_fields && transition.required_fields.length > 0) {
         for (const field of transition.required_fields) {
           // Mỗi trường phải có giá trị riêng; ghi chú chỉ thoả trường "note"

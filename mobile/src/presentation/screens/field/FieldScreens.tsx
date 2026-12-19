@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Image, ScrollView, StyleSheet, Linking } from 'react-native';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Image, RefreshControl, ScrollView, StyleSheet, Linking } from 'react-native';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,13 +16,16 @@ import {
   Screen, ScreenHeader, ScrollPage, SectionHeader, Segmented, Tag,
 } from '../../components/ui';
 import { ScreenProps } from '../../navigation/types';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { config } from '../../../core/config';
 import { AssetRepositoryImpl } from '../../../data/repositories/AssetRepositoryImpl';
+import { IncidentRepositoryImpl } from '../../../data/repositories/IncidentRepositoryImpl';
+import { useAuthStore } from '../../state/authStore';
 import { aiErrorText } from '../../../data/repositories/AiRepositoryImpl';
 import { LiveIncidentDetailScreen, LiveIncidentTriageSheet, LiveIncidentsScreen, LiveReportIncidentScreen } from './LiveIncidentScreens';
 
 const assetRepo = new AssetRepositoryImpl();
+const incidentRepo = new IncidentRepositoryImpl();
 const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '');
 
 /** E01 — Quét mã thiết bị: tab của vai trò hiện trường, hoặc màn riêng (có nút quay lại) mở từ vai trò khác. Camera chỉ bật khi màn đang mở để tiết kiệm pin. */
@@ -309,12 +312,59 @@ export const ReportIncidentScreen: React.FC<ScreenProps<typeof Routes.REPORT_INC
 const DemoReportIncident: React.FC<ScreenProps<typeof Routes.REPORT_INCIDENT>> = ({ route, navigation }) => {
   const s = useStyles();
   const c = useColors();
-  const code = route.params?.assetCode ?? 'BT-07';
+  const queryClient = useQueryClient();
+  const code = route.params?.assetCode;
   const [symptom, setSymptom] = useState(symptoms[0]);
   const [impact, setImpact] = useState(1);
   const [desc, setDesc] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
-  const similar = incidents.find((i) => i.asset === code);
+  const similar = config.demo ? incidents.find((i) => i.asset === code) : undefined;
+  const resolvedAsset = useQuery({
+    queryKey: ['incident-report-asset', code],
+    queryFn: () => assetRepo.resolve({ code }),
+    enabled: !config.demo && !!code,
+    retry: false,
+  });
+  const submit = useMutation({
+    mutationFn: async () => {
+      const evidencePhotos = await Promise.all(photos.map((photo) => incidentRepo.uploadEvidence(photo)));
+      return incidentRepo.reportIncident({
+        title: `${symptom}${code ? ` · ${code}` : ''}`,
+        symptom: [symptom, desc.trim()].filter(Boolean).join(' — '),
+        assetId: resolvedAsset.data?.asset.id,
+        severity: impact === 2 ? 'CRITICAL' : impact === 1 ? 'HIGH' : 'LOW',
+        evidencePhotos,
+      });
+    },
+    onSuccess: (created) => {
+      void queryClient.invalidateQueries({ queryKey: ['incidents'] });
+      void queryClient.invalidateQueries({ queryKey: ['my-work'] });
+      if (code) void queryClient.invalidateQueries({ queryKey: ['asset-resolve'] });
+      navigation.replace(Routes.SUCCESS, {
+        title: 'Đã gửi báo cáo sự cố',
+        body: 'Báo cáo đã được lưu trên hệ thống và chuyển tới người phụ trách.',
+        kind: 'Sự cố',
+        code: `SC-${created.id}`,
+        anim: 'send',
+        rows: [['Mã phiếu', `SC-${created.id}`], ['Thiết bị', code || 'Chưa gắn thiết bị'], ['Mức ảnh hưởng', ['Vẫn chạy', 'Chạy chậm', 'Đã dừng'][impact]]],
+      });
+    },
+  });
+
+  const sendReport = () => {
+    if (config.demo) {
+      navigation.replace(Routes.SUCCESS, {
+        title: 'Bản xem thử',
+        body: 'Báo cáo mẫu chưa được gửi lên máy chủ.',
+        kind: 'Sự cố mẫu',
+        code: 'DEMO',
+        anim: 'send',
+      });
+      return;
+    }
+    if (code && !resolvedAsset.data?.asset.id) return;
+    submit.mutate();
+  };
 
   const addPhoto = async () => {
     const cam = await ImagePicker.requestCameraPermissionsAsync();
@@ -327,27 +377,23 @@ const DemoReportIncident: React.FC<ScreenProps<typeof Routes.REPORT_INCIDENT>> =
   return (
     <ScrollPage
       title="Báo sự cố"
-      caption={`${code} · tự điền từ mã QR`}
+      caption={code ? `${code} · tự điền từ mã QR` : 'Báo cáo hiện trường'}
       onBack={navigation.goBack}
       footer={
         <BottomBar>
           <Button
             title="Gửi báo cáo"
-            onPress={() =>
-              navigation.replace(Routes.SUCCESS, {
-                title: 'Đã gửi tới Trưởng ca',
-                body: 'Trần Quốc Dũng nhận thông báo lúc này. Bạn sẽ được báo khi có người tiếp nhận.',
-                kind: 'Sự cố',
-                code: 'SC-2610-031',
-                anim: 'send',
-                rows: [['Mã phiếu', 'SC-2610-031'], ['Thiết bị', code], ['Mức ảnh hưởng', 'Chạy chậm']],
-              })
-            }
+            loading={submit.isPending}
+            disabled={!config.demo && !!code && !resolvedAsset.data?.asset.id}
+            onPress={sendReport}
           />
         </BottomBar>
       }
     >
       {similar ? <Banner tone="warning" text={`${code} đã có 1 sự cố mở cách đây 18 phút (${similar.code}). Thêm thông tin vào phiếu đó giúp kỹ thuật xử lý nhanh hơn.`} /> : null}
+      {resolvedAsset.isLoading ? <AppText tone="muted">Đang kiểm tra thiết bị…</AppText> : null}
+      {resolvedAsset.isError ? <Banner tone="danger" text="Không xác minh được thiết bị này. Vui lòng quét lại mã QR hoặc kiểm tra kết nối." /> : null}
+      {submit.isError ? <Banner tone="danger" text={aiErrorText(submit.error)} /> : null}
       <View style={{ gap: space.sm }}>
         <AppText variant="label" tone="muted">Chuyện gì đang xảy ra?</AppText>
         <Chips items={symptoms} value={symptom} onChange={setSymptom} />

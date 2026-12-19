@@ -402,4 +402,15 @@ export const requireWorkspaceGovernance = (allowedRoles = ['admin', 'manager'], 
     }
 };
 
+/** Sau requirePermission: member chỉ sửa việc mình tạo hoặc được giao; admin / manager sửa mọi việc trong công ty. */
+export const requireTaskWorker = async (req, res, next) => {
+    try {
+        if (await WorkflowEngine.canWorkOnTask(req.user.user_id, req.params.taskId)) return next();
+        return res.status(403).json({ message: 'Forbidden: Bạn chỉ sửa được việc mình tạo hoặc được giao.' });
+    } catch (error) {
+        console.error('[requireTaskWorker] Error:', error);
+        return res.status(500).json({ message: 'Lỗi server khi kiểm tra quyền truy cập.' });
+    }
+};
+
 export default requirePermission;

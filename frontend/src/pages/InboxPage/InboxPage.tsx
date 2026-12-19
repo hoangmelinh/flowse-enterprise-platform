@@ -169,7 +169,7 @@ export default function InboxPage() {
     }
 
     return (
-        <div className="flex h-full overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Plus_Jakarta_Sans',sans-serif]">
+        <div className="flex h-full overflow-hidden bg-[var(--color-surface-container-lowest)] font-['Be_Vietnam_Pro',sans-serif]">
             {/* ═══ Sidebar ═══ */}
             <div className="flex w-64 shrink-0 flex-col border-r border-[var(--color-surface-container-highest)] bg-[var(--color-surface-container-low)]">
                 <div className="flex items-center justify-between border-b border-[var(--color-surface-container-highest)] px-4 py-4">
@@ -364,7 +364,7 @@ export default function InboxPage() {
                                         )}
                                     </div>
                                     <button onClick={handleSend}
-                                        className={`flex cursor-pointer items-center gap-1.5 rounded-lg border-none px-4 py-1.5 text-body-sm font-bold transition-all ${(input.trim() || attachedFile) ? 'bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]' : 'bg-[var(--color-surface-variant)] text-[var(--color-text-tertiary)] pointer-events-none'}`}>
+                                        className={`flex cursor-pointer items-center gap-1.5 rounded-lg border-none px-4 py-1.5 text-body-sm font-bold transition-all ${(input.trim() || attachedFile) ? 'bg-[var(--color-action)] text-white hover:bg-[var(--color-action-hover)]' : 'bg-[var(--color-surface-variant)] text-[var(--color-text-tertiary)] pointer-events-none'}`}>
                                         {t('buttons.submit')} <Send size={14} />
                                     </button>
                                 </div>
@@ -426,7 +426,7 @@ export default function InboxPage() {
                             ))}
                         </div>
                         <button onClick={handleCreateChannel} disabled={!channelName.trim()}
-                            className="w-full cursor-pointer rounded-lg border-none bg-[var(--color-primary)] py-2.5 text-body-sm font-bold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:bg-[var(--color-surface-variant)]">
+                            className="w-full cursor-pointer rounded-lg border-none bg-[var(--color-action)] py-2.5 text-body-sm font-bold text-white transition-colors hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:bg-[var(--color-surface-variant)]">
                             {t('buttons.create')}
                         </button>
                     </div>

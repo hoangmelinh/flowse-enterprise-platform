@@ -8,6 +8,7 @@ import { signInWithGoogle } from '../../../api/auth';
 import { getWorkspaces } from '@/api/workspaces';
 import { setAccessToken } from '@/store/modules/auth';
 import type { AppDispatch } from '@/store/configureStore';
+import FlowseMark from '@/components/FlowseMark';
 
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim();
 

@@ -91,16 +91,19 @@ function ThemedApp() {
                         primaryShadow: 'none',
                         dangerShadow: 'none',
                         defaultShadow: 'none',
+                        colorPrimary: '#141414',
+                        colorPrimaryHover: '#303030',
+                        colorPrimaryActive: '#000000',
                     },
                     Modal: {
-                        borderRadiusLG: 12,
+                        borderRadiusLG: 16,
                         paddingContentHorizontalLG: 24,
                     },
                     Input: {
-                        borderRadius: 8,
+                        borderRadius: 12,
                     },
                     Dropdown: {
-                        borderRadiusLG: 8,
+                        borderRadiusLG: 12,
                     },
                     Table: {
                         headerBg: '#F3F2EE',

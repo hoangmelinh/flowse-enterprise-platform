@@ -303,7 +303,7 @@ export default function AIPage() {
     };
 
     return (
-        <div className="relative flex h-screen w-full bg-[var(--color-surface-hover)] font-['Plus_Jakarta_Sans',sans-serif]">
+        <div className="relative flex h-screen w-full bg-[var(--color-surface-hover)] font-['Be_Vietnam_Pro',sans-serif]">
             
             <div 
                 className={`flex shrink-0 flex-col bg-[var(--color-surface-container-low)] transition-all duration-300 ease-in-out z-30 ${

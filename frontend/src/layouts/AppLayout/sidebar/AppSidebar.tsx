@@ -19,6 +19,8 @@ import { fetchWorkspaces, fetchWorkspaceMembers } from '@/store/modules/workspac
 import { fetchUserContexts } from '@/store/modules/users';
 import { useCapabilities } from '@/hooks/useCapabilities';
 
+import FlowseMark from '@/components/FlowseMark';
+
 const CMS_URL = import.meta.env.VITE_CMS_URL || 'http://localhost:5174';
 
 export default function AppSidebar() {
@@ -60,18 +62,20 @@ export default function AppSidebar() {
     ) => {
         const isActive = location.pathname === path;
         return (
-            <div
+            <button
+                type="button"
                 id={id}
-                className={`flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium transition-all ${isActive
+                className={`flex w-full cursor-pointer select-none items-center gap-3 rounded-xl border-0 px-3 py-2.5 text-left text-body-sm font-medium transition-colors ${isActive
                     ? 'bg-[var(--color-primary-bg)] text-[var(--color-primary-alt)] font-semibold'
                     : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-hover)]'
                     }`}
                 onClick={() => navigate(path)}
+                aria-current={isActive ? 'page' : undefined}
             >
                 {icon}
                 <span className="flex-1">{label}</span>
                 {badge}
-            </div>
+            </button>
         );
     };
 
@@ -143,32 +147,32 @@ export default function AppSidebar() {
                 </div>
             </div>
 
-            <nav className="mb-1 flex flex-col gap-0.5">
-                {navItem('/home', <Home size={17} strokeWidth={1.9} />, t('sidebar.home'))}
+            <nav className="mb-1 flex flex-col gap-1" aria-label="Điều hướng chính">
+                {navItem('/home', <Home size={18} strokeWidth={1.8} />, t('sidebar.home'))}
                 {navItem(
                     '/inbox',
                     <MessageSquare size={17} strokeWidth={1.9} />,
                     t('sidebar.inbox')
                 )}
-                {navItem(
-                    '/approvals',
-                    <ShieldCheck size={17} strokeWidth={1.9} />,
-                    capabilities.can_approve ? 'Yêu cầu & Phê duyệt' : 'Đề xuất của tôi'
-                )}
-                {navItem('/incidents', <AlertTriangle size={17} strokeWidth={1.9} />, 'Sự cố hiện trường')}
-                {navItem('/time-tracking', <Clock size={17} strokeWidth={1.9} />, t('sidebar.timeTracking'))}
+                {navItem('/approvals', <ShieldCheck size={18} strokeWidth={1.8} />, capabilities.can_approve ? 'Yêu cầu & Phê duyệt' : 'Đề xuất của tôi')}
+                {navItem('/incidents', <AlertTriangle size={18} strokeWidth={1.8} />, 'Sự cố')}
+                {navItem('/assets', <Cpu size={18} strokeWidth={1.8} />, 'Thiết bị & QR')}
+                {navItem('/analytics', <Activity size={18} strokeWidth={1.8} />, 'Điều hành CMMS')}
+                {navItem('/time-tracking', <Clock size={18} strokeWidth={1.8} />, t('sidebar.timeTracking'))}
 
-                <div
+                <button
+                    type="button"
                     id="sidebar-ai"
                     className={`flex cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-1.75 text-body-sm font-medium transition-all ${location.pathname === '/ai'
                         ? 'bg-[var(--color-primary)] text-white font-semibold shadow-xs'
                         : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-subtle)]'
                         }`}
                     onClick={() => navigate('/ai')}
+                    aria-current={location.pathname === '/ai' ? 'page' : undefined}
                 >
-                    <Sparkles size={17} strokeWidth={1.9} />
-                    <span className="truncate">{t('sidebar.ai')}</span>
-                </div>
+                    <Sparkles size={18} strokeWidth={1.8} />
+                    <span>{t('sidebar.ai')}</span>
+                </button>
             </nav>
 
             <div id="sidebar-spaces" className="mb-1 mt-2 flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">

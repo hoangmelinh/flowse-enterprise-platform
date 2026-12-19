@@ -176,7 +176,7 @@ export default function Workspace() {
                         type="button"
                         onClick={handleSave}
                         disabled={isUpdatingWorkspace || !isDirty || !name.trim()}
-                        className="flex items-center gap-2 rounded-lg border-none bg-[var(--color-primary)] px-5 py-2.5 text-body-sm font-bold text-white transition-all duration-150 hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex items-center gap-2 rounded-lg border-none bg-[var(--color-action)] px-5 py-2.5 text-body-sm font-bold text-white transition-all duration-150 hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {isUpdatingWorkspace ? (
                             <Loader2 className="h-4 w-4 animate-spin" />

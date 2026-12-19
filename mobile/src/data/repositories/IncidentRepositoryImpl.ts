@@ -39,7 +39,7 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       priority,
     });
     if (res.data?.success !== true) throw new Error('Server chưa xác nhận phân công');
-    return res.data.data;
+    return this.mapToIncident(res.data.data);
   }
 
   async uploadEvidence(photoUri: string): Promise<string> {
@@ -70,6 +70,7 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
     return {
       id: inc.incident_id,
       taskId: inc.task_id,
+      title: inc.task_name || inc.task?.name,
       assetId: inc.asset_id,
       assetCode: inc.asset_code,
       assetName: inc.asset_name,
@@ -80,17 +81,16 @@ export class IncidentRepositoryImpl implements IIncidentRepository {
       severity: inc.severity || 'MEDIUM',
       symptom: inc.symptom || '',
       evidenceUrls: Array.isArray(inc.evidence_urls) ? inc.evidence_urls : [],
+      stateCode: inc.state_code,
+      stateName: inc.state_name,
+      assigneeId: inc.assignee_id,
+      assigneeName: inc.assignee_name,
+      slaStatus: inc.sla_status,
       verifiedBy: inc.verified_by,
       verifierName: inc.verifier_name,
       verifiedAt: inc.verified_at,
-      createdAt: inc.created_at,
-      title: inc.task_name,
-      stateName: inc.state_name,
-      stateCode: inc.state_code,
+      createdAt: inc.reported_at || inc.created_at,
       stateColor: inc.state_color,
-      assigneeId: inc.assignee_id ?? undefined,
-      assigneeName: inc.assignee_name ?? undefined,
-      slaStatus: inc.sla_status ?? undefined,
       slaDeadlineAt: inc.sla_deadline_at ?? undefined,
     };
   }

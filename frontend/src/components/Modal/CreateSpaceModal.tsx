@@ -43,7 +43,7 @@ export default function CreateSpaceModal({ isOpen, onClose, onCreate }: CreateSp
             onClick={onClose}
         >
             <div
-                className="w-130 flex flex-col rounded-2xl bg-(--color-surface-container-lowest) font-['Plus_Jakarta_Sans',sans-serif] shadow-[0_24px_80px_rgba(0,0,0,0.18) overflow-hidden"
+                className="w-130 flex flex-col rounded-2xl bg-(--color-surface-container-lowest) font-['Be_Vietnam_Pro',sans-serif] shadow-[0_24px_80px_rgba(0,0,0,0.18) overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* ── Header ── */}

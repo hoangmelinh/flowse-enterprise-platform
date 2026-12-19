@@ -4,7 +4,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── Base Popover ─────────────────────────────────────────── */
-.flowise-tour-popover {
+.flowse-tour-popover {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
   border-radius: 16px !important;
   box-shadow:
@@ -17,7 +17,7 @@
 }
 
 /* ── Popover Title ────────────────────────────────────────── */
-.flowise-tour-popover .driver-popover-title {
+.flowse-tour-popover .driver-popover-title {
   font-size: 17px !important;
   font-weight: 700 !important;
   color: #141414 !important;
@@ -26,14 +26,14 @@
 }
 
 /* ── Popover Description ──────────────────────────────────── */
-.flowise-tour-popover .driver-popover-description {
+.flowse-tour-popover .driver-popover-description {
   font-size: 13.5px !important;
   line-height: 1.65 !important;
   color: #66666b !important;
 }
 
 /* ── Progress text ────────────────────────────────────────── */
-.flowise-tour-popover .driver-popover-progress-text {
+.flowse-tour-popover .driver-popover-progress-text {
   font-size: 12px !important;
   font-weight: 600 !important;
   color: #8a8a8f !important;
@@ -41,13 +41,13 @@
 }
 
 /* ── Navigation Buttons Container ────────────────────────── */
-.flowise-tour-popover .driver-popover-navigation-btns {
+.flowse-tour-popover .driver-popover-navigation-btns {
   gap: 8px !important;
   margin-top: 16px !important;
 }
 
 /* ── Next / Done Button ───────────────────────────────────── */
-.flowise-tour-popover .driver-popover-next-btn {
+.flowse-tour-popover .driver-popover-next-btn {
   background: #0e7c74 !important;
   color: #ffffff !important;
   border: none !important;
@@ -60,17 +60,17 @@
   transition: all 0.2s ease !important;
   cursor: pointer !important;
 }
-.flowise-tour-popover .driver-popover-next-btn:hover {
+.flowse-tour-popover .driver-popover-next-btn:hover {
   background: #0a5e58 !important;
   transform: translateY(-1px) !important;
   box-shadow: 0 4px 12px rgba(14, 124, 116, 0.25) !important;
 }
-.flowise-tour-popover .driver-popover-next-btn:active {
+.flowse-tour-popover .driver-popover-next-btn:active {
   transform: translateY(0) !important;
 }
 
 /* ── Previous Button ──────────────────────────────────────── */
-.flowise-tour-popover .driver-popover-prev-btn {
+.flowse-tour-popover .driver-popover-prev-btn {
   background: transparent !important;
   color: #66666b !important;
   border: 1px solid #d2d0ca !important;
@@ -83,14 +83,14 @@
   transition: all 0.2s ease !important;
   cursor: pointer !important;
 }
-.flowise-tour-popover .driver-popover-prev-btn:hover {
+.flowse-tour-popover .driver-popover-prev-btn:hover {
   background: #e2f1ef !important;
   border-color: #0e7c74 !important;
   color: #0e7c74 !important;
 }
 
 /* ── Close (X) Button ─────────────────────────────────────── */
-.flowise-tour-popover .driver-popover-close-btn {
+.flowse-tour-popover .driver-popover-close-btn {
   color: #8a8a8f !important;
   top: 14px !important;
   right: 14px !important;
@@ -103,13 +103,13 @@
   transition: all 0.15s ease !important;
   cursor: pointer !important;
 }
-.flowise-tour-popover .driver-popover-close-btn:hover {
+.flowse-tour-popover .driver-popover-close-btn:hover {
   background: #efefec !important;
   color: #141414 !important;
 }
 
 /* ── Arrow ────────────────────────────────────────────────── */
-.flowise-tour-popover .driver-popover-arrow {
+.flowse-tour-popover .driver-popover-arrow {
   opacity: 0.9 !important;
 }
 

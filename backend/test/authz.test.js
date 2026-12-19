@@ -145,3 +145,46 @@ test('thống kê dừng máy và tóm tắt sự cố bằng AI: không lẫn d
   assert.ok(!(await top(U.managerB)).includes('A-STAT'));
   assert.equal((await api('POST', '/ai/summarize-incident', { as: U.managerB, body: { incident_id: inc } })).status, 404);
 });
+
+test('phân quyền theo luồng: QA nghiệm thu, kỹ thuật viên được giao mới sửa, member chỉ sửa việc của mình', async () => {
+  const { makeIncident } = await import('./helpers.js');
+  const wf = (await sql("SELECT workflow_id FROM workflow_definitions WHERE code = 'INCIDENT_FLOW'")).rows[0].workflow_id;
+  const st = Object.fromEntries((await sql('SELECT code, state_id FROM workflow_states WHERE workflow_id = $1', [wf])).rows.map((r) => [r.code, r.state_id]));
+  const incidentAt = async (code) => {
+    const inc = await makeIncident(WS.A.id, U.adminA.id);
+    const task = (await sql('SELECT task_id FROM incidents WHERE incident_id = $1', [inc])).rows[0].task_id;
+    await sql('UPDATE tasks SET workflow_id = $1, current_state_id = $2 WHERE task_id = $3', [wf, st[code], task]);
+    return task;
+  };
+  const move = (who, task, to, metadata) => api('POST', `/workflows/tasks/${task}/transition`, { as: who, body: { toStateId: st[to], metadata } });
+
+  // QA: phòng mã "A_QA" (không phải đúng "QA") vẫn được nghiệm thu, và app cũng hiện đúng quyền đó
+  const qaDept = (await sql("INSERT INTO departments (name, code, workspace_id) VALUES ('QA A', 'A_QA', $1) RETURNING department_id", [WS.A.id])).rows[0].department_id;
+  await sql('UPDATE users SET department_id = $1 WHERE user_id = $2', [qaDept, U.memberA.id]);
+  try {
+    const ctx = await api('GET', `/users/contexts?workspaceId=${WS.A.id}`, { as: U.memberA });
+    assert.equal(ctx.body.data.capabilities.can_verify_incident, true);
+    const verify = await move(U.memberA, await incidentAt('WAITING_VERIFY'), 'RESOLVED');
+    assert.equal(verify.status, 200, JSON.stringify(verify.body));
+  } finally {
+    await sql('UPDATE users SET department_id = NULL WHERE user_id = $1', [U.memberA.id]);
+  }
+
+  // Sửa chữa: member không được giao thì không bắt đầu được; được giao thì được
+  const repair = await incidentAt('ASSIGNED');
+  assert.equal((await move(U.memberA, repair, 'IN_PROGRESS')).status, 403);
+  await sql('INSERT INTO task_assigns (task_id, user_id) VALUES ($1, $2)', [repair, U.memberA.id]);
+  assert.equal((await move(U.memberA, repair, 'IN_PROGRESS')).status, 200);
+
+  // Việc thường: member chỉ sửa việc mình tạo / được giao, không giao việc cho người khác
+  const list = (await sql("SELECT l.list_id FROM lists l JOIN spaces s ON s.space_id = l.space_id WHERE s.workspace_id = $1 LIMIT 1", [WS.A.id])).rows[0].list_id;
+  const others = (await sql("INSERT INTO tasks (list_id, name, created_by) VALUES ($1, 'Việc của Admin', $2) RETURNING task_id", [list, U.adminA.id])).rows[0].task_id;
+  assert.equal((await api('PUT', `/tasks/${others}`, { as: U.memberA, body: { name: 'Member sửa' } })).status, 403);
+  assert.equal((await api('PUT', `/tasks/${others}`, { as: U.managerA, body: { name: 'Manager sửa' } })).status, 200);
+  assert.equal((await api('POST', `/tasks/${others}/assignees`, { as: U.memberA, body: { userId: U.memberA.id } })).status, 403);
+  assert.equal((await api('POST', `/tasks/lists/${list}`, { as: U.memberA, body: { name: 'Giao cho người khác', assignee_ids: [U.managerA.id] } })).status, 403);
+  const mine = await api('POST', `/tasks/lists/${list}`, { as: U.memberA, body: { name: 'Tự nhận', assignee_ids: [U.memberA.id] } });
+  assert.equal(mine.status, 201, JSON.stringify(mine.body));
+  const mineId = mine.body.task_id ?? mine.body.data?.task_id;
+  assert.equal((await api('PUT', `/tasks/${mineId}`, { as: U.memberA, body: { name: 'Sửa việc của mình' } })).status, 200);
+});
